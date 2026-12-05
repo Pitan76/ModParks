@@ -130,7 +130,7 @@ const NewProjectForm = ({
     const formData = new FormData(e.currentTarget);
     
     try {
-      const res = await fetch("/api/projects", {
+      const res = await fetch("/api/app/projects", {
         method: "POST",
         body: formData,
       });

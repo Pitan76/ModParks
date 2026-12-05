@@ -2,6 +2,7 @@ import type { Context, Hono } from "hono";
 import { isAdminUser } from "@modparks/core/auth/roles";
 import * as batch from "@modparks/core/projects/batch";
 import { batchModifyProjectMcVersions } from "@modparks/core/projects/batchMcVersion";
+import { createProject } from "@modparks/core/projects/create";
 import type { ApiWorkerEnv } from "../env";
 import { requireSession } from "../requireSession";
 import { serverErrorsFor } from "../serverErrors";
@@ -81,8 +82,24 @@ async function postMcVersions(c: Ctx) {
   ));
 }
 
+/**
+ * POST /api/app/projects — 新規作成（multipart）。以前は Next の /api/projects。
+ * 入力エラーは 400 で { error: 項目ごとのキー } を返す（画面がそのまま項目に出す）。
+ */
+async function postProject(c: Ctx) {
+  const auth = await requireSession(c);
+  if (auth instanceof Response) return auth;
+  const form = await c.req.formData().catch(() => new FormData());
+
+  const result = await createProject(auth.db, auth.userId, form);
+  if (!result.ok) return c.json({ error: result.error }, 400);
+  return c.json({ success: true, slug: result.slug });
+}
+
 /** 一括操作のルートを登録する */
 export function registerProjectBatchApi(app: Hono<Env>) {
+  app.post("/api/app/projects", postProject);
+  app.all("/api/app/projects", (c: Context) => c.body(null, 405));
   app.post("/api/app/projects/batch/status", postStatus);
   app.post("/api/app/projects/batch/delete", postDelete);
   app.post("/api/app/projects/batch/settings", postSettings);
