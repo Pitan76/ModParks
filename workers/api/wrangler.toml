@@ -69,6 +69,11 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/cron/usage"
 zone_name = "pitan76.net"
 
+# GitHub の release Webhook。URL は GitHub 側に登録済みなので変えない
+[[routes]]
+pattern = "modparks.pitan76.net/api/webhooks/github"
+zone_name = "pitan76.net"
+
 # 最もアクセスの多い経路。本体の worker-wrapper.js と同じ前処理を src/routes/download.ts で行う。
 # 完全一致なので /api/download/... の下位パスは本体に残る
 [[routes]]

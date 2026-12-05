@@ -28,6 +28,10 @@ export const COPYABLE_TO_API = [
   "CLOUDFLARE_API_TOKEN",
   "R2_ACCESS_KEY_ID",
   "R2_SECRET_ACCESS_KEY",
+  "GITHUB_WEBHOOK_SECRET",
+  "GITHUB_TOKEN",
+  "GITHUB_APP_ID",
+  "GITHUB_APP_PRIVATE_KEY",
 ] as const;
 
 export const API_SCRIPT_NAME = "modparks-api";

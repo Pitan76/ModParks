@@ -98,6 +98,11 @@ export interface ApiWorkerEnv {
    */
   CLOUDFLARE_API_TOKEN?: string;
   /**
+   * GitHub App の Webhook 署名を検証するシークレット。署名付きの配信だけに使う。
+   * `wrangler secret put GITHUB_WEBHOOK_SECRET --name modparks-api`
+   */
+  GITHUB_WEBHOOK_SECRET?: string;
+  /**
    * 署名付き URL でブラウザから R2 へ直接アップロードさせる S3 互換のクレデンシャル。未設定なら Worker 経由の direct に回す。
    * `wrangler secret put R2_ACCESS_KEY_ID --name modparks-api`（R2_SECRET_ACCESS_KEY も同様）
    */

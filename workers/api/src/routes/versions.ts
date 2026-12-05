@@ -131,14 +131,17 @@ export async function postGithubImport(c: Ctx) {
   const body = await readJson<ImportBody>(c);
   const releaseId = typeof body.releaseId === "number" ? body.releaseId : undefined;
   const mode = body.mode === "file" || body.mode === "link" ? (body.mode as GithubImportMode) : undefined;
-  const { scan, t, defer } = versionDeps(c, auth.db);
-  const deps: githubImport.GithubImportDeps = {
+  return respond(c, await githubImport.importGithubRelease(githubImportDeps(c, auth.db), auth.userId, c.req.param("slug")!, releaseId, mode));
+}
+
+/** GitHub からの取り込みの部品。画面からの取り込みと Webhook で共有する */
+export function githubImportDeps(c: Ctx, db: Database): githubImport.GithubImportDeps {
+  const { scan, t, defer } = versionDeps(c, db);
+  return {
     scan, t, defer,
     github: { serverToken: c.env.GITHUB_TOKEN, app: githubAppConfig(c.env.GITHUB_APP_ID, c.env.GITHUB_APP_PRIVATE_KEY) },
     getBucket: async () => c.env.modparks_storage,
   };
-
-  return respond(c, await githubImport.importGithubRelease(deps, auth.userId, c.req.param("slug")!, releaseId, mode));
 }
 
 function recipeDeps(c: Ctx, db: Database): recipes.RecipeDeps {
