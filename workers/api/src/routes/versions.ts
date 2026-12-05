@@ -9,6 +9,7 @@ import type { GithubImportMode } from "@modparks/core/utils/github";
 import { createJarClient } from "@modparks/core/jar/client";
 import { isFeatureAvailable, readRuntimeConfig } from "@modparks/core/runtime/config";
 import type { Database } from "@modparks/core/db/client";
+import type { VersionScanContext } from "@modparks/core/versions/scan";
 import type { ApiWorkerEnv } from "../env";
 import { requireSession } from "../requireSession";
 import { serverErrorsFor } from "../serverErrors";
@@ -27,15 +28,20 @@ async function featureAvailable(c: Ctx, feature: "upload" | "jarAnalysis") {
   return isFeatureAvailable(await readRuntimeConfig(c.env.SETTINGS_KV), feature);
 }
 
+/** 検査・通知の部品。公開 API のアップロード（routes/publicApi.ts）でも同じものを使う */
+export function versionScanContext(c: Ctx, db: Database): VersionScanContext {
+  return {
+    notify: userNotifyContextFor(c, db),
+    jar: createJarClient(async () => c.env.JAR),
+    r2PublicUrl: c.env.R2_PUBLIC_URL,
+    isAnalysisEnabled: () => featureAvailable(c, "jarAnalysis"),
+    adminWebhookUrl: c.env.DISCORD_WEBHOOK_URL,
+  };
+}
+
 function versionDeps(c: Ctx, db: Database): manage.VersionDeps {
   return {
-    scan: {
-      notify: userNotifyContextFor(c, db),
-      jar: createJarClient(async () => c.env.JAR),
-      r2PublicUrl: c.env.R2_PUBLIC_URL,
-      isAnalysisEnabled: () => featureAvailable(c, "jarAnalysis"),
-      adminWebhookUrl: c.env.DISCORD_WEBHOOK_URL,
-    },
+    scan: versionScanContext(c, db),
     t: serverErrorsFor(c.req.raw),
     systemComment: systemCommentMessage,
     // 検査は jar Worker の往復で遅いので応答を待たせない。預けないと応答後に打ち切られうる

@@ -22,9 +22,12 @@ import * as v2Ideas from "@modparks/core/api/v2/ideas";
 import * as v2IdeaDetail from "@modparks/core/api/v2/ideaDetail";
 import * as v2ProjectDetail from "@modparks/core/api/v2/projectDetail";
 import * as v2RecipeNamespaces from "@modparks/core/api/v2/recipeNamespaces";
+import * as v2ProjectVersions from "@modparks/core/api/v2/projectVersions";
+import { createJarClient } from "@modparks/core/jar/client";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
 import { userNotifyContextFor } from "../appContext";
+import { versionScanContext } from "./versions";
 
 type Env = { Bindings: ApiWorkerEnv };
 type Handler = (ctx: ApiContext, request: Request, params: never) => Promise<Response>;
@@ -56,6 +59,26 @@ function authedContext(c: Context<Env>): AuthedApiContext {
 
 const serveAuthed = (handler: AuthedHandler) => (c: Context<Env>) => handler(authedContext(c), c.req.raw, c.req.param() as never);
 
+/** API キーでのバージョン登録。R2 への保存・レシピ抽出・検査の部品を揃える */
+function versionApiContext(c: Context<Env>): v2ProjectVersions.VersionApiContext {
+  const db = getDb(c.env.DB);
+  return {
+    db,
+    kv: c.env.SETTINGS_KV,
+    upload: {
+      bucket: c.env.modparks_storage,
+      r2PublicUrl: c.env.R2_PUBLIC_URL,
+      jar: createJarClient(async () => c.env.JAR),
+      recipeCdn: { url: c.env.NEXT_PUBLIC_RECIPE_CDN_URL, useApi: c.env.USE_RECIPE_CDN_API === "true" },
+    },
+    scan: versionScanContext(c, db),
+    // 検査は jar Worker の往復で遅いので応答を待たせない。預けないと応答後に打ち切られうる
+    defer: (task) => c.executionCtx.waitUntil(task()),
+  };
+}
+
+const serveVersionUpload = (c: Context<Env>) => v2ProjectVersions.post(versionApiContext(c), c.req.raw, { slug: c.req.param("slug")! });
+
 /** 公開 API（/api/v1、/api/v2）のうち、このWorkerで処理するもの */
 export function registerPublicApi(app: Hono<Env>) {
   // 固定パスは :slug より先に登録する（Hono は登録順に照合する。Next は固定パスが優先）
@@ -75,6 +98,11 @@ export function registerPublicApi(app: Hono<Env>) {
   app.get("/api/v2/ideas/:slug", serve(v2IdeaDetail.get));
   app.get("/api/v2/projects/:slug", serve(v2ProjectDetail.get));
   app.get("/api/v2/me/recipe-namespaces", serve(v2RecipeNamespaces.get));
+  // v1 は v2 と同じ形（ApiVersion にリネーム対象のフィールドが無いため）
+  for (const version of ["v1", "v2"]) {
+    app.get(`/api/${version}/projects/:slug/versions`, serve(v2ProjectVersions.get));
+    app.post(`/api/${version}/projects/:slug/versions`, serveVersionUpload);
+  }
 
   app.get("/api/v1/projects/:slug/comments", serveAuthed(v1ProjectComments.get));
   app.post("/api/v1/projects/:slug/comments", serveAuthed(v1ProjectComments.post));

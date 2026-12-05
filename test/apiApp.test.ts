@@ -65,11 +65,11 @@ describe("ルーティング", () => {
     expect((await call("GET", "/api/app/nope")).status).toBe(404);
   });
 
-  it("未移行の公開 API は本体へ転送し、本体の応答をそのまま返す", async () => {
-    const res = await call("POST", "/api/v1/projects/demo/versions");
+  it("実装の無い公開 API のパスは本体へ転送し、本体の応答をそのまま返す", async () => {
+    const res = await call("POST", "/api/v1/nope");
 
     expect(res.status).toBe(299);
-    expect(forwarded).toContain("POST /api/v1/projects/demo/versions");
+    expect(forwarded).toContain("POST /api/v1/nope");
   });
 
   it("公開 API 以外でルートパターンが拾った実装外のパスは 501（設定のずれを明示する）", async () => {
@@ -166,5 +166,14 @@ describe("公開 API のルーティング", () => {
     const res = await call("GET", "/api/v1/projects/import?url=https://modrinth.com/mod/demo");
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe("バージョン登録の公開 API", () => {
+  it.each(["v1", "v2"])("POST /api/%s/projects/:slug/versions は API キーが無ければ 401（本体へ回さない）", async (version) => {
+    const res = await call("POST", `/api/${version}/projects/demo/versions`);
+
+    expect(res.status).toBe(401);
+    expect(forwarded).not.toContain(`POST /api/${version}/projects/demo/versions`);
   });
 });
