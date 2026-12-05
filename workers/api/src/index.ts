@@ -41,6 +41,7 @@ import { registerAdminRecipeApi } from "./routes/adminRecipe";
 import { registerAdminBackupApi } from "./routes/adminBackup";
 import { registerAdminWorkerConfigApi } from "./routes/adminWorkerConfig";
 import { registerGithubWebhookApi } from "./routes/githubWebhook";
+import { registerChreeIdWithdrawalApi } from "./routes/chreeidWithdrawal";
 import { registerPublicUtilityApi } from "./routes/publicUtility";
 
 /**
@@ -150,6 +151,7 @@ registerAdminRecipeApi(app);
 registerAdminBackupApi(app);
 registerAdminWorkerConfigApi(app);
 registerGithubWebhookApi(app);
+registerChreeIdWithdrawalApi(app);
 registerPublicUtilityApi(app);
 
 // 上に無いメソッドは 405。登録順に照合されるので、実装の後ろに置く

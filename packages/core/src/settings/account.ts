@@ -62,16 +62,8 @@ export async function deleteAccount(deps: SecurityDeps, userId: string, password
   const denied = await verifyIdentity(deps, user, passwordOrToken);
   if (denied) return { error: denied };
 
-  const timestamp = Date.now();
-  await deps.db.update(users).set({
-    deletedAt: new Date(),
-    email: user.email ? `deleted_${timestamp}_${user.email}` : null,
-    githubId: user.githubId ? `deleted_${timestamp}_${user.githubId}` : null,
-  }).where(eq(users.id, userId));
+  await softDeleteUser(deps.db, user, Date.now());
   await deactivateChreeId(deps.chreeId, userId);
-
-  const profile = await deps.db.select().from(userProfiles).where(eq(userProfiles.userId, userId)).get();
-  if (profile) await deps.db.update(userProfiles).set({ username: `deleted_${timestamp}_${profile.username}` }).where(eq(userProfiles.userId, userId));
 
   return { success: true };
 }
@@ -85,4 +77,19 @@ export async function deactivateAccount(deps: SecurityDeps, userId: string, pass
 
   await deps.db.update(users).set({ deactivatedAt: new Date() }).where(eq(users.id, userId));
   return { success: true };
+}
+
+/**
+ * 利用者を論理削除する。メール・GitHub ID・ユーザー名をずらし、同じ値で新しく登録できるようにする。
+ * 本人確認は呼び出し側で済ませる。ChreeID の退会による削除依頼からも呼ぶ。
+ */
+export async function softDeleteUser(db: Database, user: { id: string; email: string | null; githubId: string | null }, at: number): Promise<void> {
+  await db.update(users).set({
+    deletedAt: new Date(at),
+    email: user.email ? `deleted_${at}_${user.email}` : null,
+    githubId: user.githubId ? `deleted_${at}_${user.githubId}` : null,
+  }).where(eq(users.id, user.id));
+
+  const profile = await db.select().from(userProfiles).where(eq(userProfiles.userId, user.id)).get();
+  if (profile) await db.update(userProfiles).set({ username: `deleted_${at}_${profile.username}` }).where(eq(userProfiles.userId, user.id));
 }

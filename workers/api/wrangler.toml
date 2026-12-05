@@ -74,6 +74,11 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/webhooks/github"
 zone_name = "pitan76.net"
 
+# ChreeID の削除依頼 URL。ChreeID のクライアント設定に登録する
+[[routes]]
+pattern = "modparks.pitan76.net/api/chreeid/withdrawal"
+zone_name = "pitan76.net"
+
 # GitHub App のインストール後の戻り先（Setup URL）。URL は App に登録済みなので変えない
 [[routes]]
 pattern = "modparks.pitan76.net/api/github/app/setup"
