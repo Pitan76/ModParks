@@ -33,3 +33,27 @@ export async function deactivateChreeId(config: ChreeIdConfig | null, userId: st
     console.warn("[ChreeID] deactivate failed:", userId, e);
   }
 }
+
+/** ChreeID 側のサービスアカウントの付け替えの結果 */
+export type ChreeIdMoveResult = "moved" | "taken" | "failed";
+
+/**
+ * アカウント統合で ModParks の利用者 ID が変わったとき、ChreeID 側のサービスアカウントを付け替える。
+ * sub は変わらないため、ModParks の紐付け（account 表）はそのまま統合先へ移せる。
+ * @param config 未設定（null）なら付け替えられない（failed）
+ * @returns 付け替え先が既にサービスアカウントを持っていれば taken。それ以外の失敗は failed
+ */
+export async function moveChreeIdServiceUser(config: ChreeIdConfig | null, fromUserId: string, toUserId: string): Promise<ChreeIdMoveResult> {
+  if (!config) return "failed";
+
+  try {
+    const { status } = await sendToChreeId(config, "PUT", `${serviceAccountPath(fromUserId)}/service-user-id`, { new_service_user_id: toUserId });
+    if (status === 200) return "moved";
+    if (status === 409) return "taken";
+    console.warn("[ChreeID] service user move status:", fromUserId, status);
+    return "failed";
+  } catch (e: unknown) {
+    console.warn("[ChreeID] service user move failed:", fromUserId, e);
+    return "failed";
+  }
+}

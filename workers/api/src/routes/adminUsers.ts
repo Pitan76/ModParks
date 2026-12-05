@@ -1,7 +1,6 @@
 import type { Context, Hono } from "hono";
 import * as users from "@modparks/core/admin/users";
 import { chreeIdConfigFrom } from "@modparks/core/chreeid/client";
-import { deactivateChreeId } from "@modparks/core/chreeid/lifecycle";
 import { mergeAccounts, previewMerge, type MergeRequest } from "@modparks/core/account/merge/execute";
 import type { AdminContext } from "@modparks/core/admin/context";
 import type { ApiWorkerEnv } from "../env";
@@ -42,10 +41,7 @@ export function registerAdminUsersApi(app: Hono<{ Bindings: ApiWorkerEnv }>) {
   app.get(`${BASE}/:id/merge`, adminRoute(async (c, admin) => previewMerge(admin.db, await mergeRequest(c, admin, c.req.query("into"), false))));
   app.post(`${BASE}/:id/merge`, adminRoute(async (c, admin) => {
     const { into, carryRole } = await readBody(c);
-    const req = await mergeRequest(c, admin, into, carryRole);
-    const result = await mergeAccounts(admin.db, req);
-    if ("success" in result) await deactivateChreeId(chreeIdConfigFrom(c.env), req.sourceId);
-    return result;
+    return mergeAccounts(admin.db, chreeIdConfigFrom(c.env), await mergeRequest(c, admin, into, carryRole));
   }));
   app.delete(`${BASE}/:id/hard`, adminRoute((c, admin) => users.hardDeleteUser(admin, id(c))));
   app.delete(`${BASE}/:id`, adminRoute((c, admin) => users.deleteUser(admin, chreeIdConfigFrom(c.env), id(c))));

@@ -3,6 +3,8 @@ import type { Database } from "@modparks/core/db/client";
 import { deletedRecords, moderationAudit, userProfiles, users } from "@modparks/core/db/schema";
 import { buildCountStatement, buildMergeStatements } from "./statements";
 import { deriveTargetPatch, type MergeUserRow } from "./targetPatch";
+import { planChreeId, settleChreeId } from "./chreeId";
+import type { ChreeIdConfig } from "@modparks/core/chreeid/client";
 
 /** 画面側で翻訳するエラーキー */
 export type MergeErrorKey = "sameAccount" | "notFound" | "deletedAccount" | "selfAsSource";
@@ -69,14 +71,15 @@ export async function previewMerge(db: Database, req: MergeRequest): Promise<{ e
  * 付け替え・削除・監査ログ・墓標を1つの batch（1トランザクション）で実行するため、
  * 途中で失敗しても一部だけ統合された状態にはならない。
  */
-export async function mergeAccounts(db: Database, req: MergeRequest): Promise<{ error: MergeErrorKey } | { success: true }> {
+export async function mergeAccounts(db: Database, chreeId: ChreeIdConfig | null, req: MergeRequest): Promise<{ error: MergeErrorKey } | { success: true }> {
   const loaded = await loadUsers(db, [req.sourceId, req.targetId, req.performedBy]);
   const error = validate(req, loaded);
   if (error) return { error };
 
   const source = loaded.get(req.sourceId)!, target = loaded.get(req.targetId)!;
   const counts = await countRows(db, req.sourceId);
-  const statements = buildMergeStatements(req, deriveTargetPatch(source, target, req.byAdmin && req.carryRole));
+  const chreeIdPlan = await planChreeId(db, chreeId, req.sourceId, req.targetId);
+  const statements = buildMergeStatements(req, deriveTargetPatch(source, target, req.byAdmin && req.carryRole), chreeIdPlan.keepLink);
 
   await db.batch([
     ...statements.map((s) => db.run(s)),
@@ -92,5 +95,7 @@ export async function mergeAccounts(db: Database, req: MergeRequest): Promise<{ 
       .onConflictDoUpdate({ target: [deletedRecords.tableName, deletedRecords.recordKey], set: { deletedAt: new Date() } }),
   ] as unknown as Parameters<Database["batch"]>[0]);
 
+  // ChreeID は外部なので batch に入れられない。統合が確定してから合わせる
+  await settleChreeId(db, chreeId, chreeIdPlan, req.sourceId, req.targetId);
   return { success: true };
 }

@@ -47,14 +47,13 @@ function sumStatement(table: string, key: string, valueColumn: string, { sourceI
 }
 
 /** 付け替えより前に実行する、合算と補完 */
-function preStatements(ids: MergeIds): SQL[] {
+function preStatements(ids: MergeIds, keepChreeIdLink: boolean): SQL[] {
   const { sourceId, targetId } = ids;
   const fills = [fillStatement(userProfiles, "user_profiles", ids), fillStatement(userSettings, "user_settings", ids)];
   return [
-    // ChreeID 側のサービスアカウントは ModParks の利用者 ID に紐付いており、付け替えられない。
-    // 統合される側の ChreeID は統合後に無効化するため、紐付けを引き継ぐと使えない入口が残る。
-    // 統合先は次のログインで自分の ChreeID が用意される（ensureChreeId）
-    sql`DELETE FROM account WHERE userId = ${sourceId} AND provider = ${CHREEID_PROVIDER}`,
+    // 引き継がない ChreeID の紐付けは、付け替えより前に外す。統合される側の ChreeID は統合後に停止するため、
+    // 引き継ぐと使えない入口が残る。統合先は次のログインで自分の ChreeID が用意される（ensureChreeId）
+    ...(keepChreeIdLink ? [] : [sql`DELETE FROM account WHERE userId = ${sourceId} AND provider = ${CHREEID_PROVIDER}`]),
     ...fills.filter((s): s is SQL => s !== null),
     sumStatement("reward_allocations", "period_id", "points", ids),
     sumStatement("project_reward_shares", "project_id", "share_bps", ids),
@@ -94,11 +93,14 @@ function patchStatement(targetId: string, patch: TargetUserPatch): SQL | null {
   return sql`UPDATE users SET ${sql.join(sets, sql`, `)} WHERE id = ${targetId}`;
 }
 
-/** 統合の全文。順序に意味がある（合算 → 付け替え → 後始末 → 統合される側の削除 → 統合先の更新） */
-export function buildMergeStatements(ids: MergeIds, patch: TargetUserPatch): SQL[] {
+/**
+ * 統合の全文。順序に意味がある（合算 → 付け替え → 後始末 → 統合される側の削除 → 統合先の更新）
+ * @param keepChreeIdLink 統合される側の ChreeID の紐付けを統合先へ引き継ぐか（chreeId.ts の planChreeId が決める）
+ */
+export function buildMergeStatements(ids: MergeIds, patch: TargetUserPatch, keepChreeIdLink = false): SQL[] {
   const patchSql = patchStatement(ids.targetId, patch);
   return [
-    ...preStatements(ids),
+    ...preStatements(ids, keepChreeIdLink),
     ...listMovedTables().map((ref) => moveStatement(ref, ids)),
     ...postStatements(ids),
     sql`DELETE FROM users WHERE id = ${ids.sourceId}`,

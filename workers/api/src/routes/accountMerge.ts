@@ -2,7 +2,6 @@ import type { Context, Hono } from "hono";
 import { issueMergeCode, MERGE_CODE_TTL_SEC, verifyMergeCode } from "@modparks/core/account/merge/mergeCode";
 import { mergeAccounts, previewMerge, type MergeRequest } from "@modparks/core/account/merge/execute";
 import { chreeIdConfigFrom } from "@modparks/core/chreeid/client";
-import { deactivateChreeId } from "@modparks/core/chreeid/lifecycle";
 import type { Database } from "@modparks/core/db/client";
 import type { ApiWorkerEnv } from "../env";
 import { requireSession } from "../requireSession";
@@ -52,9 +51,7 @@ async function postMerge(c: Ctx) {
   const resolved = await resolveRequest(c);
   if (resolved instanceof Response) return resolved;
 
-  const result = await mergeAccounts(resolved.db, resolved.req);
-  if ("success" in result) await deactivateChreeId(chreeIdConfigFrom(c.env), resolved.req.sourceId);
-  return respond(c, result);
+  return respond(c, await mergeAccounts(resolved.db, chreeIdConfigFrom(c.env), resolved.req));
 }
 
 export function registerAccountMergeApi(app: Hono<Env>) {
