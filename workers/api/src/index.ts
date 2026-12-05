@@ -13,6 +13,7 @@ import * as projectSettingsRoutes from "./routes/projectSettings";
 import * as dependencyRoutes from "./routes/dependencies";
 import * as translationRoutes from "./routes/translations";
 import { CRON_JOBS, getCron, scheduled } from "./routes/cron";
+import { getDownload } from "./routes/download";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -31,13 +32,14 @@ const app = new Hono<{ Bindings: ApiWorkerEnv }>();
  * 区別するために使う。Next 側は許可外メソッドへ 405 を返すので、
  * 引き取ったパスでも同じ応答にしないと API の互換性が崩れる。
  */
-const SERVED_PATHS = new Set(["/api/v2/projects", ...Object.keys(CRON_JOBS).map((job) => `/api/cron/${job}`)]);
+const SERVED_PATHS = new Set(["/api/v2/projects", "/api/download", ...Object.keys(CRON_JOBS).map((job) => `/api/cron/${job}`)]);
 
 app.get("/api/v2/projects", (c) =>
   handleListProjects({ db: getDb(c.env.DB), kv: c.env.SETTINGS_KV }, c.req.raw)
 );
 
 app.get("/api/cron/:job", getCron);
+app.get("/api/download", getDownload);
 
 /**
  * /api/app/* はブラウザ（自サイトのページ）から Cookie のセッションで呼ぶ API。

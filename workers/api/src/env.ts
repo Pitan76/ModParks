@@ -83,4 +83,14 @@ export interface ApiWorkerEnv {
   GOOGLE_OAUTH_REFRESH_TOKEN?: string;
   GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
   GOOGLE_PRIVATE_KEY?: string;
+  /**
+   * DDoS 防護の WAF ルール切り替えに使う。メイン Worker と同じ値を secret で入れる。
+   * /api/download の集計から攻撃を検知したとき、こちらの isolate が WAF を有効にするため。
+   */
+  CF_WAF_API_TOKEN?: string;
+  CF_ZONE_ID?: string;
+  CF_RULESET_ID?: string;
+  CF_WAF_RULE_ID?: string;
+  /** "true" なら WAF の切り替えと通知を実際には行わない（検証用） */
+  DRY_RUN?: string;
 }

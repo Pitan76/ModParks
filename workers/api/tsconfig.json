@@ -15,6 +15,7 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "allowJs": true,
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {

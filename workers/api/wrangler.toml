@@ -42,6 +42,12 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/cron/backup"
 zone_name = "pitan76.net"
 
+# 最もアクセスの多い経路。本体の worker-wrapper.js と同じ前処理を src/routes/download.ts で行う。
+# 完全一致なので /api/download/... の下位パスは本体に残る
+[[routes]]
+pattern = "modparks.pitan76.net/api/download"
+zone_name = "pitan76.net"
+
 # Free の Cron Triggers はアカウント全体（他の Worker を含む）で 5 本まで。
 # 毎時 1 本だけを登録し、日次の処理は時刻で振り分ける（src/routes/cron.ts の DAILY_SLOTS）
 [triggers]
