@@ -10,13 +10,14 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { TRUST_TIERS, type TrustTier } from "@modparks/core/db/schema";
 import {
   adjustTrustScore,
   recomputeTrustAction,
   setTrustFrozen,
   setTrustTierOverride,
-} from "@/lib/actions/adminTrust";
+} from "@/lib/http/adminTrustApi";
 
 export type TrustActionsPanelProps = {
   userId: string;
@@ -41,11 +42,14 @@ export default function TrustActionsPanel({ userId, frozen, tierOverride }: Trus
   const [overrideReason, setOverrideReason] = useState("");
   const [freezeReason, setFreezeReason] = useState("");
 
+  // 表示はサーバーで描いた値なので、操作のあとに読み直す（Server Action の頃は revalidatePath が担っていた）
+  const router = useRouter();
   const run = (action: () => Promise<ActionResult>) => {
     setError(null);
     startTransition(async () => {
       const result = await action();
       if ("error" in result) setError(t(`trust.actions.${result.error}`));
+      else router.refresh();
     });
   };
 

@@ -1,11 +1,8 @@
-"use server";
-
 import { eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
-import { revalidatePath } from "next/cache";
-import { getAdminDb } from "@/lib/auth-helpers";
 import { userTrust, users, TRUST_TIERS, type TrustTier } from "@modparks/core/db/schema";
-import { recordModerationAudit } from "@/lib/actions/moderationAudit";
+import { recordModerationAudit } from "@modparks/core/services/moderationAudit";
+import type { AdminContext } from "@modparks/core/admin/context";
 import { recomputeTrust, recordTrustEvent, reverseTrustEvent } from "@modparks/core/services/trust";
 import { syncTrustAttributes, syncAccountAge } from "@modparks/core/services/trustAttributes";
 
@@ -31,9 +28,10 @@ async function ensureTrustRow(db: Database, userId: string): Promise<void> {
   await recomputeTrust(db, userId);
 }
 
-function revalidateTrust(userId: string) {
-  revalidatePath("/admin/trust");
-  revalidatePath(`/admin/trust/${userId}`);
+/** 台帳の actorEmail に残す、実行した管理者のメール */
+async function adminEmail(db: Database, adminId: string): Promise<string | undefined> {
+  const row = await db.select({ email: users.email }).from(users).where(eq(users.id, adminId)).get();
+  return row?.email ?? undefined;
 }
 
 /**
@@ -43,11 +41,13 @@ function revalidateTrust(userId: string) {
  * 何度でも行える操作なので、冪等キーには操作ごとの一意な値を入れる。
  */
 export async function adjustTrustScore(
+  admin: AdminContext,
   userId: string,
   delta: number,
   reason: string
 ): Promise<ActionResult> {
-  const { db, session, userId: adminId } = await getAdminDb();
+  const { db, adminId } = admin;
+  const actorEmail = await adminEmail(db, adminId);
 
   if (!Number.isInteger(delta) || delta === 0) return { error: "invalidDelta" };
 
@@ -61,11 +61,10 @@ export async function adjustTrustScore(
     subjectType: "user",
     subjectId: crypto.randomUUID(),
     reason: normalized,
-    actorEmail: session.user?.email ?? undefined,
+    actorEmail,
   });
 
   await recordModerationAudit(db, "trust_adjust", userId, adminId, { delta, reason: normalized });
-  revalidateTrust(userId);
   return { success: true };
 }
 
@@ -76,12 +75,13 @@ export async function adjustTrustScore(
  * 適用中であることは一覧・詳細の双方に必ず表示する（→ memo/TRUST_CREDIT.md 6.2）。
  */
 export async function setTrustTierOverride(
+  admin: AdminContext,
   userId: string,
   tier: TrustTier | null,
   reason: string,
   until?: Date | null
 ): Promise<ActionResult> {
-  const { db, userId: adminId } = await getAdminDb();
+  const { db, adminId } = admin;
 
   if (tier !== null && !TRUST_TIERS.includes(tier)) return { error: "invalidTier" };
 
@@ -100,17 +100,17 @@ export async function setTrustTierOverride(
     until: until?.toISOString() ?? null,
     reason: normalized,
   });
-  revalidateTrust(userId);
   return { success: true };
 }
 
 /** 調査中の自動加点を止める。減点は止めない（→ 4 章） */
 export async function setTrustFrozen(
+  admin: AdminContext,
   userId: string,
   frozen: boolean,
   reason: string
 ): Promise<ActionResult> {
-  const { db, userId: adminId } = await getAdminDb();
+  const { db, adminId } = admin;
 
   const normalized = normalizeReason(reason);
   if (!normalized) return { error: "reasonRequired" };
@@ -121,7 +121,6 @@ export async function setTrustFrozen(
   await recomputeTrust(db, userId);
 
   await recordModerationAudit(db, "trust_freeze", userId, adminId, { frozen, reason: normalized });
-  revalidateTrust(userId);
   return { success: true };
 }
 
@@ -130,29 +129,30 @@ export async function setTrustFrozen(
  * 行は消さず、打ち消しイベントを積むことで無効化する。
  */
 export async function reverseTrustEventAction(
+  admin: AdminContext,
   userId: string,
   eventId: string,
   reason: string
 ): Promise<ActionResult> {
-  const { db, session, userId: adminId } = await getAdminDb();
+  const { db, adminId } = admin;
+  const actorEmail = await adminEmail(db, adminId);
 
   const normalized = normalizeReason(reason);
   if (!normalized) return { error: "reasonRequired" };
 
-  const reversed = await reverseTrustEvent(db, eventId, normalized, session.user?.email ?? "admin");
+  const reversed = await reverseTrustEvent(db, eventId, normalized, actorEmail ?? "admin");
   if (!reversed) return { error: "notReversible" };
 
   await recordModerationAudit(db, "trust_event_reverse", userId, adminId, {
     eventId,
     reason: normalized,
   });
-  revalidateTrust(userId);
   return { success: true };
 }
 
 /** 係数や閾値を変えた後に、そのユーザのキャッシュを作り直す */
-export async function recomputeTrustAction(userId: string): Promise<ActionResult> {
-  const { db, userId: adminId } = await getAdminDb();
+export async function recomputeTrustAction(admin: AdminContext, userId: string): Promise<ActionResult> {
+  const { db, adminId } = admin;
 
   // ユーザーの最新の連携状態等をスキャンして台帳に反映する
   const user = await db.select().from(users).where(eq(users.id, userId)).get();
@@ -164,7 +164,6 @@ export async function recomputeTrustAction(userId: string): Promise<ActionResult
 
   await recomputeTrust(db, userId);
   await recordModerationAudit(db, "trust_recompute", userId, adminId);
-  revalidateTrust(userId);
   return { success: true };
 }
 
@@ -172,11 +171,13 @@ export async function recomputeTrustAction(userId: string): Promise<ActionResult
  * 複数のユーザーに対して、スコアを一括で手動増減する。
  */
 export async function adjustTrustScores(
+  admin: AdminContext,
   userIds: string[],
   delta: number,
   reason: string
 ): Promise<ActionResult> {
-  const { db, session, userId: adminId } = await getAdminDb();
+  const { db, adminId } = admin;
+  const actorEmail = await adminEmail(db, adminId);
 
   if (!Number.isInteger(delta) || delta === 0) return { error: "invalidDelta" };
 
@@ -193,15 +194,11 @@ export async function adjustTrustScores(
       subjectType: "user",
       subjectId: crypto.randomUUID(),
       reason: normalized,
-      actorEmail: session.user?.email ?? undefined,
+      actorEmail,
     });
     await recordModerationAudit(db, "trust_adjust", userId, adminId, { delta, reason: normalized });
   }
 
-  revalidatePath("/admin/trust");
-  for (const userId of userIds) {
-    revalidatePath(`/admin/trust/${userId}`);
-  }
   return { success: true };
 }
 

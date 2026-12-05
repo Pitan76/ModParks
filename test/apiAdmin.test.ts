@@ -35,6 +35,12 @@ const ROUTES: [string, string][] = [
   ["POST", "/api/app/admin/posts/p1/unpublish"],
   ["DELETE", "/api/app/admin/comments/c1"],
   ["POST", "/api/app/admin/users/u1/suspend"],
+  ["POST", "/api/app/admin/trust/adjust"],
+  ["POST", "/api/app/admin/trust/u1/adjust"],
+  ["POST", "/api/app/admin/trust/u1/tier-override"],
+  ["POST", "/api/app/admin/trust/u1/frozen"],
+  ["POST", "/api/app/admin/trust/u1/events/e1/reverse"],
+  ["POST", "/api/app/admin/trust/u1/recompute"],
 ];
 
 describe("/api/app/admin/*", () => {
