@@ -1,9 +1,9 @@
 /**
  * 描画済みページの全世界共有ストア。
  *
- * Cache API は colo ごとに独立しているため、Cron が温めても他の colo は空のままで、
+ * Cache API は colo ごとに独立しているため、ある colo で描画しても他の colo は空のままで、
  * そこへ着いた閲覧者が SSR の CPU を払うことになる。KV は全 colo へ複製されるので、
- * Cron が 1 回描けばどこからでも読める。
+ * どこかで 1 回描けばどこからでも読める。
  */
 
 /** KV のキー接頭辞。設定値と同じ名前空間を使うため区別できるようにする */
@@ -12,7 +12,8 @@ const KEY_PREFIX = "html:";
 /**
  * KV 上の保持期間(秒)。
  *
- * 温めは数ティックかけて一周するため、一周の所要時間より十分長くする。
+ * 内容の更新が反映されるまでの最大の遅れになる。書き込みは要求ごとに発生するため、
+ * 短くすると Free の書き込み上限（1 日 1,000 回）に近づく。
  */
 const KV_TTL_SEC = 7200;
 
@@ -53,11 +54,17 @@ export async function readStoredHtml(kv, key) {
   }
 }
 
-/** 描画結果を保存する。Cron からのみ呼ぶ想定（書き込み回数に上限があるため） */
-export async function writeStoredHtml(kv, key, res) {
-  const body = await res.text();
-
-  await kv.put(KEY_PREFIX + key, JSON.stringify(toEnvelope(res, body)), { expirationTtl: KV_TTL_SEC });
-
-  return body;
+/**
+ * 描画結果を保存する。
+ *
+ * 閲覧者への応答とは別に waitUntil で走らせるため、失敗はここで記録して終える。
+ * 書き込み上限に達した日も、colo キャッシュでの配信は続けられる。
+ */
+export async function storeRenderedHtml(kv, key, res) {
+  try {
+    const body = await res.text();
+    await kv.put(KEY_PREFIX + key, JSON.stringify(toEnvelope(res, body)), { expirationTtl: KV_TTL_SEC });
+  } catch (e) {
+    console.error("[HTML-STORE] write failed:", key, e);
+  }
 }

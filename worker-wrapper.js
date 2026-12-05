@@ -4,7 +4,7 @@ import { handleDdosCron } from "./worker/ddos-cron.js";
 import { handleUsageCron } from "./worker/usage-cron.js";
 import { isBotRequest } from "./worker/bot-detect.js";
 import { getRuntimeMode, handleRestrictedMode } from "./worker/runtime-mode.js";
-import { isCacheableRequest, serveCachedHtml, cacheRenderedHtml, warmHtmlStore } from "./worker/html-serve.js";
+import { isCacheableRequest, serveCachedHtml, cacheRenderedHtml } from "./worker/html-serve.js";
 import { setCacheGeneration } from "./worker/html-key.js";
 
 /**
@@ -50,39 +50,12 @@ async function invokeCronRoute(path, env, ctx) {
 }
 
 /**
- * 5 分ごとの Cron。
+ * 10 分ごとの Cron。DDoS の自動解除と利用量のスライス取り込みを行う。
  *
- * 取り込みと温めを交互に受け持ち、それぞれ 10 分間隔で回る。同じ起動で両方やると、描画が取り込みと
- * 10ms を食い合ってどちらも打ち切られるため、起動そのものを分ける必要がある。
- * ただし Free の cron トリガーは 5 本までで、枠を増やす余地は無い。
- * そこで 5 分ごとに発火させ、1 回の起動では片方だけを走らせる。
+ * 以前はここで公開ページの事前描画も交互に行っていたが、Cron も 10ms の上限を受けるため
+ * 描画が毎回打ち切られていた。描画結果の保存は閲覧者の要求の側へ移した（html-serve.js）。
  */
-const TICK_CRON = "*/5 * * * *";
-
-/** 5 分ごとに 1 増える連番。奇数の回を温めに充てる */
-function tickIndex(controller) {
-  return Math.floor(controller.scheduledTime / 300000);
-}
-
-/** 温める対象の順番を決める連番。温めの回ごとに 1 増える */
-function warmTarget(tick) {
-  return Math.floor(tick / 2);
-}
-
-/**
- * 公開ページを描画して KV へ入れ直す。
- *
- * 失敗しても閲覧者には影響しないため、ここで畳み込んで他の Cron を止めない。
- */
-async function warmPublicPages(env, ctx, tick) {
-  try {
-    const worker = await loadOpenNextWorker();
-    const warmed = await warmHtmlStore(env.SETTINGS_KV, (req) => worker.fetch(req, env, ctx), tick);
-    console.log(`[HTML-CACHE] Warmed ${warmed} pages`);
-  } catch (e) {
-    console.error("[HTML-CACHE] Warm failed:", e);
-  }
-}
+const TICK_CRON = "*/10 * * * *";
 
 function isDownloadPath(path) {
   return path === "/api/download" || path.startsWith("/api/download/");
@@ -150,17 +123,13 @@ export default {
     const worker = await loadOpenNextWorker();
     const res = await worker.fetch(forwarded, env, ctx);
 
-    return cacheable ? cacheRenderedHtml(ctx, req, url, res) : res;
+    return cacheable ? cacheRenderedHtml(ctx, req, url, res, env.SETTINGS_KV) : res;
   },
 
   /** Cloudflare Cron Triggers 用のハンドラ */
   async scheduled(controller, env, ctx) {
     setCacheGeneration(env.CF_VERSION_METADATA?.id);
     if (controller.cron === TICK_CRON) {
-      const tick = tickIndex(controller);
-      // 温めは描画に予算を使い切るため、この回では他を一切走らせない
-      if (tick % 2 === 1) return warmPublicPages(env, ctx, warmTarget(tick));
-
       await handleDdosCron(env);
 
       return handleUsageCron(env);

@@ -16,11 +16,8 @@ const SESSION_COOKIE_HINT = "session-token";
  * theme_mode は layout が、favorites は プロジェクト詳細が読む。
  * theme はキーに含めて共有し、種類が増える favorites は持っている要求だけ素通しにする。
  */
-export const THEME_COOKIE = "theme_mode";
+const THEME_COOKIE = "theme_mode";
 const FAVORITES_COOKIE = "favorites";
-
-/** SSR 結果が分かれるテーマ。キャッシュはこの数だけ枝分かれする */
-export const THEMES = ["dark", "light"];
 
 /**
  * ログイン中の閲覧者とも共有してよいページ。

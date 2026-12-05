@@ -11,9 +11,8 @@ assets = { directory = ".open-next/assets", binding = "ASSETS" }
 crons = [
   "0 * * * *", # 毎時0分: 外部サービスとの同期
   "0 3 * * *", # 毎日 03:00 UTC: 自動バックアップ
-  # 5分ごと: DDoS自動解除とスライス取り込み、HTMLキャッシュの温めを交互に行う。
-  # 交互にするのは起動ごとのCPU予算を分けるため (worker-wrapper.js の TICK_CRON)
-  "*/5 * * * *",
+  # 10分ごと: DDoS自動解除とスライス取り込み (worker-wrapper.js の TICK_CRON)
+  "*/10 * * * *",
   "30 3 * * *", # 毎日 03:30 UTC: 信頼ポイントの加点同期と再計算
   "45 3 * * *", # 毎日 03:45 UTC: 古い通知の掃除
 ]
