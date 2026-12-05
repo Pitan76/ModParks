@@ -1331,7 +1331,15 @@
       "translationDailyRunLimit": "1日の実行回数の上限（サイト全体）",
       "translationDailyRunLimitHelp": "無料枠に収めるための上限です。超えた日は翻訳を止め、原文表示のまま案内します。0にすると実行できません。",
       "translationUserHourlyLimit": "1ユーザーの1時間あたりの実行回数",
-      "translationUserHourlyLimitHelp": "既訳の表示はこの制限に含まれません（LLMを呼ぶ場合のみ数えます）。"
+      "translationUserHourlyLimitHelp": "既訳の表示はこの制限に含まれません（LLMを呼ぶ場合のみ数えます）。",
+      "secretCopy": {
+        "title": "シークレットを modparks-api へコピー",
+        "desc": "メイン Worker が保持している値を、そのまま modparks-api のシークレットへ書き込みます。値は画面や監査ログには表示されません。手元に値が無いシークレットの移行に使用します。",
+        "submit": "コピー",
+        "copied": "コピーしました",
+        "missing": "メイン Worker に値が設定されていません",
+        "failed": "コピーに失敗しました"
+      }
     },
     "projects": {
       "title": "プロジェクト管理",

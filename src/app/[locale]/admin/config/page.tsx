@@ -17,6 +17,8 @@ import WorkerVarsPanel from "./WorkerVarsPanel";
 import SecretsPanel from "./SecretsPanel";
 // 【一時的】VAPID 鍵の回収用。回収後は SECRET_REVEAL_ENABLED を false にする
 import SecretRevealPanel from "./SecretRevealPanel";
+// 【移行用】メイン Worker のシークレットを modparks-api へ写す。移行後に削除する
+import SecretCopyPanel from "./SecretCopyPanel";
 import DdosPanel from "./DdosPanel";
 
 export default async function AdminConfigPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -54,6 +56,7 @@ export default async function AdminConfigPage({ params }: { params: Promise<{ lo
               initialSecrets={"success" in secretsResult ? secretsResult.secrets : []}
               loadError={"error" in secretsResult ? secretsResult.error : undefined}
             />
+            <SecretCopyPanel />
             {SECRET_REVEAL_ENABLED && <SecretRevealPanel />}
           </>
         }

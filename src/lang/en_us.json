@@ -1352,7 +1352,15 @@
       "translationDailyRunLimit": "Daily run limit (site-wide)",
       "translationDailyRunLimitHelp": "Keeps usage inside the free tier. Once exceeded, translation stops for the day and the original is shown. 0 disables it.",
       "translationUserHourlyLimit": "Runs per user per hour",
-      "translationUserHourlyLimitHelp": "Serving an existing translation does not count; only calls that reach the LLM do."
+      "translationUserHourlyLimitHelp": "Serving an existing translation does not count; only calls that reach the LLM do.",
+      "secretCopy": {
+        "title": "Copy secrets to modparks-api",
+        "desc": "Writes the values held by the main Worker into modparks-api secrets as-is. Values are never shown on screen or in the audit log. Use this to migrate secrets you do not have locally.",
+        "submit": "Copy",
+        "copied": "Copied",
+        "missing": "Not set on the main Worker",
+        "failed": "Copy failed"
+      }
     },
     "reports": {
       "title": "Report Management",
