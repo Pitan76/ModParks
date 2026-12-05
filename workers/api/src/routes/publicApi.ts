@@ -1,6 +1,14 @@
 import type { Context, Hono } from "hono";
 import { getDb } from "@modparks/core/db/client";
-import type { ApiContext } from "@modparks/core/api/context";
+import type { ApiContext, AuthedApiContext } from "@modparks/core/api/context";
+import { isAdminUser } from "@modparks/core/auth/roles";
+import * as v1ProjectComments from "@modparks/core/api/v1/projectComments";
+import * as v1ProjectComment from "@modparks/core/api/v1/projectComment";
+import * as v1UserFollow from "@modparks/core/api/v1/userFollow";
+import * as v1CollectionFollow from "@modparks/core/api/v1/collectionFollow";
+import * as v1Collection from "@modparks/core/api/v1/collection";
+import * as v2ProjectComments from "@modparks/core/api/v2/projectComments";
+import * as v2IdeaComments from "@modparks/core/api/v2/ideaComments";
 import * as v1Ideas from "@modparks/core/api/v1/ideas";
 import * as v1IdeaDetail from "@modparks/core/api/v1/ideaDetail";
 import * as v1User from "@modparks/core/api/v1/user";
@@ -13,6 +21,8 @@ import * as v2IdeaDetail from "@modparks/core/api/v2/ideaDetail";
 import * as v2ProjectDetail from "@modparks/core/api/v2/projectDetail";
 import * as v2RecipeNamespaces from "@modparks/core/api/v2/recipeNamespaces";
 import type { ApiWorkerEnv } from "../env";
+import { readSession } from "../session";
+import { userNotifyContextFor } from "../appContext";
 
 type Env = { Bindings: ApiWorkerEnv };
 type Handler = (ctx: ApiContext, request: Request, params: never) => Promise<Response>;
@@ -20,6 +30,31 @@ type Handler = (ctx: ApiContext, request: Request, params: never) => Promise<Res
 /** core のハンドラを Hono のルートへつなぐ。パスの :name は Next の [name] と同じ名前にしてある */
 const serve = (handler: Handler) => (c: Context<Env>) =>
   handler({ db: getDb(c.env.DB), kv: c.env.SETTINGS_KV }, c.req.raw, c.req.param() as never);
+
+type AuthedHandler = (ctx: AuthedApiContext, request: Request, params: never) => Promise<Response>;
+
+/**
+ * ログインや通知を伴うハンドラへつなぐ。
+ *
+ * 管理者かどうかはトークン内のロールではなく DB で確かめる。トークンのロールは
+ * 発行時点の値で、降格しても再ログインまで残るため。
+ */
+const serveAuthed = (handler: AuthedHandler) => (c: Context<Env>) => {
+  const db = getDb(c.env.DB);
+  const secret = c.env.AUTH_SECRET;
+  const readSessionUser = async () => {
+    const session = secret ? await readSession(db, c.req.raw, secret) : null;
+    if (!session) return null;
+
+    return { userId: session.userId, isAdmin: await isAdminUser(db, session.userId) };
+  };
+
+  return handler(
+    { db, kv: c.env.SETTINGS_KV, readSession: readSessionUser, notify: async () => userNotifyContextFor(c, db) },
+    c.req.raw,
+    c.req.param() as never,
+  );
+};
 
 /** 公開 API（/api/v1、/api/v2）のうち、このWorkerで処理するもの */
 export function registerPublicApi(app: Hono<Env>) {
@@ -36,6 +71,21 @@ export function registerPublicApi(app: Hono<Env>) {
   app.get("/api/v2/ideas/:slug", serve(v2IdeaDetail.get));
   app.get("/api/v2/projects/:slug", serve(v2ProjectDetail.get));
   app.get("/api/v2/me/recipe-namespaces", serve(v2RecipeNamespaces.get));
+
+  app.get("/api/v1/projects/:slug/comments", serveAuthed(v1ProjectComments.get));
+  app.post("/api/v1/projects/:slug/comments", serveAuthed(v1ProjectComments.post));
+  app.patch("/api/v1/projects/:slug/comments/:commentId", serveAuthed(v1ProjectComment.patch));
+  app.delete("/api/v1/projects/:slug/comments/:commentId", serveAuthed(v1ProjectComment.del));
+  app.post("/api/v1/users/:username/follow", serveAuthed(v1UserFollow.post));
+  app.delete("/api/v1/users/:username/follow", serveAuthed(v1UserFollow.del));
+  app.post("/api/v1/collections/:id/follow", serveAuthed(v1CollectionFollow.post));
+  app.delete("/api/v1/collections/:id/follow", serveAuthed(v1CollectionFollow.del));
+  app.put("/api/v1/collections/:id", serveAuthed(v1Collection.put));
+  app.delete("/api/v1/collections/:id", serveAuthed(v1Collection.del));
+  app.get("/api/v2/projects/:slug/comments", serveAuthed(v2ProjectComments.get));
+  app.post("/api/v2/projects/:slug/comments", serveAuthed(v2ProjectComments.post));
+  app.get("/api/v2/ideas/:slug/comments", serveAuthed(v2IdeaComments.get));
+  app.post("/api/v2/ideas/:slug/comments", serveAuthed(v2IdeaComments.post));
 }
 
 /**

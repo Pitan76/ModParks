@@ -66,10 +66,10 @@ describe("ルーティング", () => {
   });
 
   it("未移行の公開 API は本体へ転送し、本体の応答をそのまま返す", async () => {
-    const res = await call("POST", "/api/v1/users/someone/follow");
+    const res = await call("POST", "/api/v1/auth/login");
 
     expect(res.status).toBe(299);
-    expect(forwarded).toContain("POST /api/v1/users/someone/follow");
+    expect(forwarded).toContain("POST /api/v1/auth/login");
   });
 
   it("公開 API 以外でルートパターンが拾った実装外のパスは 501（設定のずれを明示する）", async () => {
