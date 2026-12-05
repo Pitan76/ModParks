@@ -14,7 +14,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import ExtensionIcon from "@mui/icons-material/Extension";
-import { approveAuthorization, denyAuthorization } from "@/lib/actions/oauthConsent";
+import { approveAuthorization, denyAuthorization } from "@/lib/http/oauthConsentApi";
 
 export type ConsentClient = {
   name: string;
