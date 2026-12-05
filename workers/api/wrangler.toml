@@ -58,6 +58,15 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/.well-known/oauth-authorization-server"
 zone_name = "pitan76.net"
 
+# ログイン画面の補助。Auth.js 本体（/api/auth/*）は本体に残るため完全一致で挙げる
+[[routes]]
+pattern = "modparks.pitan76.net/api/auth/check-2fa"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/auth/passkey/authenticate"
+zone_name = "pitan76.net"
+
 # 定期実行の手動入口。/api/cron/usage は本体に残るため、完全一致で挙げる
 [[routes]]
 pattern = "modparks.pitan76.net/api/cron/sync-external"

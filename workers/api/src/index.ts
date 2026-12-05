@@ -23,6 +23,7 @@ import { registerProjectBatchApi } from "./routes/projectBatch";
 import { registerImportApi } from "./routes/importApi";
 import { registerRecipeSettingsApi } from "./routes/recipeSettings";
 import { registerOAuthProviderApi } from "./routes/oauthProvider";
+import { registerLoginAssistApi } from "./routes/loginAssist";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -45,6 +46,7 @@ const SERVED_PATHS = new Set(["/api/v2/projects", "/api/download", ...Object.key
 
 registerPublicApi(app);
 registerOAuthProviderApi(app);
+registerLoginAssistApi(app);
 
 app.get("/api/v2/projects", (c) =>
   handleListProjects({ db: getDb(c.env.DB), kv: c.env.SETTINGS_KV }, c.req.raw)

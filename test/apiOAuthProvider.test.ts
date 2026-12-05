@@ -31,3 +31,15 @@ describe("OAuth 提供側", () => {
     expect((await call(method, path)).status).toBe(405);
   });
 });
+
+describe("ログイン画面の補助", () => {
+  it("メールが無ければ 400", async () => {
+    const res = await app.request(`${ORIGIN}/api/auth/check-2fa`, { method: "POST", body: "{}", headers: { "content-type": "application/json" } }, env);
+
+    expect(res.status).toBe(400);
+  });
+
+  it.each(["/api/auth/check-2fa", "/api/auth/passkey/authenticate"])("GET %s は 405", async (path) => {
+    expect((await call("GET", path)).status).toBe(405);
+  });
+});

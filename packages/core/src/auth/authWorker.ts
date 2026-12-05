@@ -9,6 +9,8 @@ import type {
   VerifyRegistrationRequest,
   VerifyRegistrationResult,
   TotpProvisionResult,
+  AuthenticationOptionsRequest,
+  AuthenticationOptionsResult,
 } from "../../../../workers/auth/src/types";
 
 /** Service Binding に POST し、JSON を返す。サイドカー側のエラーは例外として伝える */
@@ -53,4 +55,9 @@ export function generateRegistrationOptions(auth: Fetcher, req: RegistrationOpti
 /** パスキー登録レスポンスを検証する（credentialID・publicKey は base64url で返る） */
 export function verifyRegistration(auth: Fetcher, req: VerifyRegistrationRequest): Promise<VerifyRegistrationResult> {
   return callAuthWorker<VerifyRegistrationResult>(auth, "/verify-registration", req);
+}
+
+/** パスキーログイン用の PublicKeyCredentialRequestOptions を作る */
+export function generateAuthenticationOptions(auth: Fetcher, req: AuthenticationOptionsRequest): Promise<AuthenticationOptionsResult> {
+  return callAuthWorker<AuthenticationOptionsResult>(auth, "/authentication-options", req);
 }
