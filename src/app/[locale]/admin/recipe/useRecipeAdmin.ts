@@ -11,7 +11,7 @@ import {
   gcImageCacheAction,
   listR2ObjectsAction,
   render3dIconAction,
-} from "@/lib/actions/adminRecipe";
+} from "@/lib/http/adminRecipeApi";
 
 export type LogEntry = {
   time: string;

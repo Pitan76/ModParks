@@ -9,7 +9,7 @@ import {
   releaseRecipeNamespaceAction,
   type RecipeIdentity,
   type RecipeLimits,
-} from "@/lib/actions/adminRecipeLimits";
+} from "@/lib/http/adminRecipeApi";
 
 type ActionResult<T> = { success: true; data: T } | { error: string };
 

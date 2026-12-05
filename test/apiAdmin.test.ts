@@ -43,6 +43,7 @@ const ROUTES: [string, string][] = [
   ["POST", "/api/app/admin/trust/u1/recompute"],
   ["POST", "/api/app/admin/scan-appeals/a1/review"],
   ["POST", "/api/app/admin/versions/v1/scan-status"],
+  ["POST", "/api/app/admin/recipe/reindex"],
 ];
 
 describe("/api/app/admin/*", () => {
