@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { users } from "@modparks/core/db/schema";
 import type { AdminContext } from "@modparks/core/admin/context";
 import * as content from "./content";
+import * as operations from "./operations";
 
 /** ページ名と表示データの対応。/api/app/admin/pages/:page の :page になる */
 export const ADMIN_PAGES = {
@@ -11,6 +12,10 @@ export const ADMIN_PAGES = {
   logs: content.logsPage,
   backup: content.backupPage,
   chreeid: content.chreeIdPage,
+  runtime: operations.runtimePage,
+  usage: operations.usagePage,
+  appeals: operations.appealsPage,
+  users: operations.usersPage,
 };
 
 export type AdminPageName = keyof typeof ADMIN_PAGES;

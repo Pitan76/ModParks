@@ -27,7 +27,7 @@ import { getLoaderInfo } from "@/lib/loaders";
 import ReleaseChannelChip from "@/components/project/ReleaseChannelChip";
 import FileHashChip from "@/components/project/FileHashChip";
 import ScanStatusBanner from "@/components/project/ScanStatusBanner";
-import { getLatestScanAppeal } from "@/lib/actions/scanAppealQuery";
+import { getLatestScanAppeal } from "@modparks/core/scan/appealQueries";
 import MarkdownRenderer from "@/components/ui/MarkdownRenderer";
 import LinkButton from "@/components/ui/LinkButton";
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
@@ -85,17 +85,17 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
   const { locale, slug, versionId } = await params;
   setRequestLocale(locale);
 
+  const db = await getDatabase();
   const [project, version, session, appeal] = await Promise.all([
     getProjectBySlug(slug),
     getVersionById(versionId),
     auth(),
-    getLatestScanAppeal(versionId),
+    getLatestScanAppeal(db, versionId),
   ]);
 
   if (!project || !version) notFound();
 
   // このバージョンに効く依存（バージョン限定 + プロジェクト全体）
-  const db = await getDatabase();
   const dependencies = mergeDependencyEntries(await getVersionDependencies(db, project.id, version.id));
 
   let canEdit = false;

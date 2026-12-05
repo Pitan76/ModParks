@@ -1,5 +1,4 @@
-import { getAdminDb } from "@/lib/auth-helpers";
-import { getDatabase } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { scanAppeals, versions, posts, projects, userProfiles, users } from "@modparks/core/db/schema";
 import { eq, desc, count } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
@@ -8,8 +7,7 @@ import { alias } from "drizzle-orm/sqlite-core";
 export type ScanAppealFilter = "pending" | "approved" | "rejected" | "all";
 
 /** バージョン詳細に出す、直近の異議申請の状態 */
-export async function getLatestScanAppeal(versionId: string) {
-  const db = await getDatabase();
+export async function getLatestScanAppeal(db: Database, versionId: string) {
   return db
     .select({
       status: scanAppeals.status,
@@ -26,8 +24,7 @@ export async function getLatestScanAppeal(versionId: string) {
  * 管理者向け: 異議申請を対象バージョン・申請者・裁定者と結合して取得する。
  * 裁定済みも遡って確認できるよう、status には "all" を渡せる。
  */
-export async function getScanAppeals(status: ScanAppealFilter = "pending") {
-  const { db } = await getAdminDb();
+export async function getScanAppeals(db: Database, status: ScanAppealFilter = "pending") {
 
   // 申請者と裁定者で users を2回結合するため、裁定者側は別名にする
   const reviewers = alias(users, "reviewers");
@@ -69,8 +66,7 @@ export async function getScanAppeals(status: ScanAppealFilter = "pending") {
 }
 
 /** ステータスごとの件数。一覧のタブに添えるバッジ用 */
-export async function getScanAppealCounts() {
-  const { db } = await getAdminDb();
+export async function getScanAppealCounts(db: Database) {
 
   const rows = await db
     .select({ status: scanAppeals.status, count: count() })
