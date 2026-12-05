@@ -4,6 +4,7 @@ import * as viewer from "./viewer";
 import * as collections from "./collections";
 import { registerPushSubscriptionApi } from "./pushSubscriptions";
 import { registerUserExportApi } from "./userExport";
+import { registerUploadApi } from "./upload";
 
 type Env = { Bindings: ApiWorkerEnv };
 
@@ -17,6 +18,7 @@ export function registerViewerApi(app: Hono<Env>) {
   app.get("/api/app/notifications/feed", viewer.getNotificationFeed);
   registerPushSubscriptionApi(app);
   registerUserExportApi(app);
+  registerUploadApi(app);
   app.post("/api/app/notifications/read", viewer.postNotificationsRead);
   app.post("/api/app/notifications/read-all", viewer.postNotificationsReadAll);
   app.patch("/api/app/notification-prefs", viewer.patchNotificationPrefs);

@@ -34,7 +34,7 @@ export async function uploadFileToR2(
     throw new Error(`File size exceeds ${MAX_UPLOAD_BYTES / 1024 / 1024}MB limit`);
   }
 
-  const presignRes = await fetch("/api/upload/presign", {
+  const presignRes = await fetch("/api/app/upload/presign", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

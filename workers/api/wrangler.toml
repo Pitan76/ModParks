@@ -131,6 +131,8 @@ NEXT_PUBLIC_APP_URL = "https://modparks.pitan76.net"
 CLOUDFLARE_SCRIPT_NAME = "modparks"
 GITHUB_CONFIG_REPO = "Pitan76/ModParks"
 R2_PUBLIC_URL       = "https://files.modparks.pitan76.net"
+# 署名付き URL の宛先。[[r2_buckets]] modparks_storage の bucket_name と一致させる
+R2_BUCKET_NAME      = "modparks-storage"
 # レシピ CDN。メインと同じ値
 NEXT_PUBLIC_RECIPE_CDN_URL = "https://recipe.modparks.pitan76.net"
 USE_RECIPE_CDN_API  = "true"

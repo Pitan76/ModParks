@@ -97,6 +97,14 @@ export interface ApiWorkerEnv {
    * `wrangler secret put CLOUDFLARE_API_TOKEN --name modparks-api`
    */
   CLOUDFLARE_API_TOKEN?: string;
+  /**
+   * 署名付き URL でブラウザから R2 へ直接アップロードさせる S3 互換のクレデンシャル。未設定なら Worker 経由の direct に回す。
+   * `wrangler secret put R2_ACCESS_KEY_ID --name modparks-api`（R2_SECRET_ACCESS_KEY も同様）
+   */
+  R2_ACCESS_KEY_ID?: string;
+  R2_SECRET_ACCESS_KEY?: string;
+  /** modparks_storage の bucket_name と一致させる */
+  R2_BUCKET_NAME: string;
   /** シークレットを操作する対象の Worker 名（メインの modparks） */
   CLOUDFLARE_SCRIPT_NAME?: string;
   /** 管理画面の vars 変更を Pull Request にするリポジトリ（owner/repo） */

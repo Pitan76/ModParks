@@ -26,6 +26,8 @@ export const COPYABLE_TO_API = [
   "BACKUP_ENCRYPTION_KEY",
   "GITHUB_CONFIG_TOKEN",
   "CLOUDFLARE_API_TOKEN",
+  "R2_ACCESS_KEY_ID",
+  "R2_SECRET_ACCESS_KEY",
 ] as const;
 
 export const API_SCRIPT_NAME = "modparks-api";

@@ -17,15 +17,12 @@ export interface R2S3Config {
   bucket: string;
 }
 
-/** 環境変数から R2 の S3 設定を読む。未設定（=フォールバック）なら null。 */
-export function getR2S3Config(): R2S3Config | null {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-  // wrangler.toml の r2_buckets.bucket_name と一致させる
-  const bucket = process.env.R2_BUCKET_NAME || "modparks-storage";
-
-  if (!accountId || !accessKeyId || !secretAccessKey) return null;
+/** 環境変数から R2 の S3 設定を読む。クレデンシャル未設定（=Worker 経由の direct へ回す）なら null */
+export function r2S3ConfigFrom(env: object): R2S3Config | null {
+  const e = env as Record<string, unknown>;
+  const [accountId, accessKeyId, secretAccessKey, bucket] = [e.CLOUDFLARE_ACCOUNT_ID, e.R2_ACCESS_KEY_ID, e.R2_SECRET_ACCESS_KEY, e.R2_BUCKET_NAME];
+  if (typeof accountId !== "string" || typeof accessKeyId !== "string" || typeof secretAccessKey !== "string" || typeof bucket !== "string") return null;
+  if (!accountId || !accessKeyId || !secretAccessKey || !bucket) return null;
   return { accountId, accessKeyId, secretAccessKey, bucket };
 }
 
