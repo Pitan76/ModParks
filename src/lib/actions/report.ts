@@ -9,7 +9,7 @@ import { count, eq, desc, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { revalidatePath } from "next/cache";
 import { recordModerationAudit } from "@/lib/actions/moderationAudit";
-import { toggleUserSuspension } from "@/lib/actions/admin/users";
+import { toggleUserSuspension } from "@modparks/core/admin/users";
 
 /**
  * 利用者による通報。本体は core/reports/create.ts にあり、画面は modparks-api の
@@ -132,11 +132,11 @@ export async function deleteCommentAction(commentId: string, _formData?: FormDat
  * @throws Forbidden 管理者権限がない場合
  */
 export async function suspendUserFromReport(targetUserId: string, _formData?: FormData) {
-  const { db } = await getAdminDb();
+  const { db, userId } = await getAdminDb();
 
   const user = await db.select().from(users).where(eq(users.id, targetUserId)).get();
   if (user && !user.suspendedAt) {
-    await toggleUserSuspension(targetUserId);
+    await toggleUserSuspension({ db, adminId: userId }, targetUserId);
   }
 
   revalidatePath("/admin/reports");

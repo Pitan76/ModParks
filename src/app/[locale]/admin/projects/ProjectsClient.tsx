@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -18,7 +19,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import DownloadIcon from "@mui/icons-material/Download";
 import { Link } from "@/lib/i18n/routing";
 import { buildSilentDownloadUrl } from "@modparks/core/utils/downloadUrl";
-import { adminDeleteProject } from "@/lib/actions/admin";
+import { adminDeleteProject } from "@/lib/http/adminContentApi";
 import TypedConfirmDialog from "@/components/ui/TypedConfirmDialog";
 import { tableContainerSx, tableHeadSx, tableRootSx, TABLE_MIN_WIDTH } from "@/components/ui/tableStyles";
 import LinkIconButton from "@/components/ui/LinkIconButton";
@@ -33,6 +34,7 @@ interface AdminProject {
 }
 
 export default function ProjectsClient({ projects }: { projects: AdminProject[] }) {
+  const router = useRouter();
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminProject | null>(null);
   const [pending, setPending] = useState(false);
@@ -42,6 +44,7 @@ export default function ProjectsClient({ projects }: { projects: AdminProject[] 
     setPending(true);
     try {
       await adminDeleteProject(deleteTarget.id);
+      router.refresh();
       setMsg({ type: "success", text: "Project successfully deleted" });
       setDeleteTarget(null);
     } catch (err: any) {

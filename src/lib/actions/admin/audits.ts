@@ -1,54 +1,17 @@
-"use server";
-
-import { desc, sql } from "drizzle-orm";
 import { getAdminDb } from "@/lib/auth-helpers";
-import { settingsAudit, backupAudit, ddosAudit } from "@modparks/core/db/schema";
-
-type AuditTable = typeof settingsAudit | typeof backupAudit | typeof ddosAudit;
-
-export interface AuditPage<TLog> {
-  logs: TLog[];
-  total: number;
-}
+import { fetchAuditPage, type AuditKind } from "@modparks/core/admin/content";
 
 /**
- * 監査ログを新しい順に1ページ分と総件数を返す。
- * 対象テーブルが違うだけで手順は同一なので、各アクションはこれを呼ぶだけにしている。
+ * 監査ログの初期表示用（サーバーコンポーネントから呼ぶ）。
+ * ページ送りはブラウザから lib/http/adminContentApi.ts を使う。
  */
-async function fetchAuditPage<TTable extends AuditTable>(
-  table: TTable,
-  limit: number,
-  offset: number,
-): Promise<AuditPage<TTable["$inferSelect"]>> {
-  const { db } = await getAdminDb();
+const page = async <K extends AuditKind>(kind: K, limit: number, offset: number) => {
+  const { db, userId } = await getAdminDb();
+  return fetchAuditPage({ db, adminId: userId }, kind, limit, offset);
+};
 
-  const logs = await db
-    .select()
-    .from(table)
-    .orderBy(desc(table.createdAt))
-    .limit(limit)
-    .offset(offset)
-    .all();
+export const getSettingsAudits = (limit = 50, offset = 0) => page("settings", limit, offset);
 
-  const countRes = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(table)
-    .get();
+export const getBackupAudits = (limit = 50, offset = 0) => page("backup", limit, offset);
 
-  return { logs: logs as TTable["$inferSelect"][], total: countRes?.count ?? 0 };
-}
-
-/** 設定変更の監査ログ */
-export async function getSettingsAudits(limit = 50, offset = 0) {
-  return fetchAuditPage(settingsAudit, limit, offset);
-}
-
-/** バックアップ実行の監査ログ */
-export async function getBackupAudits(limit = 50, offset = 0) {
-  return fetchAuditPage(backupAudit, limit, offset);
-}
-
-/** DDoS防御の状態遷移の監査ログ */
-export async function getDdosAudits(limit = 50, offset = 0) {
-  return fetchAuditPage(ddosAudit, limit, offset);
-}
+export const getDdosAudits = (limit = 50, offset = 0) => page("ddos", limit, offset);

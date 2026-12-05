@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import { getSettingsAudits, getBackupAudits, getDdosAudits } from "@/lib/actions/admin";
+import { getSettingsAudits, getBackupAudits, getDdosAudits } from "@/lib/http/adminContentApi";
 import AuditSettingsRow from "./AuditSettingsRow";
 import AuditBackupRow from "./AuditBackupRow";
 import AuditDdosRow from "./AuditDdosRow";

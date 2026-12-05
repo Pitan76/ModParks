@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -15,7 +16,7 @@ import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Link } from "@/lib/i18n/routing";
-import { adminDeleteIdea } from "@/lib/actions/admin";
+import { adminDeleteIdea } from "@/lib/http/adminContentApi";
 import { useTranslations } from "next-intl";
 import { tableContainerSx, tableHeadSx, tableRootSx, TABLE_MIN_WIDTH } from "@/components/ui/tableStyles";
 import LinkIconButton from "@/components/ui/LinkIconButton";
@@ -30,6 +31,7 @@ interface AdminIdea {
 }
 
 export default function IdeasClient({ ideas }: { ideas: AdminIdea[] }) {
+  const router = useRouter();
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const tAdmin = useTranslations("Admin.ideas");
 
@@ -37,6 +39,7 @@ export default function IdeasClient({ ideas }: { ideas: AdminIdea[] }) {
     if (!confirm(tAdmin("deleteConfirm"))) return;
     try {
       await adminDeleteIdea(ideaId);
+      router.refresh();
       setMsg({ type: "success", text: tAdmin("successDelete") });
     } catch (err: any) {
       setMsg({ type: "error", text: err.message });

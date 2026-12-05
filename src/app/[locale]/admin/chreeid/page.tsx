@@ -2,7 +2,7 @@ import { getAdminDb } from "@/lib/auth-helpers";
 import Typography from "@mui/material/Typography";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { isChreeIdProvisioningEnabled } from "@/lib/chreeid/client";
-import { CHREEID_BATCH_SIZE, countChreeIdPending } from "@/lib/chreeid/bulkMigration";
+import { CHREEID_BATCH_SIZE, countChreeIdPending } from "@modparks/core/chreeid/bulkMigration";
 import ChreeIdMigrationClient from "./ChreeIdMigrationClient";
 
 export default async function AdminChreeIdPage({ params }: { params: Promise<{ locale: string }> }) {

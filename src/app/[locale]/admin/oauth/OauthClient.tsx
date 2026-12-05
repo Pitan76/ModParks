@@ -16,7 +16,7 @@ import Avatar from "@mui/material/Avatar";
 import Chip from "@mui/material/Chip";
 import { useTranslations } from "next-intl";
 import { tableContainerSx, tableHeadSx, tableRootSx, TABLE_MIN_WIDTH } from "@/components/ui/tableStyles";
-import { toggleOAuthClientTrusted, toggleOAuthClientDisabled } from "@/lib/actions/adminOauth";
+import { toggleOAuthClientTrusted, toggleOAuthClientDisabled } from "@/lib/http/adminContentApi";
 
 export interface OAuthClientData {
   id: string;

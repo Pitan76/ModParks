@@ -7,8 +7,8 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
-import { resyncChreeIdAction, runChreeIdMigrationAction } from "@/lib/actions/adminChreeId";
-import type { ChreeIdResyncResult, ChreeIdRunResult } from "@/lib/chreeid/bulkMigration";
+import { resyncChreeIdAction, runChreeIdMigrationAction } from "@/lib/http/adminContentApi";
+import type { ChreeIdResyncResult, ChreeIdRunResult } from "@modparks/core/chreeid/bulkMigration";
 
 interface Props {
   enabled: boolean;

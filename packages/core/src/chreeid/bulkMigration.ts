@@ -1,7 +1,8 @@
-import type { Database } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
+import type { ChreeIdConfig } from "@modparks/core/chreeid/client";
 import { accounts, users } from "@modparks/core/db/schema";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { CHREEID_PROVIDER, ensureChreeId } from "./provisioner";
+import { CHREEID_PROVIDER, ensureChreeId } from "./provision";
 
 /**
  * ChreeID への一括発行。
@@ -54,16 +55,17 @@ export async function countChreeIdPending(db: Database): Promise<{ total: number
 
 /**
  * 未発行の人を、指定した人数だけ発行する。
+ * @param config ChreeID の接続設定
  * @param db DB
  * @param limit 1回で処理する人数
  */
-export async function runChreeIdMigration(db: Database, limit = CHREEID_BATCH_SIZE): Promise<ChreeIdRunResult> {
+export async function runChreeIdMigration(config: ChreeIdConfig, db: Database, limit = CHREEID_BATCH_SIZE): Promise<ChreeIdRunResult> {
   const pending = (await listUsers(db)).filter((row) => row.sub === null);
   const batch = pending.slice(0, limit);
   const failures: string[] = [];
 
   for (const user of batch) {
-    if ((await ensureChreeId(db, user.id)) === null) failures.push(`${user.id} ${user.email ?? "-"}`);
+    if ((await ensureChreeId(config, db, user.id)) === null) failures.push(`${user.id} ${user.email ?? "-"}`);
   }
 
   return {
@@ -78,17 +80,18 @@ export async function runChreeIdMigration(db: Database, limit = CHREEID_BATCH_SI
  * 既に紐付いている人も含めて ChreeID 側を洗い直す。
  * 引き継ぎの仕組みを直したあと、渡し損ねていた外部IdPを足すのに使う。
  *
+ * @param config ChreeID の接続設定
  * @param db DB
  * @param offset 何人目から見るか
  * @param limit 1回で確かめる人数
  */
-export async function resyncChreeId(db: Database, offset = 0, limit = CHREEID_BATCH_SIZE): Promise<ChreeIdResyncResult> {
+export async function resyncChreeId(config: ChreeIdConfig, db: Database, offset = 0, limit = CHREEID_BATCH_SIZE): Promise<ChreeIdResyncResult> {
   const all = await listUsers(db);
   const slice = all.slice(Math.max(0, offset), Math.max(0, offset) + limit);
   const failures: string[] = [];
 
   for (const user of slice) {
-    if ((await ensureChreeId(db, user.id)) === null) failures.push(`${user.id} ${user.email ?? "-"}`);
+    if ((await ensureChreeId(config, db, user.id)) === null) failures.push(`${user.id} ${user.email ?? "-"}`);
   }
 
   const next = Math.max(0, offset) + slice.length;
