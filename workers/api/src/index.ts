@@ -19,6 +19,7 @@ import { registerViewerApi } from "./routes/viewerApi";
 import { registerSettingsApi } from "./routes/settingsApi";
 import { registerSecurityApi } from "./routes/securityApi";
 import { registerAccountToolsApi } from "./routes/accountToolsApi";
+import { registerProjectBatchApi } from "./routes/projectBatch";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -104,6 +105,7 @@ registerViewerApi(app);
 registerSettingsApi(app);
 registerSecurityApi(app);
 registerAccountToolsApi(app);
+registerProjectBatchApi(app);
 
 // 上に無いメソッドは 405。登録順に照合されるので、実装の後ろに置く
 const methodNotAllowed = (c: Context) => c.body(null, 405);

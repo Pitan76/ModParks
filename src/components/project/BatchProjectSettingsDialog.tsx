@@ -11,7 +11,7 @@ import Switch from "@mui/material/Switch";
 import AbstractDialog from "@/components/ui/AbstractDialog";
 import { LICENSE_OPTIONS } from "@/lib/licenses";
 import { useTranslations } from "next-intl";
-import type { BatchProjectSettingsUpdates } from "@/lib/actions/projectBatchSettings";
+import type { BatchProjectSettingsUpdates } from "@/lib/http/projectBatchApi";
 
 export type BatchProjectSettingsDialogProps = {
   open: boolean;

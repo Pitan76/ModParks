@@ -314,3 +314,19 @@ describe("アカウントまわりの個別機能の /api/app ルート", () => 
     expect((await call("GET", "/api/app/trusted-devices")).status).toBe(401);
   });
 });
+
+describe("プロジェクトの一括操作の /api/app ルート", () => {
+  const paths = ["status", "delete", "settings", "mc-versions"].map((p) => `/api/app/projects/batch/${p}`);
+
+  it.each(paths)("POST %s は他サイトからだと 403（CSRF）", async (path) => {
+    expect((await call("POST", path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(paths)("POST %s はセッションが無ければ 401", async (path) => {
+    expect((await call("POST", path, { origin: ORIGIN })).status).toBe(401);
+  });
+
+  it("GET /api/app/projects/batch/status は許可外メソッドなので 405", async () => {
+    expect((await call("GET", "/api/app/projects/batch/status")).status).toBe(405);
+  });
+});

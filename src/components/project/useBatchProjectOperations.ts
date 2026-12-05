@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/routing";
-import { batchUpdateProjectStatus, batchDeleteProjects } from "@/lib/actions/projectBatch";
-import { batchModifyProjectMcVersions, type BatchMcVersionResult } from "@/lib/actions/projectBatchMcVersion";
-import { batchUpdateProjectSettings, type BatchProjectSettingsUpdates } from "@/lib/actions/projectBatchSettings";
+import { batchUpdateProjectStatus, batchDeleteProjects } from "@/lib/http/projectBatchApi";
+import { batchModifyProjectMcVersions, type BatchMcVersionResult } from "@/lib/http/projectBatchApi";
+import { batchUpdateProjectSettings, type BatchProjectSettingsUpdates } from "@/lib/http/projectBatchApi";
 
 type ProjectForManagement = {
   id: string;
