@@ -11,6 +11,8 @@ import type {
   TotpProvisionResult,
   AuthenticationOptionsRequest,
   AuthenticationOptionsResult,
+  VerifyAuthenticationRequest,
+  VerifyAuthenticationResult,
 } from "../../../../workers/auth/src/types";
 
 /** Service Binding に POST し、JSON を返す。サイドカー側のエラーは例外として伝える */
@@ -60,4 +62,9 @@ export function verifyRegistration(auth: Fetcher, req: VerifyRegistrationRequest
 /** パスキーログイン用の PublicKeyCredentialRequestOptions を作る */
 export function generateAuthenticationOptions(auth: Fetcher, req: AuthenticationOptionsRequest): Promise<AuthenticationOptionsResult> {
   return callAuthWorker<AuthenticationOptionsResult>(auth, "/authentication-options", req);
+}
+
+/** パスキーのログインアサーションを検証する */
+export function verifyAuthentication(auth: Fetcher, req: VerifyAuthenticationRequest): Promise<VerifyAuthenticationResult> {
+  return callAuthWorker<VerifyAuthenticationResult>(auth, "/verify-authentication", req);
 }

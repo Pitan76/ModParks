@@ -1,6 +1,6 @@
 import { userProfiles } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
-import type { Database } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 
 /** username に使用可能な文字は [a-zA-Z0-9_-] のみ（settings.ts の変更バリデーションと一致） */
 function sanitizeBase(raw: string): string {

@@ -29,27 +29,12 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/app/*"
 zone_name = "pitan76.net"
 
-# OAuth 提供側のうちセッションに依らないもの。/api/oauth/authorize は本体に残るため完全一致で挙げる
+# OAuth 提供側。/api/oauth/* の実装はすべてこちらにある
 [[routes]]
-pattern = "modparks.pitan76.net/api/oauth/token"
+pattern = "modparks.pitan76.net/api/oauth/*"
 zone_name = "pitan76.net"
 
-[[routes]]
-pattern = "modparks.pitan76.net/api/oauth/revoke"
-zone_name = "pitan76.net"
-
-[[routes]]
-pattern = "modparks.pitan76.net/api/oauth/userinfo"
-zone_name = "pitan76.net"
-
-[[routes]]
-pattern = "modparks.pitan76.net/api/oauth/jwks"
-zone_name = "pitan76.net"
-
-[[routes]]
-pattern = "modparks.pitan76.net/api/oauth/metadata"
-zone_name = "pitan76.net"
-
+# ディスカバリは仕様上 /.well-known/ 直下に置く必要があるため、完全一致で挙げる
 [[routes]]
 pattern = "modparks.pitan76.net/.well-known/openid-configuration"
 zone_name = "pitan76.net"
@@ -58,13 +43,9 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/.well-known/oauth-authorization-server"
 zone_name = "pitan76.net"
 
-# ログイン画面の補助。Auth.js 本体（/api/auth/*）は本体に残るため完全一致で挙げる
+# Auth.js（next-auth/react が叩く REST）とログイン画面の補助。/api/auth/* の下には本体のルートが無い
 [[routes]]
-pattern = "modparks.pitan76.net/api/auth/check-2fa"
-zone_name = "pitan76.net"
-
-[[routes]]
-pattern = "modparks.pitan76.net/api/auth/passkey/authenticate"
+pattern = "modparks.pitan76.net/api/auth/*"
 zone_name = "pitan76.net"
 
 # 定期実行の手動入口。/api/cron/usage は本体に残るため、完全一致で挙げる

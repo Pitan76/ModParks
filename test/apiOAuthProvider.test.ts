@@ -43,3 +43,23 @@ describe("ログイン画面の補助", () => {
     expect((await call("GET", path)).status).toBe(405);
   });
 });
+
+describe("Auth.js", () => {
+  const authEnv = { ...env, AUTH_GITHUB_ID: "gh", AUTH_GITHUB_SECRET: "x", AUTH_GOOGLE_ID: "g", AUTH_GOOGLE_SECRET: "x", AUTH_RESEND_KEY: "x" };
+  const ctx = { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as ExecutionContext;
+
+  it("next-auth/react が読むプロバイダ一覧を返す", async () => {
+    const res = await app.request(`${ORIGIN}/api/auth/providers`, {}, authEnv, ctx);
+    const body = await res.json() as Record<string, unknown>;
+
+    expect(res.status).toBe(200);
+    expect(Object.keys(body)).toEqual(["resend", "github", "google", "credentials", "passkey"]);
+  });
+
+  it("CSRF トークンを Cookie と本文で返す", async () => {
+    const res = await app.request(`${ORIGIN}/api/auth/csrf`, {}, authEnv, ctx);
+
+    expect(((await res.json()) as { csrfToken: string }).csrfToken).toBeTruthy();
+    expect(res.headers.get("set-cookie")).toContain("__Host-authjs.csrf-token");
+  });
+});

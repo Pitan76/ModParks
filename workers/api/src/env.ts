@@ -41,6 +41,15 @@ export interface ApiWorkerEnv {
    * `wrangler secret put OAUTH_ID_TOKEN_KEY --name modparks-api`
    */
   OAUTH_ID_TOKEN_KEY?: string;
+  /**
+   * Auth.js のプロバイダ。メイン Worker と同じ値。
+   * `wrangler secret put AUTH_GITHUB_ID --name modparks-api`（SECRET・GOOGLE・RESEND も同様）
+   */
+  AUTH_GITHUB_ID?: string;
+  AUTH_GITHUB_SECRET?: string;
+  AUTH_GOOGLE_ID?: string;
+  AUTH_GOOGLE_SECRET?: string;
+  AUTH_RESEND_KEY?: string;
   /** modparks-jar への Service Binding。アップロード後のファイル検査に使う */
   JAR: Fetcher;
   /**

@@ -2,7 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
-import { validateAuthorizeRequest } from "@/lib/oauth/authorizeRequest";
+import { validateAuthorizeRequest } from "@modparks/core/oauth/authorizeRequest";
 import { saveGrant } from "@modparks/core/oauth/grants";
 import { issueAuthCode } from "@modparks/core/oauth/tokens";
 

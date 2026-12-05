@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale, getMessages } from "next-intl/server
 import { NextIntlClientProvider } from "next-intl";
 import { auth } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
-import { validateAuthorizeRequest } from "@/lib/oauth/authorizeRequest";
+import { validateAuthorizeRequest } from "@modparks/core/oauth/authorizeRequest";
 import { ConsentFormLazy } from "@/components/oauth/ConsentLazy";
 import ConsentError from "@/components/oauth/ConsentError";
 
