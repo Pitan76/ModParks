@@ -22,10 +22,9 @@ export type GithubRepoConfig = { owner: string; repo: string; token: string };
  * GITHUB_CONFIG_REPO は "owner/repo" 形式、GITHUB_CONFIG_TOKEN は contents:write と
  * pull_requests:write を持つトークン。
  */
-export function getGithubConfigRepo(): GithubRepoConfig | null {
-  const slug = process.env.GITHUB_CONFIG_REPO;
-  const token = process.env.GITHUB_CONFIG_TOKEN;
-  if (!slug || !token) return null;
+export function githubConfigRepoFrom(env: object): GithubRepoConfig | null {
+  const { GITHUB_CONFIG_REPO: slug, GITHUB_CONFIG_TOKEN: token } = env as Record<string, unknown>;
+  if (typeof slug !== "string" || typeof token !== "string" || !slug || !token) return null;
   const [owner, repo] = slug.split("/");
   if (!owner || !repo) return null;
   return { owner, repo, token };

@@ -92,6 +92,20 @@ export interface ApiWorkerEnv {
    * `wrangler secret put CRON_SECRET --name modparks-api`
    */
   CRON_SECRET?: string;
+  /**
+   * 管理画面からメイン Worker のシークレットを操作するトークン（Workers Scripts の編集権限）。
+   * `wrangler secret put CLOUDFLARE_API_TOKEN --name modparks-api`
+   */
+  CLOUDFLARE_API_TOKEN?: string;
+  /** シークレットを操作する対象の Worker 名（メインの modparks） */
+  CLOUDFLARE_SCRIPT_NAME?: string;
+  /** 管理画面の vars 変更を Pull Request にするリポジトリ（owner/repo） */
+  GITHUB_CONFIG_REPO?: string;
+  /**
+   * contents:write と pull_requests:write を持つトークン。
+   * `wrangler secret put GITHUB_CONFIG_TOKEN --name modparks-api`
+   */
+  GITHUB_CONFIG_TOKEN?: string;
   /** 利用量の実測値を取るアカウント。メイン Worker と同じ値 */
   CLOUDFLARE_ACCOUNT_ID?: string;
   /**

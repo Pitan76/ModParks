@@ -28,11 +28,12 @@ export const PROTECTED_SECRETS = new Set([
   "BACKUP_ENCRYPTION_KEY",
 ]);
 
-export function getCloudflareApiConfig(): CloudflareApiConfig | null {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-  const token = process.env.CLOUDFLARE_API_TOKEN;
-  const scriptName = process.env.CLOUDFLARE_SCRIPT_NAME || "modparks";
-  if (!accountId || !token) return null;
+/** スクリプト名は対象の Worker（メインの modparks）。未設定なら機能を出さない */
+export function cloudflareApiConfigFrom(env: object): CloudflareApiConfig | null {
+  const e = env as Record<string, unknown>;
+  const [accountId, token, scriptName] = [e.CLOUDFLARE_ACCOUNT_ID, e.CLOUDFLARE_API_TOKEN, e.CLOUDFLARE_SCRIPT_NAME];
+  if (typeof accountId !== "string" || typeof token !== "string" || typeof scriptName !== "string") return null;
+  if (!accountId || !token || !scriptName) return null;
   return { accountId, token, scriptName };
 }
 

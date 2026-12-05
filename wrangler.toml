@@ -80,6 +80,8 @@ NEXT_PUBLIC_APP_URL = "https://modparks.pitan76.net"
 NEXT_PUBLIC_RECIPE_CDN_URL = "https://recipe.modparks.pitan76.net"
 USE_RECIPE_CDN_API = "true"
 GITHUB_CONFIG_REPO = "Pitan76/ModParks"
+# 管理画面のシークレット操作の対象 Worker
+CLOUDFLARE_SCRIPT_NAME = "modparks"
 # Web Push の VAPID 公開鍵（base64url）。クライアントの購読にも使うため公開してよい。
 # 秘密鍵とサブジェクトは秘匿値: `wrangler secret put VAPID_PRIVATE_KEY` / `VAPID_SUBJECT`
 # 鍵ペアは `node scripts/generate-vapid.mjs` で生成する。

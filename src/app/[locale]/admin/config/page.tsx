@@ -4,8 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAdminDb } from "@/lib/auth-helpers";
 import { tags, platforms } from "@modparks/core/db/schema";
 import { getAppSettings } from "@/lib/config/readSettings";
-import { listWorkerVars } from "@/lib/actions/workerVars";
-import { listSecrets } from "@/lib/actions/workerSecrets";
+import { listWorkerVars } from "@modparks/core/admin/workerVars";
+import { listSecrets, SECRET_REVEAL_ENABLED } from "@modparks/core/admin/workerSecrets";
+import { cloudflareApiConfigFrom } from "@modparks/core/admin/cloudflareSecrets";
+import { githubConfigRepoFrom } from "@modparks/core/admin/githubConfigRepo";
 import { getDdosStateAction } from "@/lib/actions/admin";
 import ConfigClient from "./ConfigClientLazy";
 import ConfigTabs from "./ConfigTabs";
@@ -15,7 +17,6 @@ import WorkerVarsPanel from "./WorkerVarsPanel";
 import SecretsPanel from "./SecretsPanel";
 // 【一時的】VAPID 鍵の回収用。回収後は SECRET_REVEAL_ENABLED を false にする
 import SecretRevealPanel from "./SecretRevealPanel";
-import { SECRET_REVEAL_ENABLED } from "@/lib/config/secretReveal";
 import DdosPanel from "./DdosPanel";
 
 export default async function AdminConfigPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,8 +30,8 @@ export default async function AdminConfigPage({ params }: { params: Promise<{ lo
     db.select().from(tags).all(),
     db.select().from(platforms).all(),
     getAppSettings(),
-    listWorkerVars(),
-    listSecrets(),
+    listWorkerVars(githubConfigRepoFrom(process.env)),
+    listSecrets(cloudflareApiConfigFrom(process.env)),
     getDdosStateAction(),
   ]);
 

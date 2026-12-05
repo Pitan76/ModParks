@@ -10,7 +10,7 @@ import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { revealSecret } from "@/lib/actions/revealSecret";
+import { revealSecret } from "@/lib/http/adminWorkerConfigApi";
 
 /**
  * 【一時的】値を失った Web Push の鍵を一度だけ表示する。

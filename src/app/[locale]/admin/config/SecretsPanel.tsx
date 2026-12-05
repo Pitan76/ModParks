@@ -20,7 +20,7 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslations } from "next-intl";
-import { setSecret, removeSecret, type SecretEntry } from "@/lib/actions/workerSecrets";
+import { setSecret, removeSecret, type SecretEntry } from "@/lib/http/adminWorkerConfigApi";
 
 type Pending = { mode: "set"; name: string } | { mode: "delete"; name: string } | null;
 

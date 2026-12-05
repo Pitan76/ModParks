@@ -10,7 +10,7 @@ import Link from "@mui/material/Link";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { proposeWorkerVarsChange, type WorkerVar } from "@/lib/actions/workerVars";
+import { proposeWorkerVarsChange, type WorkerVar } from "@/lib/http/adminWorkerConfigApi";
 
 export default function WorkerVarsPanel({
   initialVars,
