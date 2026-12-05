@@ -2345,7 +2345,9 @@
     "import": {
       "modrinthAuthFailed": "Modrinthの認証に失敗しました。設定画面に登録したAPIキー (Personal Access Token) が正しいか確認してください。PATは 'mrp_' から始まります。",
       "curseforgeNotVerifiedDetail": "CurseForge の所有確認が未完了です。設定画面で所有確認を行ってください。",
-      "curseforgeNotVerified": "CurseForge の所有確認が未完了です。"
+      "curseforgeNotVerified": "CurseForge の所有確認が未完了です。",
+      "modrinthKeyMissing": "Modrinth の API キーが未設定です。設定画面で登録してください。",
+      "fetchFailed": "プロジェクトの取得に失敗しました"
     },
     "github": {
       "notLinked": "このプロジェクトに GitHub リポジトリが紐付いていません",

@@ -330,3 +330,15 @@ describe("プロジェクトの一括操作の /api/app ルート", () => {
     expect((await call("GET", "/api/app/projects/batch/status")).status).toBe(405);
   });
 });
+
+describe("一括インポートの /api/app ルート", () => {
+  const paths = ["/api/app/import/candidates/modrinth", "/api/app/import/candidates/curseforge", "/api/app/import"];
+
+  it.each(paths)("POST %s は他サイトからだと 403（CSRF）", async (path) => {
+    expect((await call("POST", path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(paths)("POST %s はセッションが無ければ 401", async (path) => {
+    expect((await call("POST", path, { origin: ORIGIN })).status).toBe(401);
+  });
+});

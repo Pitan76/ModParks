@@ -85,11 +85,12 @@ async function fetchCfProjectByModId(modId: string, apiKey?: string): Promise<Cf
 /**
  * 指定作者のMinecraftプロジェクト一覧をコンソールAPIで取得する。
  * @param authorId 数値のCurseForge作者ID
+ * @param apiKey コンソールキー。渡さなければ process.env から取る（Next 側）
  * @returns 検索APIの生プロジェクト配列
  */
-export async function fetchCfAuthorProjects(authorId: string): Promise<CfRawMod[]> {
+export async function fetchCfAuthorProjects(authorId: string, apiKey?: string): Promise<CfRawMod[]> {
   const url = `${CF_API_BASE}/v1/mods/search?gameId=${MINECRAFT_GAME_ID}&authorId=${encodeURIComponent(authorId)}`;
-  const res = await fetch(url, { headers: consoleHeaders() });
+  const res = await fetch(url, { headers: consoleHeaders(apiKey) });
   if (!res.ok) {
     console.warn(`[curseforge] search by authorId failed: authorId=${authorId} status=${res.status}`);
     throw new Error(`Failed to fetch CurseForge projects. Status: ${res.status}`);

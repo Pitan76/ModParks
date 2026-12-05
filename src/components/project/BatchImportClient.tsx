@@ -18,8 +18,8 @@ import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import ActionRow from "@/components/ui/ActionRow";
 import SettingsLink from "@/components/ui/SettingsLink";
-import { fetchModrinthProjects, fetchCurseForgeProjects, importProjects } from "@/lib/actions/import";
-import type { ImportedProject } from "@/lib/actions/import";
+import { fetchModrinthProjects, fetchCurseForgeProjects, importProjects } from "@/lib/http/importApi";
+import type { ImportedProject } from "@/lib/http/importApi";
 import { tableContainerSx, tableHeadSx, tableRootSx, TABLE_MIN_WIDTH } from "@/components/ui/tableStyles";
 
 export type BatchImportClientProps = {

@@ -2344,7 +2344,9 @@
     "import": {
       "modrinthAuthFailed": "Modrinth authentication failed. Check that the API key (Personal Access Token) saved in settings is correct. A PAT starts with 'mrp_'.",
       "curseforgeNotVerifiedDetail": "CurseForge ownership is not verified yet. Verify ownership in settings.",
-      "curseforgeNotVerified": "CurseForge ownership is not verified yet."
+      "curseforgeNotVerified": "CurseForge ownership is not verified yet.",
+      "modrinthKeyMissing": "Modrinth API key is not configured. Register it in settings.",
+      "fetchFailed": "Failed to fetch projects"
     },
     "github": {
       "notLinked": "No GitHub repository is linked to this project",
