@@ -43,6 +43,14 @@ describe("統合の SQL", () => {
     expect(params).toEqual(["src", "tgt", "src"]);
   });
 
+  it("統合される側の ChreeID の紐付けは、account の付け替えより前に消す（無効化した ChreeID を統合先に残さないため）", () => {
+    const texts = buildMergeStatements(ids, {}).map((s) => dialect.sqlToQuery(s).sql);
+    const drop = texts.findIndex((t) => t.startsWith("DELETE FROM account WHERE"));
+    const move = texts.findIndex((t) => t.includes('UPDATE "account"') || t.includes('UPDATE OR IGNORE "account"'));
+    expect(drop).toBeGreaterThan(-1);
+    expect(move).toBeGreaterThan(drop);
+  });
+
   it("統合される側の削除は、統合先の users 更新より前に来る（一意制約の衝突を避けるため）", () => {
     const texts = buildMergeStatements(ids, { githubId: "gh" }).map((s) => dialect.sqlToQuery(s).sql);
     const del = texts.findIndex((t) => t.startsWith("DELETE FROM users"));

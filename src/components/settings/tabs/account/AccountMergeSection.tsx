@@ -8,7 +8,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import FormTextField from "@/components/ui/form/FormTextField";
 import MergePreviewList from "@/components/account/MergePreviewList";
-import { issueMergeCode, mergeAccount, previewAccountMerge } from "@/lib/http/accountMergeApi";
+import { issueMergeCode, mergeAccount, previewAccountMerge, type MergeError } from "@/lib/http/accountMergeApi";
 import { useRouter } from "@/lib/i18n/routing";
 import type { MergePreview } from "@modparks/core/account/merge/execute";
 
@@ -17,17 +17,22 @@ function MergeCodeIssuer() {
   const t = useTranslations("Settings.accountMerge");
   const [issued, setIssued] = useState<{ code: string; minutes: number } | null>(null);
   const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const handleIssue = async () => {
     setPending(true);
-    const res = await issueMergeCode().finally(() => setPending(false));
-    setIssued({ code: res.code, minutes: Math.round(res.expiresInSec / 60) });
+    setFailed(false);
+    await issueMergeCode()
+      .then((res) => setIssued({ code: res.code, minutes: Math.round(res.expiresInSec / 60) }))
+      .catch(() => setFailed(true))
+      .finally(() => setPending(false));
   };
 
   return (
     <Box sx={{ mb: 3 }}>
       <Typography variant="subtitle2" sx={{ mb: 1 }}>{t("issueHeading")}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t("issueDesc")}</Typography>
+      {failed && <Alert severity="error" sx={{ mb: 1 }}>{t("errors.failed")}</Alert>}
       <Button variant="outlined" onClick={handleIssue} disabled={pending} sx={{ mb: 1 }}>{t("issueBtn")}</Button>
       {issued && (
         <Box>
@@ -49,7 +54,7 @@ function MergeCodeRedeemer() {
   const [pending, setPending] = useState(false);
 
   /** 結果がエラーならキーを翻訳して表示し、false を返す */
-  const accept = <T extends object>(res: T | { error: string }): res is T => {
+  const accept = <T extends object>(res: T | MergeError): res is Exclude<T, MergeError> => {
     if (!("error" in res)) return true;
     setMessage({ severity: "error", text: t(`errors.${res.error}`) });
     return false;
@@ -58,7 +63,8 @@ function MergeCodeRedeemer() {
   const run = async (task: () => Promise<void>) => {
     setPending(true);
     setMessage(null);
-    await task().finally(() => setPending(false));
+    // 未ログイン・サーバ障害などは例外で届く（処理した結果としての失敗はキーで返る）
+    await task().catch(() => setMessage({ severity: "error", text: t("errors.failed") })).finally(() => setPending(false));
   };
 
   const handlePreview = () => run(async () => {

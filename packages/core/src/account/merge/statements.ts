@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import { userProfiles, userSettings } from "@modparks/core/db/schema";
+import { CHREEID_PROVIDER } from "@modparks/core/chreeid/provision";
 import { fillableColumns, listMovedTables, type UserRefTable } from "./userRefs";
 
 /**
@@ -50,6 +51,10 @@ function preStatements(ids: MergeIds): SQL[] {
   const { sourceId, targetId } = ids;
   const fills = [fillStatement(userProfiles, "user_profiles", ids), fillStatement(userSettings, "user_settings", ids)];
   return [
+    // ChreeID 側のサービスアカウントは ModParks の利用者 ID に紐付いており、付け替えられない。
+    // 統合される側の ChreeID は統合後に無効化するため、紐付けを引き継ぐと使えない入口が残る。
+    // 統合先は次のログインで自分の ChreeID が用意される（ensureChreeId）
+    sql`DELETE FROM account WHERE userId = ${sourceId} AND provider = ${CHREEID_PROVIDER}`,
     ...fills.filter((s): s is SQL => s !== null),
     sumStatement("reward_allocations", "period_id", "points", ids),
     sumStatement("project_reward_shares", "project_id", "share_bps", ids),

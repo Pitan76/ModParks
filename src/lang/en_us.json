@@ -2237,7 +2237,8 @@
         "notFound": "Account not found.",
         "deletedAccount": "Deleted accounts cannot be merged.",
         "selfAsSource": "The signed-in account cannot be the one merged away.",
-        "invalidCode": "The code is invalid or has expired."
+        "invalidCode": "The code is invalid or has expired.",
+        "failed": "The merge could not be completed. Please try again later."
       }
     }
   },
