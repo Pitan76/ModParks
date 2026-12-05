@@ -377,6 +377,16 @@ describe("設定画面の表示データの /api/app ルート", () => {
   });
 });
 
+describe("管理画面の表示データの /api/app ルート", () => {
+  it.each(["/api/app/admin/gate", "/api/app/admin/pages/projects"])("GET %s はセッションが無ければ 401", async (path) => {
+    expect((await call("GET", path)).status).toBe(401);
+  });
+
+  it("未知のページは 404（任意の関数名を呼ばせない）", async () => {
+    expect((await call("GET", "/api/app/admin/pages/constructor")).status).toBe(404);
+  });
+});
+
 describe("一括インポートの /api/app ルート", () => {
   const paths = ["/api/app/import/candidates/modrinth", "/api/app/import/candidates/curseforge", "/api/app/import"];
 
