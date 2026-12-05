@@ -6,6 +6,7 @@ import { isBotRequest } from "./worker/bot-detect.js";
 import { getRuntimeMode, handleRestrictedMode } from "./worker/runtime-mode.js";
 import { isCacheableRequest, serveCachedHtml, cacheRenderedHtml } from "./worker/html-serve.js";
 import { setCacheGeneration } from "./worker/html-key.js";
+import { isProbePath, probeResponse } from "./worker/probe-filter.js";
 
 /**
  * OpenNext の本体は遅延読み込みにする。
@@ -68,6 +69,9 @@ export default {
       env.ARCHIVE_ORIGIN || url.origin
     );
     if (restricted) return restricted;
+
+    // DDoS 状態の D1 読み出しより前に返す。探索アクセスに 1 件分のコストもかけない
+    if (isProbePath(url.pathname)) return probeResponse();
 
     const isDownload = isDownloadPath(url.pathname);
     let forwarded = req;
