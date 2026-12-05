@@ -16,7 +16,7 @@ async function getSection(c: Ctx) {
 
   const data = await SETTINGS_SECTIONS[section]({
     db: auth.db, userId: auth.userId, settingsKv: c.env.SETTINGS_KV,
-    chreeIdEnabled: chreeIdConfigFrom(c.env) !== null, githubAppSlug: c.env.GITHUB_APP_SLUG,
+    chreeIdUrl: chreeIdConfigFrom(c.env)?.issuer ?? null, githubAppSlug: c.env.GITHUB_APP_SLUG,
   });
   return c.json(data, 200, { "Cache-Control": "private, no-store" });
 }

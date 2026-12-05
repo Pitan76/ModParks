@@ -81,12 +81,12 @@ export function IntegrationSettingsView() {
   const t = useTranslations("Settings");
   return (
     <SectionData section="integration" title={t("integration.title")}>
-      {({ user, prefs, githubAppAccounts, chreeIdEnabled, githubAppInstallUrl }) => (
+      {({ user, prefs, githubAppAccounts, chreeIdUrl, githubAppInstallUrl }) => (
         <IntegrationTabLazy
           modrinthApiKey={prefs.modrinthApiKey} curseforgeProjectId={prefs.curseforgeProjectId}
           curseforgeVerified={prefs.curseforgeVerified} curseforgeVerifyCode={prefs.curseforgeVerifyCode}
           curseforgeUploadApiToken={prefs.curseforgeUploadApiToken} isGitHubConnected={prefs.isGitHubConnected}
-          isGoogleConnected={prefs.isGoogleConnected} chreeIdEnabled={chreeIdEnabled} isChreeIdConnected={prefs.isChreeIdConnected}
+          isGoogleConnected={prefs.isGoogleConnected} chreeIdUrl={chreeIdUrl} isChreeIdConnected={prefs.isChreeIdConnected}
           showGithubLinkInitial={user.showGithubLink} githubAppAccounts={githubAppAccounts} githubAppInstallUrl={githubAppInstallUrl}
         />
       )}

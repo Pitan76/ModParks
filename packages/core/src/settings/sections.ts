@@ -14,16 +14,17 @@ export type SectionContext = {
   db: Database;
   userId: string;
   settingsKv: KVNamespace;
-  chreeIdEnabled: boolean;
+  /** ChreeID の issuer。未設定なら null（連携しない） */
+  chreeIdUrl: string | null;
   /** 未設定なら null */
   githubAppSlug: string | undefined;
 };
 
 const installUrl = (slug: string | undefined) => (slug ? `https://github.com/apps/${slug}/installations/new` : null);
 
-async function integration({ db, userId, chreeIdEnabled, githubAppSlug }: SectionContext) {
+async function integration({ db, userId, chreeIdUrl, githubAppSlug }: SectionContext) {
   const [user, prefs, githubAppAccounts] = await Promise.all([getSettingsUser(db, userId), getSettingsPreferences(db, userId), listGithubAppAccounts(db, userId)]);
-  return { user, prefs, githubAppAccounts, chreeIdEnabled, githubAppInstallUrl: installUrl(githubAppSlug) };
+  return { user, prefs, githubAppAccounts, chreeIdUrl, githubAppInstallUrl: installUrl(githubAppSlug) };
 }
 
 async function rewards({ db, userId, settingsKv }: SectionContext) {

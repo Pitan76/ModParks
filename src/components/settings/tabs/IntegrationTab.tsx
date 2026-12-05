@@ -29,7 +29,8 @@ interface IntegrationTabProps {
   isGitHubConnected: boolean;
   isGoogleConnected: boolean;
   /** ChreeID の発行が使えるサーバーか */
-  chreeIdEnabled: boolean;
+  /** 未設定なら null */
+  chreeIdUrl: string | null;
   isChreeIdConnected: boolean;
   showGithubLinkInitial: boolean;
   /** GitHub App のインストール先アカウント名 */
@@ -38,7 +39,7 @@ interface IntegrationTabProps {
   githubAppInstallUrl: string | null;
 }
 
-export default function IntegrationTab({ modrinthApiKey, curseforgeProjectId, curseforgeVerified, curseforgeVerifyCode, curseforgeUploadApiToken, isGitHubConnected, isGoogleConnected, chreeIdEnabled, isChreeIdConnected, showGithubLinkInitial, githubAppAccounts, githubAppInstallUrl }: IntegrationTabProps) {
+export default function IntegrationTab({ modrinthApiKey, curseforgeProjectId, curseforgeVerified, curseforgeVerifyCode, curseforgeUploadApiToken, isGitHubConnected, isGoogleConnected, chreeIdUrl, isChreeIdConnected, showGithubLinkInitial, githubAppAccounts, githubAppInstallUrl }: IntegrationTabProps) {
   const t = useTranslations("Settings");
   const tCommon = useTranslations("Common");
   const { message, flash } = useFlashMessage();
@@ -148,10 +149,10 @@ export default function IntegrationTab({ modrinthApiKey, curseforgeProjectId, cu
         <Button variant="contained" onClick={() => signIn("google")}>{t("google.connect")}</Button>
       )}
 
-      {chreeIdEnabled && (
+      {chreeIdUrl && (
         <>
           <Divider sx={{ my: 4 }} />
-          <ChreeIdSection isConnected={isChreeIdConnected} />
+          <ChreeIdSection isConnected={isChreeIdConnected} chreeIdUrl={chreeIdUrl} />
         </>
       )}
 
