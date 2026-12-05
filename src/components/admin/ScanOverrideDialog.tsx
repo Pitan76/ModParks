@@ -11,7 +11,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/routing";
-import { overrideScanStatus, type ScanOverrideStatus } from "@/lib/actions/scanAppeal";
+import { overrideScanStatus, type ScanOverrideStatus } from "@/lib/http/adminScansApi";
 
 const OVERRIDE_STATUSES: ScanOverrideStatus[] = ["clean", "suspicious", "malicious"];
 

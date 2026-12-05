@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import { Link } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";
-import { reviewScanAppeal } from "@/lib/actions/scanAppeal";
+import { reviewScanAppeal } from "@/lib/http/adminScansApi";
 import type { ScanFinding } from "@modparks/core/jar/types";
 
 type AppealRow = {

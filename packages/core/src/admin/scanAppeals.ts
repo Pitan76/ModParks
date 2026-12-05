@@ -1,25 +1,22 @@
-"use server";
-
-import { getAuthenticatedDb, getAdminDb } from "@/lib/auth-helpers";
-import { createScanAppeal as coreCreateScanAppeal, REASON_MAX_LENGTH } from "@modparks/core/scan/appeal";
+import { and, eq } from "drizzle-orm";
 import { scanAppeals, versions } from "@modparks/core/db/schema";
-import { recordModerationAudit } from "@/lib/actions/moderationAudit";
-import { notifyAppealResult, notifyScanStatusChanged } from "@/lib/actions/scanAppealNotify";
-import { eq, and } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { REASON_MAX_LENGTH } from "@modparks/core/scan/appeal";
+import { recordModerationAudit } from "@modparks/core/services/moderationAudit";
+import { applyScanCleared, applyScanMalicious } from "@modparks/core/services/trustModeration";
+import type { UserNotifyContext } from "@modparks/core/notifications/dispatch";
+import { notifyAppealResult, notifyScanStatusChanged } from "@modparks/core/scan/appealNotify";
 
 /**
- * スキャン判定への異議を作者が申請する。本体は core/scan/appeal.ts にあり、
- * 画面は modparks-api の /api/app/versions/:id/scan-appeal から同じ本体を呼んでいる。
+ * 異議申請の裁定とスキャン判定の上書き（管理画面）。戻り値は移設前の Server Action と同じ。
+ * 呼び出し側で管理者であることを確かめてから呼ぶ。
  */
-export async function createScanAppeal(versionId: string, formData: FormData) {
-  const { db, userId } = await getAuthenticatedDb();
-  const result = await coreCreateScanAppeal(db, userId, versionId, formData.get("reason") as string | null);
-  if (!("success" in result)) return result;
-
-  revalidatePath(`/projects/${result.projectSlug}/versions/${versionId}`);
-  return { success: true };
-}
+export type ScanAdminContext = {
+  adminId: string;
+  /** 申請者・作者への通知に使う。db もここから取る */
+  notify: UserNotifyContext;
+  /** 確定検知へ上書きしたときの管理者通知先 */
+  adminWebhookUrl: string | undefined;
+};
 
 /**
  * 管理者が異議を裁定する。
@@ -28,11 +25,13 @@ export async function createScanAppeal(versionId: string, formData: FormData) {
  * 却下時はスキャン状態を変えず、判定を維持する。
  */
 export async function reviewScanAppeal(
+  ctx: ScanAdminContext,
   appealId: string,
   decision: "approved" | "rejected",
   reviewNote?: string
 ) {
-  const { db, userId } = await getAdminDb();
+  const { db } = ctx.notify;
+  const userId = ctx.adminId;
 
   const appeal = await db.select().from(scanAppeals).where(eq(scanAppeals.id, appealId)).get();
   if (!appeal) return { error: "notFound" };
@@ -54,11 +53,10 @@ export async function reviewScanAppeal(
       .run();
 
     // 誤検知だったので、確定検知で積んだ減点も取り消す
-    const { applyScanCleared } = await import("@modparks/core/services/trustModeration");
     await applyScanCleared(db, appeal.versionId, "scan appeal approved");
   }
 
-  await notifyAppealResult(db, appeal.versionId, appeal.appellantId, decision, note);
+  await notifyAppealResult(ctx.notify, appeal.versionId, appeal.appellantId, decision, note);
 
   await recordModerationAudit(
     db,
@@ -68,7 +66,6 @@ export async function reviewScanAppeal(
     { appealId }
   );
 
-  revalidatePath("/admin/appeals");
   return { success: true };
 }
 
@@ -81,12 +78,13 @@ export type ScanOverrideStatus = "clean" | "suspicious" | "malicious";
  * 作者側に宙吊りの申請を残さないための処理。
  */
 async function closePendingAppeal(
-  db: Awaited<ReturnType<typeof getAdminDb>>["db"],
+  notify: UserNotifyContext,
   versionId: string,
   status: ScanOverrideStatus,
   reviewNote: string | null,
   reviewerId: string,
 ): Promise<string | null> {
+  const { db } = notify;
   const pending = await db
     .select({ id: scanAppeals.id, appellantId: scanAppeals.appellantId })
     .from(scanAppeals)
@@ -102,7 +100,7 @@ async function closePendingAppeal(
     reviewedAt: new Date(),
   }).where(eq(scanAppeals.id, pending.id)).run();
 
-  await notifyAppealResult(db, versionId, pending.appellantId, decision, reviewNote);
+  await notifyAppealResult(notify, versionId, pending.appellantId, decision, reviewNote);
   return pending.id;
 }
 
@@ -113,11 +111,13 @@ async function closePendingAppeal(
  * 管理画面のスキャンログから直接承認（clean 化）・再遮断できるようにしている。
  */
 export async function overrideScanStatus(
+  ctx: ScanAdminContext,
   versionId: string,
   status: ScanOverrideStatus,
   note?: string
 ) {
-  const { db, userId } = await getAdminDb();
+  const { db } = ctx.notify;
+  const userId = ctx.adminId;
 
   const version = await db
     .select({ id: versions.id, scanStatus: versions.scanStatus })
@@ -131,15 +131,13 @@ export async function overrideScanStatus(
 
   await db.update(versions).set({ scanStatus: status }).where(eq(versions.id, versionId)).run();
 
-  const trust = await import("@modparks/core/services/trustModeration");
   if (status === "malicious") {
-    const { getAdminWebhookUrl } = await import("@/lib/usage/webhook");
-    await trust.applyScanMalicious(db, versionId, reviewNote ?? "manual override", await getAdminWebhookUrl());
+    await applyScanMalicious(db, versionId, reviewNote ?? "manual override", ctx.adminWebhookUrl);
   } else if (version.scanStatus === "malicious") {
-    await trust.applyScanCleared(db, versionId, reviewNote ?? "manual override");
+    await applyScanCleared(db, versionId, reviewNote ?? "manual override");
   }
 
-  const closedAppealId = await closePendingAppeal(db, versionId, status, reviewNote, userId);
+  const closedAppealId = await closePendingAppeal(ctx.notify, versionId, status, reviewNote, userId);
 
   await recordModerationAudit(db, "scan_override", versionId, userId, {
     from: version.scanStatus,
@@ -150,10 +148,8 @@ export async function overrideScanStatus(
 
   // 手動判定で異常ステータスになった場合は作者に通知
   if (status === "suspicious" || status === "malicious") {
-    await notifyScanStatusChanged(db, versionId, status);
+    await notifyScanStatusChanged(ctx.notify, versionId, status);
   }
 
-  revalidatePath("/admin/scans");
-  revalidatePath("/admin/appeals");
   return { success: true };
 }

@@ -1,7 +1,7 @@
 import { versions, posts, projects } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
-import { notifyToUser } from "@/lib/notifications/notify";
-import type { Database } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
+import { notifyToUser, type UserNotifyContext } from "@modparks/core/notifications/dispatch";
 import { APPEAL_DECISION_LABELS, NO_REVIEW_NOTE, scanStatusLabel } from "@modparks/core/notifications/scanLabels";
 
 /**
@@ -34,17 +34,17 @@ async function findNotifyTarget(db: Database, versionId: string) {
  * @param appellantId 申請者のユーザーID
  */
 export async function notifyAppealResult(
-  db: Database,
+  notify: UserNotifyContext,
   versionId: string,
   appellantId: string,
   decision: "approved" | "rejected",
   reviewNote: string | null,
 ): Promise<void> {
   try {
-    const target = await findNotifyTarget(db, versionId);
+    const target = await findNotifyTarget(notify.db, versionId);
     if (!target) return;
 
-    await notifyToUser(db, appellantId, "system", "scan_appeal_result", {
+    await notifyToUser(notify, appellantId, "system", "scan_appeal_result", {
       projectName: target.projectName,
       slug: target.projectSlug,
       versionNumber: target.versionNumber,
@@ -63,15 +63,15 @@ export async function notifyAppealResult(
  * 正常化（clean）は作者が困らないので通知しない。
  */
 export async function notifyScanStatusChanged(
-  db: Database,
+  notify: UserNotifyContext,
   versionId: string,
   status: "suspicious" | "malicious",
 ): Promise<void> {
   try {
-    const target = await findNotifyTarget(db, versionId);
+    const target = await findNotifyTarget(notify.db, versionId);
     if (!target) return;
 
-    await notifyToUser(db, target.authorId, "system", "scan_result", {
+    await notifyToUser(notify, target.authorId, "system", "scan_result", {
       projectName: target.projectName,
       slug: target.projectSlug,
       versionNumber: target.versionNumber,
