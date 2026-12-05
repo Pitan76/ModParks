@@ -1181,7 +1181,29 @@
       "premiumBtnGrant": "Grant",
       "premiumBtnRevoke": "Revoke",
       "successPremiumGrant": "Premium granted",
-      "successPremiumRevoke": "Premium revoked"
+      "successPremiumRevoke": "Premium revoked",
+      "merge": {
+        "title": "Merge user",
+        "description": "Move this user's data to another user and delete this user. Specify the target by user ID or username.",
+        "targetLabel": "Merge into (user ID or username)",
+        "previewBtn": "Review",
+        "carryRole": "Carry over admin role to the target",
+        "cancelBtn": "Cancel",
+        "mergeBtn": "Merge",
+        "previewSource": "Account to merge: {user}",
+        "previewTarget": "Merge into: {user}",
+        "previewEmpty": "There is no data to carry over.",
+        "previewCount": "{count, plural, one {# item} other {# items}}",
+        "irreversible": "Merging deletes the merged account. This cannot be undone.",
+        "errors": {
+          "sameAccount": "An account cannot be merged into itself.",
+          "notFound": "Account not found.",
+          "deletedAccount": "Deleted accounts cannot be merged.",
+          "selfAsSource": "The signed-in account cannot be the one merged away.",
+          "invalidCode": "The code is invalid or has expired."
+        }
+      },
+      "btnMerge": "Merge user"
     },
     "projects": {
       "title": "Project Management",
@@ -2191,6 +2213,32 @@
       "claim": "Claim ChreeID",
       "claimFailed": "Could not connect to ChreeID. Please try again later.",
       "alreadyClaimed": "Your ChreeID is already claimed. You can sign in with ChreeID."
+    },
+    "accountMerge": {
+      "title": "Merge accounts",
+      "description": "Combine multiple accounts into one. Posts, comments, favorites, sign-in connections and other data from the merged account move to the remaining account, and the merged account is deleted.",
+      "issueHeading": "1. Issue a code on the account to merge",
+      "issueDesc": "Sign in to the account you want to merge away and issue a code.",
+      "issueBtn": "Issue code",
+      "issueExpires": "This code expires in {minutes} minutes.",
+      "enterHeading": "2. Enter the code on the account to keep",
+      "enterDesc": "Sign in to the account you want to keep and enter the code.",
+      "codeLabel": "Merge code",
+      "previewBtn": "Review",
+      "mergeBtn": "Merge",
+      "success": "The accounts have been merged.",
+      "previewSource": "Account to merge: {user}",
+      "previewTarget": "Merge into: {user}",
+      "previewEmpty": "There is no data to carry over.",
+      "previewCount": "{count, plural, one {# item} other {# items}}",
+      "irreversible": "Merging deletes the merged account. This cannot be undone.",
+      "errors": {
+        "sameAccount": "An account cannot be merged into itself.",
+        "notFound": "Account not found.",
+        "deletedAccount": "Deleted accounts cannot be merged.",
+        "selfAsSource": "The signed-in account cannot be the one merged away.",
+        "invalidCode": "The code is invalid or has expired."
+      }
     }
   },
   "Legal": {

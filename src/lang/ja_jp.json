@@ -1182,7 +1182,29 @@
       "premiumBtnGrant": "付与する",
       "premiumBtnRevoke": "取り消す",
       "successPremiumGrant": "プレミアムを付与しました",
-      "successPremiumRevoke": "プレミアムを取り消しました"
+      "successPremiumRevoke": "プレミアムを取り消しました",
+      "merge": {
+        "title": "ユーザーの統合",
+        "description": "このユーザーのデータを統合先へ引き継ぎ、このユーザーを削除します。統合先はユーザーIDまたはユーザー名で指定してください。",
+        "targetLabel": "統合先（ユーザーIDまたはユーザー名）",
+        "previewBtn": "内容を確認",
+        "carryRole": "管理者権限を統合先へ引き継ぐ",
+        "cancelBtn": "キャンセル",
+        "mergeBtn": "統合する",
+        "previewSource": "統合される側: {user}",
+        "previewTarget": "統合先: {user}",
+        "previewEmpty": "引き継ぐデータはありません。",
+        "previewCount": "{count}件",
+        "irreversible": "統合すると、統合される側のアカウントは削除されます。この操作は取り消せません。",
+        "errors": {
+          "sameAccount": "同じアカウント同士は統合できません。",
+          "notFound": "アカウントが見つかりません。",
+          "deletedAccount": "削除済みのアカウントは統合できません。",
+          "selfAsSource": "ログイン中のアカウントを統合される側にはできません。",
+          "invalidCode": "コードが正しくないか、有効期限が切れています。"
+        }
+      },
+      "btnMerge": "ユーザーを統合"
     },
     "config": {
       "title": "システム設定",
@@ -2192,6 +2214,32 @@
       "claim": "ChreeID を受け取る",
       "claimFailed": "ChreeID に接続できませんでした。時間をおいてお試しください。",
       "alreadyClaimed": "ChreeID は受け取り済みです。ChreeID でもログインできます。"
+    },
+    "accountMerge": {
+      "title": "アカウントの統合",
+      "description": "複数のアカウントを1つにまとめます。統合される側の投稿・コメント・お気に入り・ログイン連携などは統合先へ引き継がれ、統合される側のアカウントは削除されます。",
+      "issueHeading": "1. 統合される側でコードを発行",
+      "issueDesc": "まとめて消したい方のアカウントでログインし、コードを発行してください。",
+      "issueBtn": "コードを発行",
+      "issueExpires": "このコードの有効期限は{minutes}分です。",
+      "enterHeading": "2. 統合先でコードを入力",
+      "enterDesc": "残したい方のアカウントでログインし直し、発行したコードを入力してください。",
+      "codeLabel": "統合コード",
+      "previewBtn": "内容を確認",
+      "mergeBtn": "統合する",
+      "success": "アカウントを統合しました。",
+      "previewSource": "統合される側: {user}",
+      "previewTarget": "統合先: {user}",
+      "previewEmpty": "引き継ぐデータはありません。",
+      "previewCount": "{count}件",
+      "irreversible": "統合すると、統合される側のアカウントは削除されます。この操作は取り消せません。",
+      "errors": {
+        "sameAccount": "同じアカウント同士は統合できません。",
+        "notFound": "アカウントが見つかりません。",
+        "deletedAccount": "削除済みのアカウントは統合できません。",
+        "selfAsSource": "ログイン中のアカウントを統合される側にはできません。",
+        "invalidCode": "コードが正しくないか、有効期限が切れています。"
+      }
     }
   },
   "Legal": {

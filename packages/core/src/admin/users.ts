@@ -176,3 +176,12 @@ export async function hardDeleteUser(admin: AdminContext, targetUserId: string) 
 
   return { success: true };
 }
+
+/** 管理画面で入力されたユーザー ID またはユーザー名を、ユーザー ID にする。見つからなければ入力をそのまま返す */
+export async function resolveUserRef(db: AdminContext["db"], ref: string): Promise<string> {
+  const value = ref.trim().replace(/^@/, "");
+  const byId = await db.select({ id: users.id }).from(users).where(eq(users.id, value)).get();
+  if (byId) return byId.id;
+  const byName = await db.select({ id: userProfiles.userId }).from(userProfiles).where(eq(userProfiles.username, value)).get();
+  return byName?.id ?? value;
+}

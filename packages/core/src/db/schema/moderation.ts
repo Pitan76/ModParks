@@ -181,6 +181,8 @@ export const moderationAudit = sqliteTable("moderation_audit", {
       "trust_freeze",
       "trust_event_reverse",
       "trust_recompute",
+      // アカウント統合。統合される側の行は消えるため、誰をどこへ何件まとめたかはここにしか残らない
+      "user_merge",
     ],
   }).notNull(),
   /** 操作対象の識別子（projectId / userId / versionId など） */

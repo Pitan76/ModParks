@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
 import Table from "@mui/material/Table";
@@ -32,6 +33,8 @@ import { useUsersState } from "./hooks/useUsersState";
 import UserDetailsDialog from "./components/UserDetailsDialog";
 import UserEditDialog from "./components/UserEditDialog";
 import PremiumDialog from "./components/PremiumDialog";
+import UserMergeDialog from "./components/UserMergeDialog";
+import MergeTypeIcon from "@mui/icons-material/MergeType";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import { getPremiumState } from "@modparks/core/premium";
 import { tableContainerSx, tableHeadSx, tableRootSx, TABLE_MIN_WIDTH } from "@/components/ui/tableStyles";
@@ -73,6 +76,7 @@ export default function UsersClient({ users, tabIndex, activeCount, deletedCount
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [mergeSource, setMergeSource] = useState<User | null>(null);
 
   const handleTabChange = (newTab: number) => {
     const params = new URLSearchParams(searchParams ? searchParams.toString() : "");
@@ -211,6 +215,9 @@ export default function UsersClient({ users, tabIndex, activeCount, deletedCount
                         >
                           {user.suspendedAt ? <CheckCircleIcon /> : <BlockIcon />}
                         </IconButton>
+                        <IconButton onClick={() => setMergeSource(user)} title={tAdmin("btnMerge")} disabled={user.id === session?.user?.id}>
+                          <MergeTypeIcon />
+                        </IconButton>
                         <IconButton color="error" onClick={() => setDeleteUserTarget(user)} title={tAdmin("btnDelete")} disabled={!!user.suspendedAt || !!user.deactivatedAt}>
                           <DeleteIcon />
                         </IconButton>
@@ -268,6 +275,8 @@ export default function UsersClient({ users, tabIndex, activeCount, deletedCount
         onRevoke={handleRevokePremium}
         pending={isPremiumSaving}
       />
+
+      <UserMergeDialog source={mergeSource} onClose={() => setMergeSource(null)} onMerged={() => { setMergeSource(null); router.refresh(); }} />
 
       <UserDetailsDialog
         open={detailsDialogOpen}
