@@ -7,7 +7,7 @@ import {
   getHiddenRecipeIdsAction,
   getProjectRecipesAction,
   setRecipeCustomNameAction,
-} from "@/lib/actions/projectRecipe";
+} from "@/lib/http/recipeSettingsApi";
 import type { ManagedRecipe } from "./RecipeCard";
 
 const PAGE_SIZE = 24;

@@ -40,3 +40,13 @@ export async function sendAppAction<T>(path: string, method: "POST" | "PATCH" | 
 
   return (await res.json()) as T;
 }
+
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+
+/**
+ * 共用体の各要素に、他の要素にだけある項目を「省略可・undefined」として足す。
+ *
+ * Server Action の戻り値はオブジェクトリテラルから推論されていたため、この形になっていた
+ * （画面側は res.error をそのまま読める）。core の関数を経由すると推論が変わるので、ここで合わせる。
+ */
+export type LooseUnion<T, All = T> = T extends unknown ? T & { [K in Exclude<KeysOfUnion<All>, keyof T>]?: undefined } : never;

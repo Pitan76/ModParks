@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { setRecipeSettingsAction } from "@/lib/actions/projectRecipe";
+import { setRecipeSettingsAction } from "@/lib/http/recipeSettingsApi";
 import {
   MAX_CROP,
   normalizeCrop,

@@ -342,3 +342,20 @@ describe("一括インポートの /api/app ルート", () => {
     expect((await call("POST", path, { origin: ORIGIN })).status).toBe(401);
   });
 });
+
+describe("レシピ表示設定の /api/app ルート", () => {
+  const mutations: [string, string][] = [
+    ["POST", "/api/app/projects/demo/recipes/hidden"],
+    ["POST", "/api/app/projects/demo/recipes/list"],
+    ["PATCH", "/api/app/projects/demo/recipes/name"],
+    ["PATCH", "/api/app/projects/demo/recipes/settings"],
+  ];
+
+  it.each(mutations)("%s %s は他サイトからだと 403（CSRF）", async (method, path) => {
+    expect((await call(method, path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(mutations)("%s %s はセッションが無ければ 401", async (method, path) => {
+    expect((await call(method, path, { origin: ORIGIN })).status).toBe(401);
+  });
+});
