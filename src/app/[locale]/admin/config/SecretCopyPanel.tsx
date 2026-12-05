@@ -16,6 +16,26 @@ import { copySecretsToApi } from "@/lib/actions/admin/copySecretsToApi";
 const SEVERITY = { copied: "success", missing: "info", failed: "error" } as const;
 
 /**
+ * 1回の Server Action で扱う件数。まとめて送るとメイン Worker の CPU 上限を超えて処理が打ち切られるため、少数ずつ送る。
+ */
+const BATCH_SIZE = 2;
+
+/**
+ * 選んだ名前を少数ずつ順に写し、結果を積み上げて表示する。
+ * TOTP は 30 秒ごとに変わるので、途中で失効した場合はそこまでの結果を残してエラーを返す。
+ */
+async function copyInBatches(names: string[], totp: string, show: (o: CopyOutcome[]) => void): Promise<string | null> {
+  const done: CopyOutcome[] = [];
+  for (let i = 0; i < names.length; i += BATCH_SIZE) {
+    const result = await copySecretsToApi(names.slice(i, i + BATCH_SIZE), totp);
+    if ("error" in result) return result.error;
+    done.push(...result.outcomes);
+    show([...done]);
+  }
+  return null;
+}
+
+/**
  * 【移行用】メイン Worker のシークレットを modparks-api へ写す。値は画面に一切出さない。
  */
 export default function SecretCopyPanel() {
@@ -37,10 +57,9 @@ export default function SecretCopyPanel() {
     setError(null);
     setOutcomes(null);
     startTransition(async () => {
-      const result = await copySecretsToApi(Array.from(selected), totp);
+      const result = await copyInBatches(Array.from(selected), totp, setOutcomes);
       setTotp("");
-      if ("error" in result) setError(result.error);
-      else setOutcomes(result.outcomes);
+      if (result) setError(result);
     });
   };
 
