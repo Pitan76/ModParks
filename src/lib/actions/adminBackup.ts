@@ -2,7 +2,7 @@
 
 import { getAdminDb, getReauthenticatedAdminDb } from "@/lib/auth-helpers";
 import { revalidatePath } from "next/cache";
-import { dumpToR2, getActor, importBackupData, loadBackupTables, writeAuditLog, RestoreOptions } from "@/lib/backup/core";
+import { dumpToR2, getActor, getBackupContext, readDriveEnv, importBackupData, loadBackupTables, writeAuditLog, RestoreOptions } from "@/lib/backup/core";
 import { loadBackupFromR2 } from "@/lib/backup/loadFromR2";
 import type { Database } from "@/lib/db";
 
@@ -22,7 +22,7 @@ export const createBackup = async () => {
   const actor = await getActor(db, userId);
 
   try {
-    const { key, drive } = await dumpToR2(db, "backup");
+    const { key, drive } = await dumpToR2(await getBackupContext(db), "backup");
 
     await writeAuditLog(db, {
       action: "create",
@@ -56,8 +56,10 @@ export const sendBackupToDrive = async (key: string): Promise<{ success: true; f
   const fileName = key.split("/").pop() ?? key;
 
   try {
-    const { uploadBackupToDrive } = await import("@modparks/core/backup/googleDrive");
-    const uploaded = await uploadBackupToDrive(fileName, JSON.stringify(payload));
+    const { uploadBackupToDrive, getDriveConfig } = await import("@modparks/core/backup/googleDrive");
+    const config = getDriveConfig(readDriveEnv());
+    if (!config) throw new Error("Google Drive backup is not configured");
+    const uploaded = await uploadBackupToDrive(config, fileName, JSON.stringify(payload));
 
     await writeAuditLog(db, {
       action: "drive_upload",
@@ -112,7 +114,7 @@ export const deleteBackup = async (key: string) => {
 export const createPreRestoreSnapshot = async () => {
   const { db, userId } = await getAdminDb();
 
-  const { key } = await dumpToR2(db, "snapshot");
+  const { key } = await dumpToR2(await getBackupContext(db), "snapshot");
 
   await writeAuditLog(db, {
     action: "snapshot",
@@ -140,7 +142,7 @@ const performRestore = async (
   options?: RestoreOptions
 ) => {
   const tables = await loadBackupTables(payload);
-  const effectiveSnapshotKey = snapshotKey ?? (await dumpToR2(db, "snapshot")).key;
+  const effectiveSnapshotKey = snapshotKey ?? (await dumpToR2(await getBackupContext(db), "snapshot")).key;
 
   const rowCounts = Object.fromEntries(
     Object.entries(tables).map(([name, rows]) => [name, rows.length])
@@ -199,7 +201,7 @@ export const applyMerge = async (key: string, totpToken: string, snapshotKey?: s
     db = ctx.db;
     actor = await getActor(db, ctx.userId);
     payload = await loadBackupFromR2(key);
-    effectiveSnapshotKey = snapshotKey ?? (await dumpToR2(db, "snapshot")).key;
+    effectiveSnapshotKey = snapshotKey ?? (await dumpToR2(await getBackupContext(db), "snapshot")).key;
   } catch (e: unknown) {
     return toActionError(e);
   }

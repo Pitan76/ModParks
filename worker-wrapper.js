@@ -21,31 +21,8 @@ function loadOpenNextWorker() {
 }
 
 // 式は wrangler.toml の [triggers] crons と一致させること
-// 外部同期・信頼ポイント・通知の掃除は modparks-api が受け持つ（workers/api/src/routes/cron.ts）
-const CRON_ROUTES = {
-  "0 3 * * *": "/api/cron/backup",
-};
-
-/** Cron から Next.js 側のルートを内部的に叩く */
-async function invokeCronRoute(path, env, ctx) {
-  const req = new Request(`http://localhost${path}`, {
-    method: "GET",
-    headers: { "Authorization": `Bearer ${env.CRON_SECRET || ""}` },
-  });
-
-  // Cron の1本が落ちても他の処理を続けたいので、ここで結果に畳み込む
-  try {
-    const worker = await loadOpenNextWorker();
-    const res = await worker.fetch(req, env, ctx);
-    if (res.ok) {
-      console.log(`Cron ${path} processed successfully:`, await res.json());
-      return;
-    }
-    console.error(`Cron ${path} failed with status:`, res.status, await res.text());
-  } catch (e) {
-    console.error(`Cron ${path} fetch error:`, e);
-  }
-}
+// 時刻指定の Cron（外部同期・バックアップ・信頼ポイント・通知の掃除）は modparks-api が受け持つ
+// （workers/api/src/routes/cron.ts）。ここに残るのは Next を読み込まない 10 分ごとの処理だけ
 
 /**
  * 10 分ごとの Cron。DDoS の自動解除と利用量のスライス取り込みを行う。
@@ -125,18 +102,10 @@ export default {
   },
 
   /** Cloudflare Cron Triggers 用のハンドラ */
-  async scheduled(controller, env, ctx) {
-    setCacheGeneration(env.CF_VERSION_METADATA?.id);
-    if (controller.cron === TICK_CRON) {
-      await handleDdosCron(env);
+  async scheduled(controller, env) {
+    if (controller.cron !== TICK_CRON) return console.error(`[CRON] Unknown schedule: ${controller.cron}`);
 
-      return handleUsageCron(env);
-    }
-
-    const path = CRON_ROUTES[controller.cron];
-    if (!path) return;
-
-    console.log(`Cron triggered (${controller.cron}): invoking ${path}`);
-    await invokeCronRoute(path, env, ctx);
+    await handleDdosCron(env);
+    await handleUsageCron(env);
   },
 };

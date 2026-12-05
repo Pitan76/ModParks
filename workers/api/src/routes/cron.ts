@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { getDb } from "@modparks/core/db/client";
 import { runCleanup, runHourlySync, runTrustSync, type CronContext } from "@modparks/core/cron/jobs";
+import { runDailyBackup } from "@modparks/core/cron/backup";
 import { describeError } from "@modparks/core/errors/describe";
 import type { ApiWorkerEnv } from "../env";
 
@@ -12,21 +13,7 @@ import type { ApiWorkerEnv } from "../env";
  * 大半が打ち切られていた（memo/REPORT-1205.md）。Next を通さないこちらで受ける。
  */
 
-type CronJob = (ctx: CronContext) => Promise<unknown>;
-
-/** パス名と処理の対応。手動実行の URL もこれで決まる */
-export const CRON_JOBS: Record<string, CronJob> = {
-  "sync-external": runHourlySync,
-  trust: runTrustSync,
-  cleanup: runCleanup,
-};
-
-/** 式は wrangler.toml の [triggers] crons と一致させること */
-const SCHEDULES: Record<string, string> = {
-  "0 * * * *": "sync-external",
-  "30 3 * * *": "trust",
-  "45 3 * * *": "cleanup",
-};
+type CronJob = (env: ApiWorkerEnv) => Promise<unknown>;
 
 function toCronContext(env: ApiWorkerEnv): CronContext {
   return {
@@ -38,10 +25,40 @@ function toCronContext(env: ApiWorkerEnv): CronContext {
   };
 }
 
+/**
+ * バックアップ。スナップショットのシェルは本体の Static Assets にあるため、公開 URL から取る。
+ * Static Assets は Worker を起動せずに返るので、本体の CPU 枠は使わない。
+ */
+function backup(env: ApiWorkerEnv) {
+  const db = getDb(env.DB);
+  const origin = new URL(env.NEXT_PUBLIC_APP_URL).origin;
+
+  return runDailyBackup(
+    { db, kv: env.SETTINGS_KV, bucket: env.modparks_storage, encryptionKey: env.BACKUP_ENCRYPTION_KEY, drive: env },
+    { bucket: env.modparks_static, r2PublicUrl: env.R2_PUBLIC_URL, fetchAsset: (path) => fetch(`${origin}${path}`) },
+  );
+}
+
+/** パス名と処理の対応。手動実行の URL もこれで決まる */
+export const CRON_JOBS: Record<string, CronJob> = {
+  "sync-external": (env) => runHourlySync(toCronContext(env)),
+  trust: (env) => runTrustSync(toCronContext(env)),
+  cleanup: (env) => runCleanup(toCronContext(env)),
+  backup,
+};
+
+/** 式は wrangler.toml の [triggers] crons と一致させること */
+const SCHEDULES: Record<string, string> = {
+  "0 * * * *": "sync-external",
+  "0 3 * * *": "backup",
+  "30 3 * * *": "trust",
+  "45 3 * * *": "cleanup",
+};
+
 /** Cron の 1 本が落ちても次回の実行は続くので、ここで記録して終える */
 async function runJob(name: string, env: ApiWorkerEnv) {
   try {
-    const result = await CRON_JOBS[name](toCronContext(env));
+    const result = await CRON_JOBS[name](env);
     console.log(`[CRON] ${name} done:`, JSON.stringify(result));
 
     return { ok: true as const, result };

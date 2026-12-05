@@ -66,9 +66,10 @@ function fromBase64(value: string): Uint8Array {
  *
  * 鍵が未設定なら例外にします。黙って平文で保存すると、
  * 「暗号化されているつもり」の状態で認証情報が外部に出てしまうためです。
+ *
+ * @param raw BACKUP_ENCRYPTION_KEY の値（base64 の 32 バイト）
  */
-async function getKey(): Promise<CryptoKey> {
-  const raw = process.env[KEY_ENV_NAME];
+async function getKey(raw: string | undefined): Promise<CryptoKey> {
   if (!raw) {
     throw new Error(
       `${KEY_ENV_NAME} is not configured. Generate one with: openssl rand -base64 32`
@@ -87,13 +88,13 @@ async function getKey(): Promise<CryptoKey> {
 }
 
 /** 鍵が設定されているかどうか（UI での事前チェック用）。 */
-export function isEncryptionConfigured(): boolean {
-  return Boolean(process.env[KEY_ENV_NAME]);
+export function isEncryptionConfigured(raw: string | undefined): boolean {
+  return Boolean(raw);
 }
 
 /** 任意の JSON 値を暗号化して入れ物に包みます。 */
-export async function encryptJson(value: unknown): Promise<EncryptedEnvelope> {
-  const key = await getKey();
+export async function encryptJson(value: unknown, rawKey: string | undefined): Promise<EncryptedEnvelope> {
+  const key = await getKey(rawKey);
   // GCM の IV は 12 バイト。鍵を替えずに使い回すと破綻するため毎回生成する。
   const iv = crypto.getRandomValues(new Uint8Array(12));
 
@@ -113,8 +114,8 @@ export async function encryptJson(value: unknown): Promise<EncryptedEnvelope> {
 }
 
 /** 入れ物を復号して元の JSON 値に戻します。 */
-export async function decryptJson(envelope: EncryptedEnvelope): Promise<unknown> {
-  const key = await getKey();
+export async function decryptJson(envelope: EncryptedEnvelope, rawKey: string | undefined): Promise<unknown> {
+  const key = await getKey(rawKey);
 
   let plaintext: ArrayBuffer;
   try {

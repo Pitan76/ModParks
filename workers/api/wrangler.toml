@@ -25,7 +25,7 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/app/*"
 zone_name = "pitan76.net"
 
-# 定期実行の手動入口。/api/cron/backup と usage は本体に残るため、完全一致で挙げる
+# 定期実行の手動入口。/api/cron/usage は本体に残るため、完全一致で挙げる
 [[routes]]
 pattern = "modparks.pitan76.net/api/cron/sync-external"
 zone_name = "pitan76.net"
@@ -38,11 +38,16 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/cron/cleanup"
 zone_name = "pitan76.net"
 
+[[routes]]
+pattern = "modparks.pitan76.net/api/cron/backup"
+zone_name = "pitan76.net"
+
 # 式は src/routes/cron.ts の SCHEDULES と一致させること。
-# Free の Cron Triggers はアカウント全体で 5 本まで。本体の 2 本と合わせて 5 本になる
+# Free の Cron Triggers はアカウント全体で 5 本まで。本体の 1 本と合わせて 5 本になる
 [triggers]
 crons = [
   "0 * * * *",  # 毎時0分: 集計の反映と外部サービスとの同期
+  "0 3 * * *",  # 毎日 03:00 UTC: 自動バックアップと静的スナップショット
   "30 3 * * *", # 毎日 03:30 UTC: 信頼ポイントの加点同期と再計算
   "45 3 * * *", # 毎日 03:45 UTC: 古い通知の掃除
 ]
@@ -60,6 +65,11 @@ id      = "75c45e724c144cc18b629dd2dca50a7e"
 [[r2_buckets]]
 binding     = "modparks_storage"
 bucket_name = "modparks-storage"
+
+# 静的スナップショットの公開専用バケット（メインと同じ）
+[[r2_buckets]]
+binding     = "modparks_static"
+bucket_name = "modparks-static"
 
 # AI 翻訳（Workers AI）。メインと同じく AI という名前で束ねる
 [ai]

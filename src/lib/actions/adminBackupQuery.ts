@@ -32,10 +32,11 @@ export const getEncryptionStatus = async () => {
   await getAdminDb();
   const { isEncryptionConfigured } = await import("@modparks/core/backup/crypto");
   const { getDriveConfig } = await import("@modparks/core/backup/googleDrive");
+  const { readDriveEnv } = await import("@/lib/backup/core");
 
   return {
-    configured: isEncryptionConfigured(),
-    driveConfigured: getDriveConfig() !== null,
+    configured: isEncryptionConfigured(process.env.BACKUP_ENCRYPTION_KEY),
+    driveConfigured: getDriveConfig(readDriveEnv()) !== null,
   };
 };
 

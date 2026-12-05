@@ -23,32 +23,22 @@ function shellKey(path: string): string {
   return path;
 }
 
-async function getAssets(): Promise<Fetcher | null> {
-  const env = await resolveEnv();
-  return (env as { ASSETS?: Fetcher }).ASSETS ?? null;
-}
-
-async function resolveEnv(): Promise<unknown> {
-  if (process.env.NODE_ENV === "development" && process.release?.name === "node") {
-    const { getCachedPlatformProxy } = await import("@/lib/proxy");
-    return (await getCachedPlatformProxy()).env;
-  }
-
-  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-  return (await getCloudflareContext({ async: true })).env;
-}
+/**
+ * 静的ファイルを取り出す手段。パスは `/archive/app.js` のようにサイトルートからの形で渡す。
+ * 本体では ASSETS バインディング、modparks-api では公開 URL への fetch を使う。
+ */
+export type AssetFetcher = (path: string) => Promise<Response>;
 
 /**
  * `public/archive/` の内容を R2 へ写す。
  *
- * Static Assets から読めない環境（ローカルなど）では何もしない。
  * シェルはデータより更新頻度が低く、写せなくてもデータ生成は成立する。
  *
+ * @param fetchAsset 静的ファイルの取得手段。null なら何もしない（ローカルなど）
  * @returns 複製したファイル数
  */
-export async function copyShell(bucket: R2Bucket): Promise<number> {
-  const assets = await getAssets();
-  if (!assets) return 0;
+export async function copyShell(bucket: R2Bucket, fetchAsset: AssetFetcher | null): Promise<number> {
+  if (!fetchAsset) return 0;
 
   let copied = 0;
   for (const file of SHELL_FILES) {
@@ -56,7 +46,7 @@ export async function copyShell(bucket: R2Bucket): Promise<number> {
     try {
       // ロゴは本体の public 直下にあるため、そちらから取る
       const source = file.path === "icon.svg" ? "/icon.svg" : `/archive/${file.path}`;
-      const res = await assets.fetch(`https://assets.invalid${source}`);
+      const res = await fetchAsset(source);
       if (!res.ok) continue;
 
       await bucket.put(shellKey(file.path), await res.arrayBuffer(), {

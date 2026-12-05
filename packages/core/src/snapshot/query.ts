@@ -6,16 +6,16 @@
  * 「公開範囲」と「項目」の二重の絞り込みを必ず通す。
  */
 import { and, eq, isNull } from "drizzle-orm";
-import { posts, projects, userProfiles, users, versions } from "@modparks/core/db/schema";
-import { getR2PublicUrl } from "@/lib/r2";
-import { toPlainDescription } from "@modparks/core/utils/plainText";
+import { posts, projects, userProfiles, users, versions } from "../db/schema";
+import { r2PublicUrl } from "../r2";
+import { toPlainDescription } from "../utils/plainText";
 import {
   SNAPSHOT_VISIBILITY,
   type PublicAuthor,
   type PublicProjectDetail,
   type PublicProjectSummary,
   type PublicVersion,
-} from "@modparks/core/snapshot/publicView";
+} from "./publicView";
 
 type Db = Parameters<typeof eq>[0] extends never ? never : any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -32,8 +32,8 @@ function toArray(raw: string | null): string[] {
 }
 
 /** 外部URLならそのまま、R2 のキーなら公開URLへ */
-function toPublicFileUrl(fileUrl: string): string {
-  return fileUrl.startsWith("http") ? fileUrl : getR2PublicUrl(fileUrl);
+function toPublicFileUrl(fileUrl: string, publicUrl: string | undefined): string {
+  return fileUrl.startsWith("http") ? fileUrl : r2PublicUrl(publicUrl, fileUrl);
 }
 
 type ProjectRow = {
@@ -111,7 +111,7 @@ async function selectPublicProjects(db: Db): Promise<ProjectRow[]> {
 }
 
 /** 公開してよいバージョン。アーカイブ済みと malicious は載せない */
-async function selectPublicVersions(db: Db, projectId: string): Promise<PublicVersion[]> {
+async function selectPublicVersions(db: Db, projectId: string, publicUrl: string | undefined): Promise<PublicVersion[]> {
   const rows = await db
     .select({
       versionNumber: versions.versionNumber,
@@ -137,7 +137,7 @@ async function selectPublicVersions(db: Db, projectId: string): Promise<PublicVe
       versionNumber: row.versionNumber,
       loaders: toArray(row.loaders),
       mcVersions: toArray(row.mcVersions),
-      externalUrl: toPublicFileUrl(row.fileUrl),
+      externalUrl: toPublicFileUrl(row.fileUrl, publicUrl),
       releasedAt: row.createdAt.getTime(),
     }));
 }
@@ -173,7 +173,7 @@ export type SnapshotData = {
  * バージョンはプロジェクトごとに引くため、件数が増えるとクエリ数も増える。
  * 日次のバッチでしか呼ばないので、まとめ読みより素直さを優先している。
  */
-export async function collectSnapshotData(db: Db): Promise<SnapshotData> {
+export async function collectSnapshotData(db: Db, publicUrl: string | undefined): Promise<SnapshotData> {
   const rows = await selectPublicProjects(db);
 
   const summaries: PublicProjectSummary[] = [];
@@ -192,7 +192,7 @@ export async function collectSnapshotData(db: Db): Promise<SnapshotData> {
       sourceUrl: row.sourceUrl,
       issueTrackerUrl: row.issueTrackerUrl,
       links: row.links,
-      versions: await selectPublicVersions(db, row.id),
+      versions: await selectPublicVersions(db, row.id, publicUrl),
     });
 
     const author = authors.get(row.authorUsername) ?? {

@@ -11,6 +11,8 @@ export interface ApiWorkerEnv {
   DB: D1Database;
   SETTINGS_KV: KVNamespace;
   modparks_storage: R2Bucket;
+  /** 静的スナップショットの公開専用バケット。日次バックアップの後段で書き出す */
+  modparks_static: R2Bucket;
   AI?: AiBinding;
   NEXT_PUBLIC_APP_URL: string;
   R2_PUBLIC_URL: string;
@@ -69,4 +71,16 @@ export interface ApiWorkerEnv {
    * `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --name modparks-api`
    */
   CLOUDFLARE_ANALYTICS_TOKEN?: string;
+  /**
+   * バックアップのうち認証情報を含むテーブルの暗号鍵。メイン Worker と同じ値。
+   * `wrangler secret put BACKUP_ENCRYPTION_KEY --name modparks-api`
+   */
+  BACKUP_ENCRYPTION_KEY?: string;
+  /** Google Drive への退避先。使う場合はメイン Worker と同じ値を secret で入れる */
+  GOOGLE_DRIVE_FOLDER_ID?: string;
+  GOOGLE_OAUTH_CLIENT_ID?: string;
+  GOOGLE_OAUTH_CLIENT_SECRET?: string;
+  GOOGLE_OAUTH_REFRESH_TOKEN?: string;
+  GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
+  GOOGLE_PRIVATE_KEY?: string;
 }

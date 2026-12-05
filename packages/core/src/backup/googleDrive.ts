@@ -3,26 +3,36 @@ const UPLOAD_ENDPOINT = "https://www.googleapis.com/upload/drive/v3/files";
 const FILES_ENDPOINT = "https://www.googleapis.com/drive/v3/files";
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
 
-type DriveConfig =
+/** Drive 連携に使う環境変数。Next 側は process.env、Workers 側は env を渡す */
+export type DriveEnv = {
+  GOOGLE_DRIVE_FOLDER_ID?: string;
+  GOOGLE_OAUTH_CLIENT_ID?: string;
+  GOOGLE_OAUTH_CLIENT_SECRET?: string;
+  GOOGLE_OAUTH_REFRESH_TOKEN?: string;
+  GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
+  GOOGLE_PRIVATE_KEY?: string;
+};
+
+export type DriveConfig =
   | { mode: "oauth"; clientId: string; clientSecret: string; refreshToken: string; folderId: string }
   | { mode: "service"; clientEmail: string; privateKey: string; folderId: string };
 
 /**
  * 必要な環境変数が揃っているか確認し、Google Drive 連携の設定オブジェクトを返します。
  */
-export const getDriveConfig = (): DriveConfig | null => {
-  const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+export const getDriveConfig = (env: DriveEnv): DriveConfig | null => {
+  const folderId = env.GOOGLE_DRIVE_FOLDER_ID;
   if (!folderId) return null;
 
-  const clientId = process.env.GOOGLE_OAUTH_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
-  const refreshToken = process.env.GOOGLE_OAUTH_REFRESH_TOKEN;
+  const clientId = env.GOOGLE_OAUTH_CLIENT_ID;
+  const clientSecret = env.GOOGLE_OAUTH_CLIENT_SECRET;
+  const refreshToken = env.GOOGLE_OAUTH_REFRESH_TOKEN;
   if (clientId && clientSecret && refreshToken) {
     return { mode: "oauth", clientId, clientSecret, refreshToken, folderId };
   }
 
-  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const privateKey = process.env.GOOGLE_PRIVATE_KEY;
+  const clientEmail = env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
+  const privateKey = env.GOOGLE_PRIVATE_KEY;
   if (clientEmail && privateKey) {
     return { mode: "service", clientEmail, privateKey, folderId };
   }
@@ -140,10 +150,7 @@ export type DriveUploadResult = {
 /**
  * データベースバックアップのJSONデータを Google Drive にアップロードします。
  */
-export const uploadBackupToDrive = async (fileName: string, content: string): Promise<DriveUploadResult> => {
-  const config = getDriveConfig();
-  if (!config) throw new Error("Google Drive backup is not configured");
-
+export const uploadBackupToDrive = async (config: DriveConfig, fileName: string, content: string): Promise<DriveUploadResult> => {
   const token = await getAccessToken(config);
   const boundary = `boundary-${crypto.randomUUID()}`;
   const metadata = JSON.stringify({ name: fileName, parents: [config.folderId] });
@@ -193,10 +200,7 @@ type DriveFile = {
 /**
  * 指定された退避先フォルダ内のバックアップファイル一覧を新しい順に列挙します。
  */
-export const listDriveBackups = async (): Promise<DriveFile[]> => {
-  const config = getDriveConfig();
-  if (!config) throw new Error("Google Drive backup is not configured");
-
+export const listDriveBackups = async (config: DriveConfig): Promise<DriveFile[]> => {
   const token = await getAccessToken(config);
 
   const params = new URLSearchParams({
@@ -221,12 +225,9 @@ export const listDriveBackups = async (): Promise<DriveFile[]> => {
 /**
  * 世代数制限を維持するため、Google Drive 上の古いバックアップを削除します。
  */
-export const pruneDriveBackups = async (keepCount: number): Promise<string[]> => {
-  const config = getDriveConfig();
-  if (!config) return [];
-
+export const pruneDriveBackups = async (config: DriveConfig, keepCount: number): Promise<string[]> => {
   const token = await getAccessToken(config);
-  const files = await listDriveBackups();
+  const files = await listDriveBackups(config);
   const stale = files.slice(keepCount);
 
   const deleted: string[] = [];

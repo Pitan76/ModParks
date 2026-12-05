@@ -1,48 +1,15 @@
 import * as schema from "@modparks/core/db/schema";
 import type { Database } from "@/lib/db";
+import type { BackupContext } from "@modparks/core/backup/export";
+import type { DriveEnv } from "@modparks/core/backup/googleDrive";
+import { getSettingsKV } from "@/lib/kv";
+import { getR2Bucket } from "@/lib/r2";
 
 export { SCHEMA_TABLES, TABLE_RESTORE_ORDER, TABLE_PRIMARY_KEYS } from "@modparks/core/backup/schemaConfig";
-export { BACKUP_FORMAT_VERSION, dumpToR2, pruneOldBackups, runAutoBackup } from "./backupExport";
+export { BACKUP_FORMAT_VERSION, dumpToR2, pruneOldBackups, runAutoBackup } from "@modparks/core/backup/export";
+export { writeAuditLog, type AuditAction, type AuditEntry } from "@modparks/core/backup/audit";
 export { SUPPORTED_BACKUP_VERSIONS, validateBackupPayload, loadBackupTables, reviveRows, importBackupData } from "./backupImport";
 export type { RestoreOptions } from "./backupImport";
-
-export type AuditAction =
-  | "create"
-  | "auto_create"
-  | "restore"
-  | "merge"
-  | "delete"
-  | "snapshot"
-  | "drive_upload";
-
-export type AuditEntry = {
-  action: AuditAction;
-  status: "success" | "failure";
-  backupKey?: string;
-  snapshotKey?: string;
-  detail?: Record<string, unknown>;
-  performedBy?: string;
-  performedByEmail?: string;
-};
-
-/**
- * バックアップ操作を監査ログに記録します。
- */
-export const writeAuditLog = async (db: Database, entry: AuditEntry) => {
-  try {
-    await db.insert(schema.backupAudit).values({
-      action: entry.action,
-      status: entry.status,
-      backupKey: entry.backupKey ?? null,
-      snapshotKey: entry.snapshotKey ?? null,
-      detail: entry.detail ?? null,
-      performedBy: entry.performedBy ?? null,
-      performedByEmail: entry.performedByEmail ?? null,
-    });
-  } catch (e) {
-    console.error("[backup] Failed to write audit log:", e);
-  }
-};
 
 /**
  * 監査ログに残す操作者情報を取得します。
@@ -60,3 +27,29 @@ export const getActor = async (db: Database, userId: string) => {
     return { performedBy: userId, performedByEmail: undefined };
   }
 };
+
+/**
+ * Google Drive 連携の設定を process.env から取り出します。
+ *
+ * 秘密値は OpenNext が process.env へ写すため、Next 側はここから読みます。
+ */
+export const readDriveEnv = (): DriveEnv => ({
+  GOOGLE_DRIVE_FOLDER_ID: process.env.GOOGLE_DRIVE_FOLDER_ID,
+  GOOGLE_OAUTH_CLIENT_ID: process.env.GOOGLE_OAUTH_CLIENT_ID,
+  GOOGLE_OAUTH_CLIENT_SECRET: process.env.GOOGLE_OAUTH_CLIENT_SECRET,
+  GOOGLE_OAUTH_REFRESH_TOKEN: process.env.GOOGLE_OAUTH_REFRESH_TOKEN,
+  GOOGLE_SERVICE_ACCOUNT_EMAIL: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+  GOOGLE_PRIVATE_KEY: process.env.GOOGLE_PRIVATE_KEY,
+});
+
+/**
+ * バックアップ処理に渡す資源を Next 側の環境から組み立てます。
+
+ */
+export const getBackupContext = async (db: Database): Promise<BackupContext> => ({
+  db,
+  kv: await getSettingsKV(),
+  bucket: await getR2Bucket(),
+  encryptionKey: process.env.BACKUP_ENCRYPTION_KEY,
+  drive: readDriveEnv(),
+});

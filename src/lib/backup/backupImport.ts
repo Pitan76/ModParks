@@ -43,7 +43,7 @@ export const loadBackupTables = async (payload: unknown): Promise<Record<string,
   const tables: Record<string, any[]> = {};
   for (const [name, value] of Object.entries(rawTables)) {
     if (isEncryptedEnvelope(value)) {
-      tables[name] = (await decryptJson(value)) as any[];
+      tables[name] = (await decryptJson(value, process.env.BACKUP_ENCRYPTION_KEY)) as any[];
     } else if (Array.isArray(value)) {
       tables[name] = value;
     } else {

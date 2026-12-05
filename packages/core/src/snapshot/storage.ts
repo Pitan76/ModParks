@@ -4,28 +4,11 @@
  * ファイル配信用（modparks_storage）とは別のバケットを使う。
  * R2 のカスタムドメインはバケット全体を公開するため、公開専用にしておけば
  * 「置いたものは全部公開」が前提になり、誤配置の余地が消える。
+ * バケットは呼び出し側が env から取り出して渡す。
  */
 
 /** 出力のルートプレフィックス。読み手が形式を判断できるようにバージョンを含める */
 export const SNAPSHOT_PREFIX = "v1";
-
-/** 公開専用バケットのバインディングを取得する */
-export async function getSnapshotBucket(): Promise<R2Bucket> {
-  const env = await resolveEnv();
-  const bucket = (env as { modparks_static?: R2Bucket }).modparks_static;
-  if (!bucket) throw new Error("modparks_static binding not found");
-  return bucket;
-}
-
-async function resolveEnv(): Promise<unknown> {
-  if (process.env.NODE_ENV === "development" && process.release?.name === "node") {
-    const { getCachedPlatformProxy } = await import("@/lib/proxy");
-    return (await getCachedPlatformProxy()).env;
-  }
-
-  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-  return (await getCloudflareContext({ async: true })).env;
-}
 
 /** 一覧・詳細などの JSON を書く。CDN に載るよう Cache-Control を付ける */
 export async function putJson(bucket: R2Bucket, key: string, value: unknown): Promise<void> {
