@@ -5,7 +5,7 @@ import Switch from "@mui/material/Switch";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/routing";
-import { setShowIdeasOnProfile } from "@/lib/actions/profilePins";
+import { setShowIdeasOnProfile } from "@/lib/http/viewerApi";
 
 /** 本人のみ表示。プロフィールへの投稿アイデア表示 ON/OFF を切り替える。 */
 export default function IdeasVisibilityToggle({ initial }: { initial: boolean }) {

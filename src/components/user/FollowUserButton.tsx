@@ -9,7 +9,7 @@ import PersonRemoveIcon from "@mui/icons-material/PersonRemove";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import Tooltip from "@mui/material/Tooltip";
-import { toggleDeveloperSubscription } from "@/lib/actions/notification";
+import { toggleDeveloperSubscription } from "@/lib/http/viewerApi";
 import { useTranslations } from "next-intl";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";

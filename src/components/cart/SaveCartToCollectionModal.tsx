@@ -14,7 +14,7 @@ import FormTextField from "@/components/ui/form/FormTextField";
 import FormSelect from "@/components/ui/form/FormSelect";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { createCollection, addProjectsToCollection } from "@/lib/actions/collection";
+import { createCollection, addProjectsToCollection } from "@/lib/http/viewerApi";
 import { getAppJson } from "@/lib/http/appApi";
 import type { CartItem } from "./cartStore";
 

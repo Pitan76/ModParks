@@ -2,9 +2,9 @@
 
 import { getAuthenticatedDb, getAdminDb } from "@/lib/auth-helpers";
 import type { Database } from "@modparks/core/db/client";
-import { reports, posts, projects, users, userProfiles, comments, ideas } from "@modparks/core/db/schema";
-import { createReportSchema } from "@modparks/core/validations";
-import { createId } from "@paralleldrive/cuid2";
+import { reports, posts, users, userProfiles, comments } from "@modparks/core/db/schema";
+import { createReport as coreCreateReport, type ReportTargetType } from "@modparks/core/reports/create";
+import { getAdminWebhookUrl } from "@/lib/usage/webhook";
 import { count, eq, desc, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { revalidatePath } from "next/cache";
@@ -12,73 +12,13 @@ import { recordModerationAudit } from "@/lib/actions/moderationAudit";
 import { toggleUserSuspension } from "@/lib/actions/admin/users";
 
 /**
- * ユーザーがプロジェクトを通報する Server Action
- * @param projectId 通報対象のプロジェクトID
- * @param formData フォームデータ (reason, detail)
- * @returns { success: boolean } または { error: Record<string, string[]> }
- * @throws Unauthorized ログインしていない場合
+ * 利用者による通報。本体は core/reports/create.ts にあり、画面は modparks-api の
+ * /api/app/reports から同じ本体を呼んでいる。互換のために残している薄いラッパ。
  */
-export async function createReport(
-  targetType: "project" | "idea" | "comment" | "user",
-  targetId: string,
-  formData: FormData
-) {
+export async function createReport(targetType: ReportTargetType, targetId: string, formData: FormData) {
   const { db, userId } = await getAuthenticatedDb();
 
-  const raw = {
-    reason: formData.get("reason"),
-    detail: formData.get("detail"),
-  };
-
-  const parsed = createReportSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { error: parsed.error.flatten().fieldErrors };
-  }
-
-  const id = createId();
-
-  await db.insert(reports).values({
-    id,
-    reason:     parsed.data.reason,
-    detail:     parsed.data.detail || null,
-    reporterId: userId,
-    targetType,
-    projectId:  targetType === "project" ? targetId : null,
-    ideaId:     targetType === "idea" ? targetId : null,
-    commentId:  targetType === "comment" ? targetId : null,
-    userId:     targetType === "user" ? targetId : null,
-  }).run();
-
-  await notifyNewReport(db);
-  return { success: true };
-}
-
-/**
- * 通報が入ったことを管理者へ即時に知らせる。
- *
- * 通報だけでは何も自動で起きないため、気づかれないと放置される。
- * 通知の失敗で通報そのものを失敗させたくないので、ここで握る。
- */
-async function notifyNewReport(db: Database) {
-  try {
-    const [{ getAdminWebhookUrl }, { buildReportQueueEmbed, sendTrustAlert }] = await Promise.all([
-      import("@/lib/usage/webhook"),
-      import("@modparks/core/services/trustAlert"),
-    ]);
-
-    const pending = await db
-      .select({ total: count() })
-      .from(reports)
-      .where(eq(reports.status, "pending"))
-      .get();
-
-    await sendTrustAlert(await getAdminWebhookUrl(), buildReportQueueEmbed({
-      pending: Number(pending?.total ?? 1),
-      reminder: false,
-    }));
-  } catch (e) {
-    console.error("Failed to notify new report:", e);
-  }
+  return coreCreateReport({ db, adminWebhookUrl: await getAdminWebhookUrl() }, userId, targetType, targetId, formData);
 }
 
 // ---- 管理者: 通報ステータス更新 ----

@@ -16,7 +16,7 @@ import FormTextField from "@/components/ui/form/FormTextField";
 import FormSelect from "@/components/ui/form/FormSelect";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { toggleProjectInCollection, createCollection } from "@/lib/actions/collection";
+import { toggleProjectInCollection, createCollection } from "@/lib/http/viewerApi";
 import { getAppJson } from "@/lib/http/appApi";
 
 export type AddToCollectionModalProps = {

@@ -15,6 +15,7 @@ import * as translationRoutes from "./routes/translations";
 import { CRON_JOBS, getCron, scheduled } from "./routes/cron";
 import { getDownload } from "./routes/download";
 import { forwardToMain, registerPublicApi } from "./routes/publicApi";
+import { registerViewerApi } from "./routes/viewerApi";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -95,6 +96,8 @@ app.patch("/api/app/projects/:slug/versions/:id/archive", versionRoutes.patchVer
 app.post("/api/app/projects/:slug/versions/:id/recipes", versionRoutes.postExtractRecipes);
 app.post("/api/app/projects/:slug/versions/:id/recipes/upload", versionRoutes.postUploadRecipes);
 app.post("/api/app/projects/:slug/github-import", versionRoutes.postGithubImport);
+
+registerViewerApi(app);
 
 // 上に無いメソッドは 405。登録順に照合されるので、実装の後ろに置く
 const methodNotAllowed = (c: Context) => c.body(null, 405);

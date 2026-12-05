@@ -17,7 +17,7 @@ import LinkMenuItem from "@/components/ui/LinkMenuItem";
 import type { Notification } from "@modparks/core/db/schema";
 import { renderNotification } from "./renderNotification";
 import NotificationAvatar from "./NotificationAvatar";
-import { markAllNotificationsRead } from "@/lib/actions/notification";
+import { markAllNotificationsRead } from "@/lib/http/viewerApi";
 
 export default function NotificationBell() {
   const t = useTranslations("Notifications");

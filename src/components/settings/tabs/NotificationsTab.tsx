@@ -9,7 +9,7 @@ import Divider from "@mui/material/Divider";
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
-import { updateNotificationPrefs } from "@/lib/actions/notification";
+import { updateNotificationPrefs } from "@/lib/http/viewerApi";
 import { NOTIFICATION_TYPES, normalizePrefs } from "@modparks/core/notifications/types";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
 import { useDirtyForm } from "@/lib/hooks/useDirtyForm";

@@ -177,3 +177,45 @@ describe("バージョン登録の公開 API", () => {
     expect(forwarded).not.toContain(`POST /api/${version}/projects/demo/versions`);
   });
 });
+
+describe("閲覧者本人の /api/app ルート", () => {
+  const mutations: [string, string][] = [
+    ["POST", "/api/app/notifications/read"],
+    ["POST", "/api/app/notifications/read-all"],
+    ["PATCH", "/api/app/notification-prefs"],
+    ["POST", "/api/app/projects/p1/subscription"],
+    ["POST", "/api/app/users/u1/subscription"],
+    ["POST", "/api/app/pins/toggle"],
+    ["PATCH", "/api/app/profile/show-ideas"],
+    ["POST", "/api/app/reports"],
+    ["POST", "/api/app/collections"],
+    ["PATCH", "/api/app/collections/c1"],
+    ["DELETE", "/api/app/collections/c1"],
+    ["POST", "/api/app/collections/c1/items/toggle"],
+    ["POST", "/api/app/collections/c1/items"],
+  ];
+
+  it.each(mutations)("%s %s は他サイトからだと 403（CSRF）", async (method, path) => {
+    expect((await call(method, path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(mutations)("%s %s はセッションが無ければ 401", async (method, path) => {
+    expect((await call(method, path, { origin: ORIGIN })).status).toBe(401);
+  });
+
+  it("GET /api/app/pins はセッションが無ければ 401", async () => {
+    expect((await call("GET", "/api/app/pins")).status).toBe(401);
+  });
+
+  it("GET /api/app/collections は 405 の受け皿に食われない（401 になる）", async () => {
+    expect((await call("GET", "/api/app/collections")).status).toBe(401);
+  });
+
+  it.each([
+    ["GET", "/api/app/reports"],
+    ["GET", "/api/app/collections/c1"],
+    ["DELETE", "/api/app/pins"],
+  ])("%s %s は許可外メソッドなので 405", async (method, path) => {
+    expect((await call(method, path, { origin: ORIGIN })).status).toBe(405);
+  });
+});

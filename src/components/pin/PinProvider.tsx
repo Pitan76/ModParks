@@ -4,7 +4,7 @@ import * as React from "react";
 import Snackbar from "@mui/material/Snackbar";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { togglePin } from "@/lib/actions/profilePins";
+import { togglePin } from "@/lib/http/viewerApi";
 import { MAX_PINS, type PinItemType, type PinRef } from "@/lib/pins";
 import { readPinCache, readPinCacheFetchedAt, writePinCache } from "./pinCache";
 
@@ -25,7 +25,7 @@ export function usePins(): PinContextValue | null {
 
 /** 読めなければ空として扱う。ピン留め表示が欠けるだけで、画面は壊さない */
 async function fetchMyPins(): Promise<PinRef[]> {
-  const res = await fetch("/api/pins/mine", { cache: "no-store" });
+  const res = await fetch("/api/app/pins", { cache: "no-store" });
   if (!res.ok) return [];
 
   return (await res.json()) as PinRef[];

@@ -16,7 +16,7 @@ import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import { useTranslations } from "next-intl";
-import { toggleProjectSubscription } from "@/lib/actions/notification";
+import { toggleProjectSubscription } from "@/lib/http/viewerApi";
 import { useCart, useCartEnabled } from "@/components/cart/cartStore";
 
 export type ProjectHeaderMenuProps = {

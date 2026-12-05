@@ -1,108 +1,47 @@
 "use server";
 
-import { getAuthenticatedDb } from "@/lib/auth-helpers";
-import { notifications, projectSubscriptions, developerSubscriptions, userSettings } from "@modparks/core/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { NOTIFICATION_TYPES, type NotificationType } from "@modparks/core/notifications/types";
+import { getAuthenticatedDb } from "@/lib/auth-helpers";
+import * as core from "@modparks/core/notifications/userActions";
 
-/** 指定した通知を既読にする */
+/**
+ * 通知まわりの Server Action。本体は core/notifications/userActions.ts にあり、
+ * 画面は modparks-api の /api/app/notifications/* から同じ本体を呼んでいる。
+ * ここは互換のために残している薄いラッパで、認証とキャッシュの無効化だけを担う。
+ */
+
 export async function markNotificationsRead(ids: string[]) {
   const { db, userId } = await getAuthenticatedDb();
-  if (ids.length === 0) return { success: true };
-
-  await db
-    .update(notifications)
-    .set({ read: true })
-    .where(and(eq(notifications.userId, userId), inArray(notifications.id, ids)))
-    .run();
-
+  const result = await core.markNotificationsRead(db, userId, ids);
   revalidatePath("/[locale]/notifications", "page");
-  return { success: true };
+
+  return result;
 }
 
-/** すべての通知を既読にする */
 export async function markAllNotificationsRead() {
   const { db, userId } = await getAuthenticatedDb();
-
-  await db
-    .update(notifications)
-    .set({ read: true })
-    .where(and(eq(notifications.userId, userId), eq(notifications.read, false)))
-    .run();
-
+  const result = await core.markAllNotificationsRead(db, userId);
   revalidatePath("/[locale]/notifications", "page");
-  return { success: true };
+
+  return result;
 }
 
-/** 通知種別ごとの受信ON/OFFとWebhook URLを保存する */
 export async function updateNotificationPrefs(prefs: Record<string, boolean>, discordWebhookUrl?: string | null) {
   const { db, userId } = await getAuthenticatedDb();
+  const result = await core.updateNotificationPrefs(db, userId, prefs, discordWebhookUrl);
+  if (result.success) revalidatePath("/[locale]/settings", "page");
 
-  const sanitized: Record<string, boolean> = {};
-  for (const type of NOTIFICATION_TYPES) sanitized[type] = prefs[type] !== false;
-
-  let normalizedWebhook: string | null = null;
-  if (discordWebhookUrl) {
-    const { isValidDiscordWebhookUrl } = await import("@modparks/core/notifications/discord");
-    if (!isValidDiscordWebhookUrl(discordWebhookUrl)) {
-      return { success: false, error: "invalid_webhook" };
-    }
-    normalizedWebhook = discordWebhookUrl;
-  }
-
-  await db
-    .insert(userSettings)
-    .values({ userId, notificationPrefs: sanitized, discordWebhookUrl: normalizedWebhook })
-    .onConflictDoUpdate({ target: userSettings.userId, set: { notificationPrefs: sanitized, discordWebhookUrl: normalizedWebhook } })
-    .run();
-
-  revalidatePath("/[locale]/settings", "page");
-  return { success: true };
+  return result;
 }
 
-/** プロジェクトの購読（ベル）をトグルする */
 export async function toggleProjectSubscription(projectId: string) {
   const { db, userId } = await getAuthenticatedDb();
 
-  const existing = await db
-    .select({ userId: projectSubscriptions.userId })
-    .from(projectSubscriptions)
-    .where(and(eq(projectSubscriptions.projectId, projectId), eq(projectSubscriptions.userId, userId)))
-    .get();
-
-  if (existing) {
-    await db
-      .delete(projectSubscriptions)
-      .where(and(eq(projectSubscriptions.projectId, projectId), eq(projectSubscriptions.userId, userId)))
-      .run();
-    return { success: true, subscribed: false };
-  }
-
-  await db.insert(projectSubscriptions).values({ projectId, userId }).run();
-  return { success: true, subscribed: true };
+  return core.toggleProjectSubscription(db, userId, projectId);
 }
 
-/** 開発者の新プロジェクト通知の購読（プロフィールのベル）をトグルする */
 export async function toggleDeveloperSubscription(developerId: string) {
   const { db, userId } = await getAuthenticatedDb();
-  if (developerId === userId) return { success: false, subscribed: false };
 
-  const existing = await db
-    .select({ subscriberId: developerSubscriptions.subscriberId })
-    .from(developerSubscriptions)
-    .where(and(eq(developerSubscriptions.developerId, developerId), eq(developerSubscriptions.subscriberId, userId)))
-    .get();
-
-  if (existing) {
-    await db
-      .delete(developerSubscriptions)
-      .where(and(eq(developerSubscriptions.developerId, developerId), eq(developerSubscriptions.subscriberId, userId)))
-      .run();
-    return { success: true, subscribed: false };
-  }
-
-  await db.insert(developerSubscriptions).values({ developerId, subscriberId: userId }).run();
-  return { success: true, subscribed: true };
+  return core.toggleDeveloperSubscription(db, userId, developerId);
 }
-

@@ -15,7 +15,7 @@ import Typography from "@mui/material/Typography";
 import Alert from "@mui/material/Alert";
 import FlagIcon from "@mui/icons-material/Flag";
 import { useTranslations } from "next-intl";
-import { createReport } from "@/lib/actions/report";
+import { createReport } from "@/lib/http/viewerApi";
 import { REPORT_REASONS } from "@modparks/core/validations";
 
 export type ReportDialogProps = {
