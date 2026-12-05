@@ -48,12 +48,26 @@ export const CRON_JOBS: Record<string, CronJob> = {
 };
 
 /** 式は wrangler.toml の [triggers] crons と一致させること */
-const SCHEDULES: Record<string, string> = {
-  "0 * * * *": "sync-external",
-  "0 3 * * *": "backup",
-  "30 3 * * *": "trust",
-  "45 3 * * *": "cleanup",
+const HOURLY_CRON = "0 * * * *";
+
+/**
+ * 日次の処理を割り当てる時刻（UTC）。割り当ての無い時刻は外部同期を行う。
+ *
+ * Cron Triggers はアカウント全体で 5 本までで、同じアカウントの他の Worker とも
+ * 枠を分け合う。毎時 1 本だけを登録し、時刻で処理を振り分けることで枠を使わずに済ませる。
+ * 1 回の起動で 1 つの処理だけを動かすため、CPU の上限も処理ごとに使える。
+ * 外部同期は 3 日以上古いものが対象なので、1 日 3 回休んでも取りこぼさない。
+ */
+const DAILY_SLOTS: Record<number, string> = {
+  3: "backup",
+  4: "trust",
+  5: "cleanup",
 };
+
+/** 起動時刻から実行する処理を決める */
+function jobForHour(scheduledTime: number): string {
+  return DAILY_SLOTS[new Date(scheduledTime).getUTCHours()] ?? "sync-external";
+}
 
 /** Cron の 1 本が落ちても次回の実行は続くので、ここで記録して終える */
 async function runJob(name: string, env: ApiWorkerEnv) {
@@ -72,10 +86,9 @@ async function runJob(name: string, env: ApiWorkerEnv) {
 
 /** Cron Triggers のハンドラ */
 export async function scheduled(controller: ScheduledController, env: ApiWorkerEnv) {
-  const name = SCHEDULES[controller.cron];
-  if (!name) return console.error(`[CRON] Unknown schedule: ${controller.cron}`);
+  if (controller.cron !== HOURLY_CRON) return console.error(`[CRON] Unknown schedule: ${controller.cron}`);
 
-  await runJob(name, env);
+  await runJob(jobForHour(controller.scheduledTime), env);
 }
 
 /**

@@ -42,15 +42,10 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/cron/backup"
 zone_name = "pitan76.net"
 
-# 式は src/routes/cron.ts の SCHEDULES と一致させること。
-# Free の Cron Triggers はアカウント全体で 5 本まで。本体の 1 本と合わせて 5 本になる
+# Free の Cron Triggers はアカウント全体（他の Worker を含む）で 5 本まで。
+# 毎時 1 本だけを登録し、日次の処理は時刻で振り分ける（src/routes/cron.ts の DAILY_SLOTS）
 [triggers]
-crons = [
-  "0 * * * *",  # 毎時0分: 集計の反映と外部サービスとの同期
-  "0 3 * * *",  # 毎日 03:00 UTC: 自動バックアップと静的スナップショット
-  "30 3 * * *", # 毎日 03:30 UTC: 信頼ポイントの加点同期と再計算
-  "45 3 * * *", # 毎日 03:45 UTC: 古い通知の掃除
-]
+crons = ["0 * * * *"]
 
 # メインと同じリソースを名前で参照する
 [[d1_databases]]

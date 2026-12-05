@@ -9,7 +9,7 @@ assets = { directory = ".open-next/assets", binding = "ASSETS" }
 [triggers]
 # 式は worker-wrapper.js の scheduled() が見る定数と一致させること
 # 外部同期・バックアップ・信頼ポイント・通知の掃除は modparks-api へ移した（workers/api/wrangler.toml）。
-# Free の Cron Triggers はアカウント全体で 5 本までなので、増やすときは両方を数えること
+# Free の Cron Triggers はアカウント全体（他の Worker を含む）で 5 本までなので、増やすときは全体を数えること
 crons = [
   # 10分ごと: DDoS自動解除とスライス取り込み (worker-wrapper.js の TICK_CRON)
   "*/10 * * * *",
