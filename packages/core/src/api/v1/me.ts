@@ -1,0 +1,39 @@
+import type { ApiContext } from "../context";
+import { users, userProfiles } from "@modparks/core/db/schema";
+import { validateApiKey } from "@modparks/core/api-auth";
+import { eq } from "drizzle-orm";
+
+export async function get(ctx: ApiContext, request: Request) {
+  const { db } = ctx;
+
+  const auth = await validateApiKey(db, request);
+  if (!auth.valid || !auth.userId) {
+    return Response.json({ error: auth.error || "Unauthorized" }, { status: 401 });
+  }
+
+  const [userRecord] = await db
+    .select({
+      id: users.id,
+      role: users.role,
+      username: userProfiles.username,
+      displayName: userProfiles.displayName,
+    })
+    .from(users)
+    .leftJoin(userProfiles, eq(users.id, userProfiles.userId))
+    .where(eq(users.id, auth.userId))
+    .limit(1);
+
+  if (!userRecord) {
+    return Response.json({ error: "User not found" }, { status: 404 });
+  }
+
+  return Response.json({
+    success: true,
+    data: {
+      id: userRecord.id,
+      role: userRecord.role,
+      username: userRecord.username,
+      displayName: userRecord.displayName,
+    }
+  });
+}

@@ -10,12 +10,16 @@ compatibility_flags = ["nodejs_compat"]
 # メイン Worker(modparks) を経由せずこちらへ届く。
 workers_dev = false
 
-# 実装のあるパスだけを完全一致で挙げること。
-# ワイルドカード(/api/v2/*)にすると未実装のパスまで奪ってしまい、
-# 本体にあるエンドポイントが 501 になる。パスを増やすときは
-# src/index.ts に実装を足してからここへ追加する。
+# /api/v1・/api/v2 以外は、実装のあるパスだけを完全一致で挙げること。
+# ワイルドカードにすると、本体にあるエンドポイントまで奪ってしまう。
+# 公開 API はワイルドカードで受ける。未移行のパスは Service Binding(MAIN) で本体へ回すため、
+# 本体のエンドポイントを奪うことはない（src/routes/publicApi.ts の forwardToMain）
 [[routes]]
-pattern = "modparks.pitan76.net/api/v2/projects"
+pattern = "modparks.pitan76.net/api/v1/*"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/v2/*"
 zone_name = "pitan76.net"
 
 # /api/app/* はこの Worker の専有。この下に Next のルートを置かない約束なので、
@@ -80,6 +84,11 @@ binding = "AI"
 [[services]]
 binding = "PUSH"
 service = "modparks-push"
+
+# 本体。/api/v1/*、/api/v2/* のうち未移行のものを転送する
+[[services]]
+binding = "MAIN"
+service = "modparks"
 
 # JAR 解析サイドカー。アップロード後のファイル検査に使う（jszip はあちらにだけ載る）
 [[services]]

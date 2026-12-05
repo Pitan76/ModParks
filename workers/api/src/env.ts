@@ -22,6 +22,11 @@ export interface ApiWorkerEnv {
    * `wrangler secret put AUTH_SECRET --name modparks-api` で設定する。
    */
   AUTH_SECRET: string;
+  /**
+   * 本体 Worker(modparks) への Service Binding。
+   * /api/v1/*、/api/v2/* のうち未移行のパスをそのまま本体へ渡す（routes/publicApi.ts）。
+   */
+  MAIN: Fetcher;
   /** modparks-jar への Service Binding。アップロード後のファイル検査に使う */
   JAR: Fetcher;
   /**

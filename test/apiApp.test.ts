@@ -9,9 +9,12 @@ import type { ApiWorkerEnv } from "../workers/api/src/env";
  * ルーティング）だけ。env の DB は触られないことを前提にした空のもの。
  */
 const ORIGIN = "https://modparks.pitan76.net";
+/** 本体への転送を記録する Service Binding の代役 */
+const forwarded: string[] = [];
 const env = {
   NEXT_PUBLIC_APP_URL: ORIGIN,
   AUTH_SECRET: "test-secret-at-least-32-characters-long!!",
+  MAIN: { fetch: async (req: Request) => { forwarded.push(`${req.method} ${new URL(req.url).pathname}`); return new Response("main", { status: 299 }); } },
 } as unknown as ApiWorkerEnv;
 
 function call(method: string, path: string, headers: Record<string, string> = {}) {
@@ -62,8 +65,15 @@ describe("ルーティング", () => {
     expect((await call("GET", "/api/app/nope")).status).toBe(404);
   });
 
-  it("ルートパターンが拾った実装外のパスは 501（設定のずれを明示する）", async () => {
-    expect((await call("GET", "/api/v2/ideas")).status).toBe(501);
+  it("未移行の公開 API は本体へ転送し、本体の応答をそのまま返す", async () => {
+    const res = await call("POST", "/api/v1/users/someone/follow");
+
+    expect(res.status).toBe(299);
+    expect(forwarded).toContain("POST /api/v1/users/someone/follow");
+  });
+
+  it("公開 API 以外でルートパターンが拾った実装外のパスは 501（設定のずれを明示する）", async () => {
+    expect((await call("GET", "/api/cron-typo")).status).toBe(501);
   });
 
   it("/api/v2/projects への許可外メソッドは 405", async () => {

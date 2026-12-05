@@ -14,6 +14,7 @@ import * as dependencyRoutes from "./routes/dependencies";
 import * as translationRoutes from "./routes/translations";
 import { CRON_JOBS, getCron, scheduled } from "./routes/cron";
 import { getDownload } from "./routes/download";
+import { forwardToMain, registerPublicApi } from "./routes/publicApi";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -33,6 +34,8 @@ const app = new Hono<{ Bindings: ApiWorkerEnv }>();
  * 引き取ったパスでも同じ応答にしないと API の互換性が崩れる。
  */
 const SERVED_PATHS = new Set(["/api/v2/projects", "/api/download", ...Object.keys(CRON_JOBS).map((job) => `/api/cron/${job}`)]);
+
+registerPublicApi(app);
 
 app.get("/api/v2/projects", (c) =>
   handleListProjects({ db: getDb(c.env.DB), kv: c.env.SETTINGS_KV }, c.req.raw)
@@ -142,6 +145,7 @@ app.all("*", (c) => {
   if (SERVED_PATHS.has(path)) return c.body(null, 405);
   // /api/app/* はこの Worker の専有なので、Next へ回る余地は無い。単に存在しない
   if (path.startsWith("/api/app/")) return c.json({ error: "Not Found" }, 404);
+  if (path.startsWith("/api/v1/") || path.startsWith("/api/v2/")) return forwardToMain(c);
 
   return c.json(
     { error: "not_implemented", error_description: `${c.req.method} ${path} is not served by modparks-api` },
