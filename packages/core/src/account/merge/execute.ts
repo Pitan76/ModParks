@@ -43,8 +43,9 @@ function validate(req: MergeRequest, loaded: Map<string, LoadedUser>): MergeErro
   const source = loaded.get(req.sourceId), target = loaded.get(req.targetId);
   if (!source || !target) return "notFound";
   if (source.deletedAt || target.deletedAt) return "deletedAccount";
-  // 管理者が自分自身を統合される側にすると、実行の途中で自分のアカウントが消える
-  if (req.sourceId === req.performedBy) return "selfAsSource";
+  // 管理者が自分自身を統合される側にすると、実行の途中で管理画面ごと締め出される。
+  // 利用者自身の統合では、ログイン中のアカウントを畳んで相手側を残す選択がありうる（連携の衝突からの統合）
+  if (req.byAdmin && req.sourceId === req.performedBy) return "selfAsSource";
   return null;
 }
 

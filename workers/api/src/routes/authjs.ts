@@ -9,6 +9,7 @@ import { readClientIp } from "@modparks/core/rate-limit";
 import { rpContextFromUrl } from "@modparks/core/settings/passkeys";
 import { chreeIdConfigFrom } from "@modparks/core/chreeid/client";
 import type { ApiWorkerEnv } from "../env";
+import { readSessionUserId } from "../session";
 
 type Ctx = Context<{ Bindings: ApiWorkerEnv }>;
 
@@ -32,10 +33,12 @@ function authDeps(c: Ctx): AuthDeps {
       resendKey: env.AUTH_RESEND_KEY,
       chreeId: chreeIdConfigFrom(env),
     },
+    authSecret: env.AUTH_SECRET,
     request: async () => ({
       clientIp: readClientIp(c.req.raw.headers),
       trustedDeviceToken: getCookie(c, TRUSTED_DEVICE_COOKIE),
       rp: rpContextFromUrl(c.req.url),
+      sessionUserId: await readSessionUserId(c.req.raw, env.AUTH_SECRET),
       challenge: {
         get: async () => getCookie(c, AUTH_CHALLENGE_COOKIE),
         set: (value) => setCookie(c, AUTH_CHALLENGE_COOKIE, value, { httpOnly: true, sameSite: "Strict", path: "/" }),

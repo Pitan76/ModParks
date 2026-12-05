@@ -2211,6 +2211,8 @@
       "status": "ステータス",
       "connected": "紐付け済み",
       "disconnected": "未紐付け",
+      "connectedDesc": "この ModParks アカウントには ChreeID でもログインできます。ChreeID のアカウントはほかの Chree のサービスとも共通です。",
+      "open": "ChreeID を開く",
       "claim": "ChreeID を受け取る",
       "claimFailed": "ChreeID に接続できませんでした。時間をおいてお試しください。",
       "alreadyClaimed": "ChreeID は受け取り済みです。ChreeID でもログインできます。"
@@ -2240,6 +2242,15 @@
         "selfAsSource": "ログイン中のアカウントを統合される側にはできません。",
         "invalidCode": "コードが正しくないか、有効期限が切れています。",
         "failed": "統合を実行できませんでした。時間をおいて再度お試しください。"
+      },
+      "link": {
+        "title": "このアカウントは別のアカウントで使われています",
+        "description": "連携しようとした外部アカウントは、別の ModParks アカウント {other} で既に使われています。同じ方のアカウントであれば、1つに統合できます。",
+        "separate": "統合せず、別々のアカウントとして使う",
+        "keepCurrent": "統合して、今のアカウント {user} を残す",
+        "keepOther": "統合して、{user} を残す",
+        "keepOtherNote": "今ログインしているアカウントは削除されます。統合後はログアウトするため、残した方のアカウントでログインし直してください。",
+        "close": "閉じる"
       }
     }
   },

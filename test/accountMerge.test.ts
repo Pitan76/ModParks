@@ -4,6 +4,7 @@ import { DROPPED_TABLES, listMovedTables, listUserRefTables } from "@modparks/co
 import { buildMergeStatements, moveStatement } from "@modparks/core/account/merge/statements";
 import { deriveTargetPatch, type MergeUserRow } from "@modparks/core/account/merge/targetPatch";
 import { issueMergeCode, MERGE_CODE_TTL_SEC, verifyMergeCode } from "@modparks/core/account/merge/mergeCode";
+import { issueLinkConflictToken, LINK_CONFLICT_TTL_SEC, verifyLinkConflictToken } from "@modparks/core/account/merge/linkConflict";
 
 const dialect = new SQLiteSyncDialect();
 const ids = { sourceId: "src", targetId: "tgt" };
@@ -109,5 +110,24 @@ describe("統合コード", () => {
     expect(await verifyMergeCode("other", code, 0)).toBeNull();
     expect(await verifyMergeCode(secret, code, (MERGE_CODE_TTL_SEC + 1) * 1000)).toBeNull();
     expect(await verifyMergeCode(secret, `${payload}`, 0)).toBeNull();
+  });
+});
+
+describe("連携の衝突のトークン", () => {
+  const secret = "test-secret";
+  const conflict = { currentUserId: "user-b", otherUserId: "user-a" };
+
+  it("ログイン中と相手の ID を取り出せる", async () => {
+    expect(await verifyLinkConflictToken(secret, await issueLinkConflictToken(secret, conflict))).toEqual(conflict);
+  });
+
+  it("統合コードとは用途が違うので、互いに流用できない", async () => {
+    expect(await verifyLinkConflictToken(secret, await issueMergeCode(secret, "user-b"))).toBeNull();
+    expect(await verifyMergeCode(secret, await issueLinkConflictToken(secret, conflict))).toBeNull();
+  });
+
+  it("期限切れは拒否する", async () => {
+    const token = await issueLinkConflictToken(secret, conflict, 0);
+    expect(await verifyLinkConflictToken(secret, token, (LINK_CONFLICT_TTL_SEC + 1) * 1000)).toBeNull();
   });
 });

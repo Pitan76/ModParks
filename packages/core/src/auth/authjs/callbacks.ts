@@ -7,6 +7,7 @@ import { isBlockedEmailDomain } from "@modparks/core/validations";
 import { isPremiumActive } from "@modparks/core/premium";
 import { ensureChreeId } from "@modparks/core/chreeid/provision";
 import { generateUniqueUsername } from "@modparks/core/auth/username";
+import { linkConflictRedirect } from "./linkConflict";
 import type { AuthDeps } from "./deps";
 
 /** Auth.js のコールバックとイベント。セッションは JWT で、DB 上の最新状態を 5 分ごとに写す */
@@ -35,6 +36,10 @@ async function syncGithubUsername(deps: AuthDeps, dbUser: { id: string; email: s
 }
 
 export async function onSignIn(deps: AuthDeps, user: User, account: Account | null | undefined, profile: Profile | undefined): Promise<boolean | string> {
+  // メールアドレスの有無に関わらず起きるので、最初に見る
+  const conflict = await linkConflictRedirect(deps, account);
+  if (conflict) return conflict;
+
   if (!user?.email) return true;
   const settings = await readAppSettings(deps.settingsKv);
   if (isBlockedEmailDomain(user.email, settings.blockedEmailDomains)) return false;

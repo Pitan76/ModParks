@@ -2210,6 +2210,8 @@
       "status": "Status",
       "connected": "Linked",
       "disconnected": "Not linked",
+      "connectedDesc": "You can also sign in to this ModParks account with ChreeID. Your ChreeID account is shared across other Chree services.",
+      "open": "Open ChreeID",
       "claim": "Claim ChreeID",
       "claimFailed": "Could not connect to ChreeID. Please try again later.",
       "alreadyClaimed": "Your ChreeID is already claimed. You can sign in with ChreeID."
@@ -2239,6 +2241,15 @@
         "selfAsSource": "The signed-in account cannot be the one merged away.",
         "invalidCode": "The code is invalid or has expired.",
         "failed": "The merge could not be completed. Please try again later."
+      },
+      "link": {
+        "title": "This account is already in use",
+        "description": "The external account you tried to link is already used by another ModParks account {other}. If both accounts are yours, you can merge them into one.",
+        "separate": "Don't merge; keep using them as separate accounts",
+        "keepCurrent": "Merge and keep the current account {user}",
+        "keepOther": "Merge and keep {user}",
+        "keepOtherNote": "The account you are signed in to will be deleted. You will be signed out after the merge; sign in again with the account you kept.",
+        "close": "Close"
       }
     }
   },

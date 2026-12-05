@@ -15,6 +15,11 @@ export type AuthRequestContext = {
   rp: RpContext;
   /** パスキーログインのチャレンジ（webauthn_challenge_auth） */
   challenge: ChallengeStore;
+  /**
+   * 既にログインしている利用者。外部アカウントの連携が別の利用者と衝突したときに、統合を案内するため。
+   * Auth.js は signIn コールバックへ今のセッションを渡さないので、入口で Cookie から読んで渡す
+   */
+  sessionUserId: string | null;
 };
 
 export type OAuthPair = { id: string | undefined; secret: string | undefined };
@@ -33,6 +38,8 @@ export type AuthDeps = {
   authWorker: () => Promise<Fetcher>;
   secrets: ProviderSecrets;
   request: () => Promise<AuthRequestContext>;
+  /** AUTH_SECRET。連携の衝突を統合の画面へ持ち回るトークンの署名に使う */
+  authSecret: string;
   /** 応答後に回す処理。Next は after()、modparks-api は waitUntil */
   defer: (task: () => Promise<unknown>) => void;
 };

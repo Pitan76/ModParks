@@ -8,6 +8,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import FormTextField from "@/components/ui/form/FormTextField";
 import MergePreviewList from "@/components/account/MergePreviewList";
+import LinkConflictDialog from "./LinkConflictDialog";
 import { issueMergeCode, mergeAccount, previewAccountMerge, type MergeError } from "@/lib/http/accountMergeApi";
 import { useRouter } from "@/lib/i18n/routing";
 import type { MergePreview } from "@modparks/core/account/merge/execute";
@@ -111,6 +112,7 @@ export default function AccountMergeSection() {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t("description")}</Typography>
       <MergeCodeIssuer />
       <MergeCodeRedeemer />
+      <LinkConflictDialog />
     </Box>
   );
 }

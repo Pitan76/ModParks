@@ -25,10 +25,13 @@ export async function nextAuthDeps(): Promise<AuthDeps> {
       resendKey: process.env.AUTH_RESEND_KEY,
       chreeId: chreeIdConfig(),
     },
+    authSecret: process.env.AUTH_SECRET ?? "",
     request: async () => ({
       clientIp: readClientIp(await headers()),
       trustedDeviceToken: (await cookies()).get(TRUSTED_DEVICE_COOKIE)?.value,
       rp: await getRpContext(),
+      // OAuth のコールバックは modparks-api が受ける。Next は auth() でセッションを読むだけで、連携の衝突は起きない
+      sessionUserId: null,
       challenge: { get: () => getChallenge("auth"), set: (v) => setChallenge("auth", v), clear: () => clearChallenge("auth") },
     }),
     defer: (task) => after(task),
