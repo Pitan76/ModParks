@@ -7,7 +7,7 @@ import Alert from "@mui/material/Alert";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import AvatarUploadBadge from "@/components/common/AvatarUploadBadge";
-import { updateProfile } from "@/lib/actions/profile";
+import { updateProfileFromForm as updateProfile } from "@/lib/http/settingsApi";
 import { useRouter } from "@/lib/i18n/routing";
 import { useSession } from "next-auth/react";
 import { useAvatarUpload } from "@/lib/hooks/useAvatarUpload";

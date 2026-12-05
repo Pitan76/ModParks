@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { signIn } from "next-auth/react";
-import { updateIntegrations, disconnectGitHub, disconnectGoogle, toggleGithubVisibility } from "@/lib/actions/settings";
+import { updateIntegrations, disconnectGitHub, disconnectGoogle, toggleGithubVisibility } from "@/lib/http/settingsApi";
+import { useRouter } from "@/lib/i18n/routing";
 import CurseForgeVerify from "./CurseForgeVerify";
 import GithubAppSection from "../GithubAppSection";
 import ChreeIdSection from "../ChreeIdSection";
@@ -59,11 +60,15 @@ export default function IntegrationTab({ modrinthApiKey, curseforgeProjectId, cu
     return t("oauth.errorDisconnect");
   }
 
+  // 連携状態はサーバーから渡されるので、解除後は取り直す（Server Action の頃は自動で取り直されていた）
+  const router = useRouter();
+
   const handleDisconnect = async () => {
     const res = await disconnectGitHub();
     setGithubMsg(res.error
       ? { type: "error", text: describeDisconnectError(res.error) }
       : { type: "success", text: t("github.successDisconnect") });
+    if (!res.error) router.refresh();
     setTimeout(() => setGithubMsg(null), 5000);
   };
 
@@ -72,6 +77,7 @@ export default function IntegrationTab({ modrinthApiKey, curseforgeProjectId, cu
     setGoogleMsg(res.error
       ? { type: "error", text: describeDisconnectError(res.error) }
       : { type: "success", text: t("google.successDisconnect") });
+    if (!res.error) router.refresh();
     setTimeout(() => setGoogleMsg(null), 5000);
   };
 

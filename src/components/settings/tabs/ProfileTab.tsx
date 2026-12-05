@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { updateProfile } from "@/lib/actions/settings";
+import { updateProfile } from "@/lib/http/settingsApi";
 import { useAvatarUpload } from "@/lib/hooks/useAvatarUpload";
 import { useLinksEditor, parseLinks, type LinkItem } from "@/lib/hooks/useLinksEditor";
 import { useDirtyForm } from "@/lib/hooks/useDirtyForm";

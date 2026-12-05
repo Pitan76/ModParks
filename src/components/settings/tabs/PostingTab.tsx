@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { updatePostingSettings } from "@/lib/actions/settings";
+import { updatePostingSettings } from "@/lib/http/settingsApi";
 import { useDirtyForm } from "@/lib/hooks/useDirtyForm";
 import StickySaveBar from "@/components/ui/StickySaveBar";
 import Box from "@mui/material/Box";

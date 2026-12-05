@@ -11,7 +11,7 @@ import { useRouter } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useAvatarUpload } from "@/lib/hooks/useAvatarUpload";
-import { updateAvatar } from "@/lib/actions/settings";
+import { updateAvatar } from "@/lib/http/settingsApi";
 
 interface ProfileAvatarProps {
   initialSrc: string;

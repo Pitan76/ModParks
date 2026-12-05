@@ -16,7 +16,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import PublishIcon from "@mui/icons-material/Publish";
 import LanguageIcon from "@mui/icons-material/Language";
 import { useSession } from "next-auth/react";
-import { completeOnboarding } from "@/lib/actions/settings";
+import { completeOnboarding } from "@/lib/http/settingsApi";
 
 export default function OnboardingTour() {
   const t = useTranslations("Onboarding");

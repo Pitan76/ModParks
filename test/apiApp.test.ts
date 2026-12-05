@@ -219,3 +219,35 @@ describe("閲覧者本人の /api/app ルート", () => {
     expect((await call(method, path, { origin: ORIGIN })).status).toBe(405);
   });
 });
+
+describe("設定画面の /api/app ルート", () => {
+  const mutations: [string, string][] = [
+    ["PATCH", "/api/app/settings/profile"],
+    ["PATCH", "/api/app/settings/locale"],
+    ["PATCH", "/api/app/settings/avatar"],
+    ["PATCH", "/api/app/settings/github-visibility"],
+    ["PATCH", "/api/app/settings/posting"],
+    ["PATCH", "/api/app/settings/integrations"],
+    ["POST", "/api/app/settings/onboarding-complete"],
+    ["POST", "/api/app/api-keys"],
+    ["DELETE", "/api/app/api-keys/k1"],
+    ["DELETE", "/api/app/oauth-accounts/github"],
+    ["PATCH", "/api/app/profile"],
+  ];
+
+  it.each(mutations)("%s %s は他サイトからだと 403（CSRF）", async (method, path) => {
+    expect((await call(method, path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(mutations)("%s %s はセッションが無ければ 401", async (method, path) => {
+    expect((await call(method, path, { origin: ORIGIN })).status).toBe(401);
+  });
+
+  it("フォロー一覧は type が不正なら DB に触れず 400", async () => {
+    expect((await call("GET", "/api/app/users/alice/follows?type=everyone")).status).toBe(400);
+  });
+
+  it("GET /api/app/api-keys は許可外メソッドなので 405", async () => {
+    expect((await call("GET", "/api/app/api-keys")).status).toBe(405);
+  });
+});
