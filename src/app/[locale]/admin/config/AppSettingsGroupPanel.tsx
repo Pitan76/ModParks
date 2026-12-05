@@ -7,7 +7,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { updateAppSettings } from "@/lib/actions/appSettings";
+import { updateAppSettings } from "@/lib/http/adminSettingsApi";
 import { getAppSettingFields, type AppSettingGroup, type AppSettings } from "@modparks/core/config/appSettings";
 import AppSettingFields from "./AppSettingFields";
 

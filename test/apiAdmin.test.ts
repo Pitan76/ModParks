@@ -24,6 +24,10 @@ const ROUTES: [string, string][] = [
   ["POST", "/api/app/admin/chreeid/migrate"],
   ["POST", "/api/app/admin/chreeid/resync"],
   ["POST", "/api/app/admin/ddos/under-attack"],
+  ["POST", "/api/app/admin/tags"],
+  ["PATCH", "/api/app/admin/tags/t1"],
+  ["DELETE", "/api/app/admin/platforms/p1"],
+  ["PATCH", "/api/app/admin/app-settings"],
 ];
 
 describe("/api/app/admin/*", () => {

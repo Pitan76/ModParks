@@ -15,7 +15,7 @@ import ShieldAlertIcon from "@mui/icons-material/Shield";
 import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
 import { useTranslations } from "next-intl";
 import { toggleManualUnderAttack } from "@/lib/http/adminDdosApi";
-import { updateAppSettings } from "@/lib/actions/appSettings";
+import { updateAppSettings } from "@/lib/http/adminSettingsApi";
 import type { AppSettings } from "@modparks/core/config/appSettings";
 import type { DdosStateModel } from "@modparks/core/db/schema";
 

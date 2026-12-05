@@ -13,12 +13,12 @@ export type DomainLookup =
 
 /**
  * Resend に登録されているドメイン一覧を取得する。
+ * @param apiKey AUTH_RESEND_KEY。Next と modparks-api で取り出し元が違うため呼び出し側が渡す
  *
  * API キー未設定や Resend 側の障害では例外を投げず unavailable を返します。
  * 「確認できなかった」ことと「未検証だと分かった」ことを呼び出し側で区別するためです。
  */
-export async function listResendDomains(): Promise<DomainLookup> {
-  const apiKey = process.env.AUTH_RESEND_KEY;
+export async function listResendDomains(apiKey: string | undefined): Promise<DomainLookup> {
   if (!apiKey) return { available: false, reason: "AUTH_RESEND_KEY is not configured" };
 
   try {
@@ -56,8 +56,8 @@ export type DomainCheck =
  * - 未検証と判明      → unverified（保存を止める）
  * - 確認できなかった  → unknown（保存は通し、警告のみ出す）
  */
-export async function checkSenderDomain(address: string): Promise<DomainCheck> {
-  const lookup = await listResendDomains();
+export async function checkSenderDomain(apiKey: string | undefined, address: string): Promise<DomainCheck> {
+  const lookup = await listResendDomains(apiKey);
   if (!lookup.available) return { ok: false, kind: "unknown", reason: lookup.reason };
 
   const verified = lookup.domains

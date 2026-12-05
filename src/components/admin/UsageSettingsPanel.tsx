@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { updateAppSettings } from "@/lib/actions/appSettings";
+import { updateAppSettings } from "@/lib/http/adminSettingsApi";
 
 export type UsageSettingsForm = {
   usagePlan: "free" | "paid";
