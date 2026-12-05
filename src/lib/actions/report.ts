@@ -1,152 +1,10 @@
-"use server";
-
-import { getAuthenticatedDb, getAdminDb } from "@/lib/auth-helpers";
-import type { Database } from "@modparks/core/db/client";
+import { getAdminDb } from "@/lib/auth-helpers";
 import { reports, posts, users, userProfiles, comments } from "@modparks/core/db/schema";
-import { createReport as coreCreateReport, type ReportTargetType } from "@modparks/core/reports/create";
-import { getAdminWebhookUrl } from "@/lib/usage/webhook";
 import { count, eq, desc, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { revalidatePath } from "next/cache";
-import { recordModerationAudit } from "@/lib/actions/moderationAudit";
-import { toggleUserSuspension } from "@modparks/core/admin/users";
 
 /**
- * 利用者による通報。本体は core/reports/create.ts にあり、画面は modparks-api の
- * /api/app/reports から同じ本体を呼んでいる。互換のために残している薄いラッパ。
- */
-export async function createReport(targetType: ReportTargetType, targetId: string, formData: FormData) {
-  const { db, userId } = await getAuthenticatedDb();
-
-  return coreCreateReport({ db, adminWebhookUrl: await getAdminWebhookUrl() }, userId, targetType, targetId, formData);
-}
-
-// ---- 管理者: 通報ステータス更新 ----
-
-/**
- * 通報の処理結果を信頼ポイントへ反映する。
- * 信頼ポイントの記録が失敗しても通報の処理自体は成立させたいので、ここで握る。
- */
-async function applyReportTrust(
-  db: Database,
-  report: typeof reports.$inferSelect,
-  status: "resolved" | "dismissed",
-  penalizeReporter: boolean
-) {
-  try {
-    const trust = await import("@modparks/core/services/trustModeration");
-    if (status === "resolved") {
-      await trust.applyReportUpheld(db, report);
-      return;
-    }
-    await trust.applyReportRejected(db, report, { penalizeReporter });
-  } catch (e) {
-    console.error("Failed to apply trust events for report:", report.id, e);
-  }
-}
-
-/**
- * 管理者が通報のステータスを更新する Server Action
- * @param reportId 対象の通報ID
- * @param status 変更後のステータス ("resolved" または "dismissed")
- * @returns { success: boolean }
- * @throws Forbidden 管理者権限がない場合
- */
-export async function updateReportStatus(
-  reportId: string,
-  status: "resolved" | "dismissed",
-  _formData?: FormData,
-  /** 却下時に通報者を減点するか。既定は減点しない（→ memo/TRUST_CREDIT.md 3.2） */
-  penalizeReporter = false
-) {
-  const { db, userId } = await getAdminDb();
-
-  const report = await db.select().from(reports).where(eq(reports.id, reportId)).get();
-  if (!report) return { success: false };
-
-  await db
-    .update(reports)
-    .set({ status })
-    .where(eq(reports.id, reportId))
-    .run();
-
-  await applyReportTrust(db, report, status, penalizeReporter);
-
-  await recordModerationAudit(
-    db,
-    status === "resolved" ? "report_resolve" : "report_dismiss",
-    reportId,
-    userId
-  );
-
-  revalidatePath("/admin/reports");
-  return { success: true };
-}
-
-// ---- 管理者: プロジェクト非公開 ----
-
-/**
- * 管理者が問題のあるプロジェクト/アイデアを非公開(draft)にする Server Action
- * @param postId 対象の投稿ID
- * @returns { success: boolean }
- * @throws Forbidden 管理者権限がない場合
- */
-export async function unpublishProject(postId: string, _formData?: FormData) {
-  const { db, userId } = await getAdminDb();
-
-  // 公開範囲は posts が持つ。Idea も同じ経路で非公開にできる
-  await db
-    .update(posts)
-    .set({ visibility: "draft", updatedAt: new Date() })
-    .where(eq(posts.id, postId))
-    .run();
-
-  await recordModerationAudit(db, "post_unpublish", postId, userId);
-
-  revalidatePath("/admin/reports");
-  revalidatePath("/projects");
-  return { success: true };
-}
-
-/**
- * 管理者が問題のあるコメントを削除する Server Action
- * @param commentId 対象のコメントID
- * @returns { success: boolean }
- * @throws Forbidden 管理者権限がない場合
- */
-export async function deleteCommentAction(commentId: string, _formData?: FormData) {
-  const { db, userId } = await getAdminDb();
-
-  await db.delete(comments).where(eq(comments.id, commentId)).run();
-
-  await recordModerationAudit(db, "report_resolve", commentId, userId);
-
-  revalidatePath("/admin/reports");
-  return { success: true };
-}
-
-/**
- * 管理者が通報されたユーザーを凍結する Server Action
- * @param targetUserId 対象のユーザーID
- * @returns { success: boolean }
- * @throws Forbidden 管理者権限がない場合
- */
-export async function suspendUserFromReport(targetUserId: string, _formData?: FormData) {
-  const { db, userId } = await getAdminDb();
-
-  const user = await db.select().from(users).where(eq(users.id, targetUserId)).get();
-  if (user && !user.suspendedAt) {
-    await toggleUserSuspension({ db, adminId: userId }, targetUserId);
-  }
-
-  revalidatePath("/admin/reports");
-  return { success: true };
-}
-
-// ---- 管理者: 通報一覧取得 ----
-
-/**
- * 管理者向け: 通報の総件数を取得する Server Action
+ * 管理者向け: 通報の総件数（サーバーコンポーネントから呼ぶ。処理の操作は lib/http/adminReportsApi.ts）
  * @throws Forbidden 管理者権限がない場合
  */
 export async function getReportsCount(): Promise<number> {
@@ -156,7 +14,7 @@ export async function getReportsCount(): Promise<number> {
 }
 
 /**
- * 管理者向け: 通報一覧を取得する Server Action
+ * 管理者向け: 通報一覧
  * @returns 通報データ(report)と、対象プロジェクト(project)、通報者(reporter)の結合配列
  * @throws Forbidden 管理者権限がない場合
  */

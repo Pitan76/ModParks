@@ -31,6 +31,10 @@ const ROUTES: [string, string][] = [
   ["POST", "/api/app/admin/runtime/features"],
   ["POST", "/api/app/admin/runtime/mode"],
   ["POST", "/api/app/admin/runtime/snapshot"],
+  ["PATCH", "/api/app/admin/reports/r1"],
+  ["POST", "/api/app/admin/posts/p1/unpublish"],
+  ["DELETE", "/api/app/admin/comments/c1"],
+  ["POST", "/api/app/admin/users/u1/suspend"],
 ];
 
 describe("/api/app/admin/*", () => {

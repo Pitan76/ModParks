@@ -8,7 +8,8 @@ import Stack from "@mui/material/Stack";
 import { getAdminDb } from "@/lib/auth-helpers";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/lib/i18n/routing";
-import { unpublishProject, updateReportStatus, getReports, getReportsCount, deleteCommentAction, suspendUserFromReport } from "@/lib/actions/report";
+import { getReports, getReportsCount } from "@/lib/actions/report";
+import ReportActions, { type ReportTarget } from "@/components/admin/ReportActions";
 import PaginationControls from "@/components/ui/PaginationControls";
 import { redirect } from "@/lib/i18n/routing";
 
@@ -17,6 +18,15 @@ const ADMIN_REPORTS_PER_PAGE = 20;
 interface AdminReportsPageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ page?: string; limit?: string }>;
+}
+
+/** 通報の種類から、取れる措置の対象を決める */
+function reportTarget(type: string, projectId?: string | null, ideaId?: string | null, commentId?: string | null, userId?: string | null): ReportTarget {
+  if (type === "project" && projectId) return { kind: "post", id: projectId };
+  if (type === "idea" && ideaId) return { kind: "post", id: ideaId };
+  if (type === "comment" && commentId) return { kind: "comment", id: commentId };
+  if (type === "user" && userId) return { kind: "user", id: userId };
+  return null;
 }
 
 export default async function AdminReportsPage({ params, searchParams }: AdminReportsPageProps) {
@@ -188,81 +198,7 @@ export default async function AdminReportsPage({ params, searchParams }: AdminRe
 
                   {/* 右: アクション */}
                   {report.status === "pending" && (
-                    <Box sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "flex-end" }}>
-                      <form action={updateReportStatus.bind(null, report.id, "resolved") as any}>
-                        <Button
-                          type="submit"
-                          variant="outlined"
-                          size="small"
-                          color="success"
-                        >
-                          {tAdmin("reports.actions.resolve")}
-                        </Button>
-                      </form>
-
-                      {report.targetType === "project" && project?.id && (
-                        <form action={unpublishProject.bind(null, project.id) as any}>
-                          <Button
-                            type="submit"
-                            variant="contained"
-                            size="small"
-                            color="error"
-                          >
-                            {tAdmin("reports.actions.unpublish")}
-                          </Button>
-                        </form>
-                      )}
-
-                      {report.targetType === "idea" && idea?.id && (
-                        <form action={unpublishProject.bind(null, idea.id) as any}>
-                          <Button
-                            type="submit"
-                            variant="contained"
-                            size="small"
-                            color="error"
-                          >
-                            {tAdmin("reports.actions.unpublish")}
-                          </Button>
-                        </form>
-                      )}
-
-                      {report.targetType === "comment" && comment?.id && (
-                        <form action={deleteCommentAction.bind(null, comment.id) as any}>
-                          <Button
-                            type="submit"
-                            variant="contained"
-                            size="small"
-                            color="error"
-                          >
-                            {tAdmin("reports.actions.deleteComment")}
-                          </Button>
-                        </form>
-                      )}
-
-                      {report.targetType === "user" && reportedUser?.id && (
-                        <form action={suspendUserFromReport.bind(null, reportedUser.id) as any}>
-                          <Button
-                            type="submit"
-                            variant="contained"
-                            size="small"
-                            color="error"
-                          >
-                            {tAdmin("reports.actions.suspendUser")}
-                          </Button>
-                        </form>
-                      )}
-
-                      <form action={updateReportStatus.bind(null, report.id, "dismissed") as any}>
-                        <Button
-                          type="submit"
-                          variant="text"
-                          size="small"
-                          color="inherit"
-                        >
-                          {tAdmin("reports.actions.dismiss")}
-                        </Button>
-                      </form>
-                    </Box>
+                    <ReportActions reportId={report.id} target={reportTarget(report.targetType, project?.id, idea?.id, comment?.id, reportedUser?.id)} />
                   )}
                 </Box>
               </CardContent>
