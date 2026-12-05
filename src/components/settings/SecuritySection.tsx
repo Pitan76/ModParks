@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import SecurityTab from "./tabs/SecurityTab";
-import type { PasskeyInfo } from "@/lib/actions/passkey";
+import type { PasskeyInfo } from "@/lib/http/securityApi";
 
 /** セキュリティ設定。2 段階認証の切り替えを即座に画面へ反映するため状態を持つ */
 export default function SecuritySection({

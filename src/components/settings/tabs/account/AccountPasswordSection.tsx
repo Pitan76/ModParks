@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import FormTextField from "@/components/ui/form/FormTextField";
-import { changePassword } from "@/lib/actions/settingsSecurity";
+import { changePassword } from "@/lib/http/securityApi";
 import { useTranslations } from "next-intl";
 
 export type AccountPasswordSectionProps = {

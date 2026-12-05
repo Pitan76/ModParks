@@ -29,6 +29,13 @@ export interface ApiWorkerEnv {
   MAIN: Fetcher;
   /** modparks-auth への Service Binding。ログインのパスワード照合と TOTP 検証に使う */
   AUTH: Fetcher;
+  /**
+   * ChreeID への同期（パスワード変更・退会）。3 つ揃っていなければ同期しない（本体と同じ）。
+   * `wrangler secret put AUTH_CHREEID_ISSUER --name modparks-api`（ID・SECRET も同様）
+   */
+  AUTH_CHREEID_ISSUER?: string;
+  AUTH_CHREEID_ID?: string;
+  AUTH_CHREEID_SECRET?: string;
   /** modparks-jar への Service Binding。アップロード後のファイル検査に使う */
   JAR: Fetcher;
   /**

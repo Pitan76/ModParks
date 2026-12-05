@@ -1,7 +1,8 @@
 import type { Database } from "@/lib/db";
 import { accounts, users, userProfiles } from "@modparks/core/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
-import { isChreeIdProvisioningEnabled, sendToChreeId, serviceAccountPath } from "./client";
+import { chreeIdConfig, isChreeIdProvisioningEnabled, sendToChreeId, serviceAccountPath } from "./client";
+import * as lifecycle from "@modparks/core/chreeid/lifecycle";
 
 /**
  * ModParks の利用者に ChreeID を用意して紐付ける。
@@ -109,40 +110,14 @@ export async function isChreeIdMigrated(userId: string): Promise<boolean | null>
   }
 }
 
-/**
- * 変更されたパスワードを ChreeID 側へ写す。
- *
- * ModParks の照合は ModParks で行うので、写し損ねても ModParks には影響しない。
- * 引き取り済み (409) なら ChreeID 側は本人のものなので触らない。
- *
- * @param userId ModParks 側の利用者ID
- * @param passwordHash 保存した bcrypt ハッシュ
- */
+/** 変更されたパスワードを ChreeID 側へ写す。本体は core/chreeid/lifecycle.ts */
 export async function syncChreeIdPassword(userId: string, passwordHash: string): Promise<void> {
-  if (!isChreeIdProvisioningEnabled()) return;
-
-  try {
-    const { status } = await sendToChreeId("PUT", `${serviceAccountPath(userId)}/password`, { password_hash: passwordHash });
-    if (status !== 204 && status !== 404 && status !== 409) console.warn("[ChreeID] password sync status:", userId, status);
-  } catch (e: unknown) {
-    console.warn("[ChreeID] password sync failed:", userId, e);
-  }
+  await lifecycle.syncChreeIdPassword(chreeIdConfig(), userId, passwordHash);
 }
 
-/**
- * ModParks のアカウントが消えたときに呼ぶ。ChreeID 側はログインできない状態になる。
- * 退会そのものは止めたくないので、失敗しても投げない (孤児化するだけ)。
- *
- * @param userId ModParks 側の利用者ID
- */
+/** ModParks のアカウントが消えたときに呼ぶ。本体は core/chreeid/lifecycle.ts */
 export async function deactivateChreeId(userId: string): Promise<void> {
-  if (!isChreeIdProvisioningEnabled()) return;
-
-  try {
-    await sendToChreeId("DELETE", serviceAccountPath(userId));
-  } catch (e: unknown) {
-    console.warn("[ChreeID] deactivate failed:", userId, e);
-  }
+  await lifecycle.deactivateChreeId(chreeIdConfig(), userId);
 }
 
 /**

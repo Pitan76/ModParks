@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
-import { generateTotpSecret, verifyAndEnableTotp, disableTotp } from "@/lib/actions/settingsSecurity";
+import { generateTotpSecret, verifyAndEnableTotp, disableTotp } from "@/lib/http/securityApi";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import FormTextField from "@/components/ui/form/FormTextField";
@@ -15,7 +15,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
 import PasskeyManager from "@/components/settings/passkey/PasskeyManager";
 import TrustedDeviceManager from "@/components/settings/security/TrustedDeviceManager";
-import type { PasskeyInfo } from "@/lib/actions/passkey";
+import type { PasskeyInfo } from "@/lib/http/securityApi";
 
 interface SecurityTabProps {
   is2FAEnabled: boolean;

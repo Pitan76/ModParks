@@ -251,3 +251,36 @@ describe("設定画面の /api/app ルート", () => {
     expect((await call("GET", "/api/app/api-keys")).status).toBe(405);
   });
 });
+
+describe("本人確認を伴う設定とパスキーの /api/app ルート", () => {
+  const mutations: [string, string][] = [
+    ["PATCH", "/api/app/security/username"],
+    ["PATCH", "/api/app/security/email"],
+    ["PATCH", "/api/app/security/password"],
+    ["POST", "/api/app/security/delete-account"],
+    ["POST", "/api/app/security/deactivate"],
+    ["POST", "/api/app/security/totp"],
+    ["POST", "/api/app/security/totp/enable"],
+    ["POST", "/api/app/security/totp/disable"],
+    ["POST", "/api/app/passkeys"],
+    ["POST", "/api/app/passkeys/registration-options"],
+    ["PATCH", "/api/app/passkeys/cred1"],
+    ["DELETE", "/api/app/passkeys/cred1"],
+  ];
+
+  it.each(mutations)("%s %s は他サイトからだと 403（CSRF）", async (method, path) => {
+    expect((await call(method, path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(mutations)("%s %s はセッションが無ければ 401", async (method, path) => {
+    expect((await call(method, path, { origin: ORIGIN })).status).toBe(401);
+  });
+
+  it("GET /api/app/passkeys はセッションが無ければ 401", async () => {
+    expect((await call("GET", "/api/app/passkeys")).status).toBe(401);
+  });
+
+  it("GET /api/app/security/password は許可外メソッドなので 405", async () => {
+    expect((await call("GET", "/api/app/security/password")).status).toBe(405);
+  });
+});

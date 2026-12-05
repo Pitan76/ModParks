@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { signOut, useSession } from "next-auth/react";
-import { changeUsername, changeEmail, deleteAccount, deactivateAccount } from "@/lib/actions/settingsSecurity";
+import { changeUsername, changeEmail, deleteAccount, deactivateAccount } from "@/lib/http/securityApi";
 import { updateLocale } from "@/lib/http/settingsApi";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
 import { LOCALE_OPTIONS } from "@/lib/i18n/localeLabels";

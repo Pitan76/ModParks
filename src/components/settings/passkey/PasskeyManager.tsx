@@ -12,7 +12,7 @@ import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
-import { startPasskeyRegistration, finishPasskeyRegistration, deletePasskey, type PasskeyInfo } from "@/lib/actions/passkey";
+import { startPasskeyRegistration, finishPasskeyRegistration, deletePasskey, type PasskeyInfo } from "@/lib/http/securityApi";
 import PasskeyNameDialog from "./PasskeyNameDialog";
 
 interface Props {
