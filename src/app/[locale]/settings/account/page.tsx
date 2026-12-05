@@ -1,9 +1,6 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { getDatabase } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { getSettingsUser, getSettingsCredentials } from "@/lib/queries/settingsData";
-import SettingsSection from "@/components/settings/SettingsSection";
-import { AccountSectionLazy } from "@/components/settings/SectionsLazy";
+import { AccountSettingsView } from "@/components/settings/sections/SettingsSectionViews";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -11,32 +8,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("account.title") };
 }
 
-export default async function AccountSettingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const db = await getDatabase();
-  const session = await auth();
-  const t = await getTranslations("Settings");
-  const resolved = await searchParams;
-
-  const [user, credentials] = await Promise.all([
-    getSettingsUser(db, session!.user!.id!),
-    getSettingsCredentials(db, session!.user!.id!),
-  ]);
-
-  const rawError = resolved.error as string | undefined;
-  const error = rawError === "admin_password_required" ? t("errors.adminPasswordRequired") : rawError;
-
+/** 表示データはブラウザが API から取る（ページは静的に書き出す） */
+export default function Page() {
   return (
-    <SettingsSection title={t("account.title")}>
-      <AccountSectionLazy
-        user={user}
-        hasPassword={credentials.hasPassword}
-        twoFactorEnabled={credentials.twoFactorEnabled}
-        error={error}
-      />
-    </SettingsSection>
+    <Suspense>
+      <AccountSettingsView />
+    </Suspense>
   );
 }

@@ -64,6 +64,8 @@ export interface ApiWorkerEnv {
   GITHUB_TOKEN?: string;
   /** 非公開リポジトリ用 GitHub App の ID。`wrangler secret put GITHUB_APP_ID --name modparks-api` */
   GITHUB_APP_ID?: string;
+  /** GitHub App のインストール開始 URL に使う名前。未設定なら連携の案内を出さない */
+  GITHUB_APP_SLUG?: string;
   /** 同 App の秘密鍵（PKCS#8）。`wrangler secret put GITHUB_APP_PRIVATE_KEY --name modparks-api` */
   GITHUB_APP_PRIVATE_KEY?: string;
   /**

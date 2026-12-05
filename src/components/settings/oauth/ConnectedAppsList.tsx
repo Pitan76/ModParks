@@ -11,7 +11,7 @@ import ListItemAvatar from "@mui/material/ListItemAvatar";
 import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import ExtensionIcon from "@mui/icons-material/Extension";
-import type { ConnectedOAuthApp } from "@/lib/queries/oauthSettings";
+import type { ConnectedOAuthApp } from "@modparks/core/settings/oauthApps";
 
 type ConnectedAppsListProps = {
   apps: ConnectedOAuthApp[];

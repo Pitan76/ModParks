@@ -1,10 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { getDatabase } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { getSettingsApiKeys } from "@/lib/queries/settingsData";
-import { getConnectedOAuthApps, getOwnedOAuthApps } from "@/lib/queries/oauthSettings";
-import SettingsSection from "@/components/settings/SettingsSection";
-import { DeveloperTabsLazy } from "@/components/settings/SectionsLazy";
+import { DeveloperSettingsView } from "@/components/settings/sections/SettingsSectionViews";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,21 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("developer.title") };
 }
 
-export default async function DeveloperSettingsPage() {
-  const db = await getDatabase();
-  const session = await auth();
-  const t = await getTranslations("Settings");
-  const userId = session!.user!.id!;
-
-  const [apiKeys, ownedApps, connectedApps] = await Promise.all([
-    getSettingsApiKeys(db, userId),
-    getOwnedOAuthApps(db, userId),
-    getConnectedOAuthApps(db, userId),
-  ]);
-
-  return (
-    <SettingsSection title={t("developer.title")}>
-      <DeveloperTabsLazy apiKeys={apiKeys} ownedApps={ownedApps} connectedApps={connectedApps} />
-    </SettingsSection>
-  );
+/** 表示データはブラウザが API から取る（ページは静的に書き出す） */
+export default function Page() {
+  return <DeveloperSettingsView />;
 }

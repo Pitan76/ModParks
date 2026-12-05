@@ -367,6 +367,16 @@ describe("新規登録・パスワード再設定の /api/app ルート", () => 
   });
 });
 
+describe("設定画面の表示データの /api/app ルート", () => {
+  it("GET /api/app/settings/sections/profile はセッションが無ければ 401", async () => {
+    expect((await call("GET", "/api/app/settings/sections/profile")).status).toBe(401);
+  });
+
+  it("未知のセクションは 404（任意の関数名を呼ばせない）", async () => {
+    expect((await call("GET", "/api/app/settings/sections/constructor")).status).toBe(404);
+  });
+});
+
 describe("一括インポートの /api/app ルート", () => {
   const paths = ["/api/app/import/candidates/modrinth", "/api/app/import/candidates/curseforge", "/api/app/import"];
 

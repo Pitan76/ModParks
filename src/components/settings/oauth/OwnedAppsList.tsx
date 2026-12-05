@@ -11,7 +11,7 @@ import ListItemAvatar from "@mui/material/ListItemAvatar";
 import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import ExtensionIcon from "@mui/icons-material/Extension";
-import type { OwnedOAuthApp } from "@/lib/queries/oauthSettings";
+import type { OwnedOAuthApp } from "@modparks/core/settings/oauthApps";
 
 type OwnedAppsListProps = {
   apps: OwnedOAuthApp[];

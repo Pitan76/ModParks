@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import TabbedPanel from "@/components/ui/TabbedPanel";
 import ApiKeysTab from "./ApiKeysTab";
 import OAuthAppsTab from "./OAuthAppsTab";
-import type { ConnectedOAuthApp, OwnedOAuthApp } from "@/lib/queries/oauthSettings";
+import type { ConnectedOAuthApp, OwnedOAuthApp } from "@modparks/core/settings/oauthApps";
 
 type DeveloperTabsProps = {
   apiKeys: { id: string; name: string; createdAt: Date; lastUsedAt: Date | null }[];

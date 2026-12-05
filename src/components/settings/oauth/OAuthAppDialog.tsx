@@ -14,7 +14,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { OAUTH_SCOPES } from "@modparks/core/oauth/scopes";
 import type { OAuthAppInput } from "@/lib/http/accountToolsApi";
-import type { OwnedOAuthApp } from "@/lib/queries/oauthSettings";
+import type { OwnedOAuthApp } from "@modparks/core/settings/oauthApps";
 
 type OAuthAppDialogProps = {
   open: boolean;

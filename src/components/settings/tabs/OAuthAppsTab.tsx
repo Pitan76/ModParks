@@ -20,7 +20,7 @@ import {
   revokeOAuthConnection,
   type OAuthAppInput,
 } from "@/lib/http/accountToolsApi";
-import type { ConnectedOAuthApp, OwnedOAuthApp } from "@/lib/queries/oauthSettings";
+import type { ConnectedOAuthApp, OwnedOAuthApp } from "@modparks/core/settings/oauthApps";
 
 type OAuthAppsTabProps = {
   ownedApps: OwnedOAuthApp[];
