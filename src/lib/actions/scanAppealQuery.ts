@@ -1,5 +1,3 @@
-"use server";
-
 import { getAdminDb } from "@/lib/auth-helpers";
 import { getDatabase } from "@/lib/db";
 import { scanAppeals, versions, posts, projects, userProfiles, users } from "@modparks/core/db/schema";

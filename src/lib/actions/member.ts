@@ -1,12 +1,6 @@
-"use server";
-
-import { getAuthenticatedDb } from "@/lib/auth-helpers";
 import { getDatabase } from "@/lib/db";
 import { projectMembers, users, userProfiles } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
-import * as members from "@modparks/core/projects/members";
-import { getServerErrors } from "@/lib/i18n/serverErrors";
 import { findProjectPostById } from "@modparks/core/queries/post";
 
 /**
@@ -51,23 +45,5 @@ export async function getProjectMembers(projectId: string) {
     result.push({ ...m, role: "collaborator" as const });
   }
 
-  return result;
-}
-
-/** プロジェクトにメンバーを追加する Server Action。本体は core/projects/members.ts */
-export async function addProjectMember(projectId: string, username: string) {
-  const { db, session } = await getAuthenticatedDb();
-  const result = await members.addProjectMember(db, await getServerErrors(), session.user.id, projectId, username);
-  if ("success" in result) revalidatePath(`/[locale]/projects/[slug]/edit`, "page");
-
-  return result;
-}
-
-/** プロジェクトからメンバーを削除する Server Action。本体は core/projects/members.ts */
-export async function removeProjectMember(projectId: string, userId: string) {
-  const { db, session } = await getAuthenticatedDb();
-  const result = await members.removeProjectMember(db, session.user.id, projectId, userId);
-
-  revalidatePath(`/[locale]/projects/[slug]/edit`, "page");
   return result;
 }
