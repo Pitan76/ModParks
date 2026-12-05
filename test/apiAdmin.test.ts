@@ -23,6 +23,7 @@ const ROUTES: [string, string][] = [
   ["PATCH", "/api/app/admin/oauth-clients/c1/disabled"],
   ["POST", "/api/app/admin/chreeid/migrate"],
   ["POST", "/api/app/admin/chreeid/resync"],
+  ["POST", "/api/app/admin/ddos/under-attack"],
 ];
 
 describe("/api/app/admin/*", () => {

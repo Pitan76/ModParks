@@ -28,6 +28,7 @@ import { registerAuthJsApi } from "./routes/authjs";
 import { registerOAuthConsentApi } from "./routes/oauthConsent";
 import { registerAdminUsersApi } from "./routes/adminUsers";
 import { registerAdminContentApi } from "./routes/adminContent";
+import { registerAdminDdosApi } from "./routes/adminDdos";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -122,6 +123,7 @@ registerRecipeSettingsApi(app);
 registerOAuthConsentApi(app);
 registerAdminUsersApi(app);
 registerAdminContentApi(app);
+registerAdminDdosApi(app);
 
 // 上に無いメソッドは 405。登録順に照合されるので、実装の後ろに置く
 const methodNotAllowed = (c: Context) => c.body(null, 405);
