@@ -4,6 +4,7 @@ import { checkRateLimit, readClientIp } from "@modparks/core/rate-limit";
 import { syncReleaseToProjects, verifyGithubSignature } from "@modparks/core/github/webhook";
 import type { ApiWorkerEnv } from "../env";
 import { githubImportDeps } from "./versions";
+import { registerGithubAppSetupApi } from "./githubAppSetup";
 
 type Env = { Bindings: ApiWorkerEnv };
 type Ctx = Context<Env>;
@@ -62,4 +63,5 @@ async function postWebhook(c: Ctx) {
 export function registerGithubWebhookApi(app: Hono<Env>) {
   app.post("/api/webhooks/github", postWebhook);
   app.all("/api/webhooks/github", (c: Context) => c.body(null, 405));
+  registerGithubAppSetupApi(app);
 }

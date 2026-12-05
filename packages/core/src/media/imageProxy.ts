@@ -1,6 +1,3 @@
-import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/lib/rate-limit";
-
 /**
  * 外部画像のプロキシ。
  *
@@ -111,62 +108,70 @@ function isSvg(contentType: string): boolean {
 /** 取得する画像の上限。Worker のメモリを圧迫しない範囲に収める */
 const MAX_BYTES = 10 * 1024 * 1024;
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const raw = searchParams.get("url");
+/** 検査を通った取得先。失敗はそのまま返せる応答 */
+function parseTarget(raw: string | null | undefined): URL | Response {
   if (!raw) {
-    return NextResponse.json({ error: "url is required" }, { status: 400 });
+    return Response.json({ error: "url is required" }, { status: 400 });
   }
 
   let target: URL;
   try {
     target = new URL(raw);
   } catch {
-    return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
+    return Response.json({ error: "Invalid URL" }, { status: 400 });
   }
 
   if (target.protocol !== "https:") {
-    return NextResponse.json({ error: "Only https is allowed" }, { status: 400 });
+    return Response.json({ error: "Only https is allowed" }, { status: 400 });
   }
   if (!isAllowedTarget(target)) {
-    return NextResponse.json({ error: "Forbidden host" }, { status: 400 });
+    return Response.json({ error: "Forbidden host" }, { status: 400 });
   }
+  return target;
+}
 
-  // 認証不要の汎用フェッチャーなので、そのままだと帯域の踏み台にできる。
-  // 正常な閲覧（1ページに数十枚の画像）を妨げない範囲で IP 単位の上限を設ける。
-  const limit = await checkRateLimit("image-proxy", 300, 60 * 1000);
-  if (!limit.success) {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-  }
+/**
+ * 外部画像を取得して返す。
+ * @param allowAttempt IP 単位の回数制限。認証不要の汎用フェッチャーなので、そのままだと帯域の踏み台にできるため
+ */
+export async function proxyImage(raw: string | null | undefined, allowAttempt: () => Promise<boolean>): Promise<Response> {
+  const target = parseTarget(raw);
+  if (target instanceof Response) return target;
+  if (!(await allowAttempt())) return Response.json({ error: "Too many requests" }, { status: 429 });
 
   let upstream: Response | null;
   try {
     upstream = await fetchImageFollowingRedirects(target);
   } catch {
-    return NextResponse.json({ error: "Failed to fetch image" }, { status: 502 });
+    return Response.json({ error: "Failed to fetch image" }, { status: 502 });
   }
 
   if (!upstream) {
-    return NextResponse.json({ error: "Forbidden host" }, { status: 400 });
+    return Response.json({ error: "Forbidden host" }, { status: 400 });
   }
 
   if (!upstream.ok) {
-    return NextResponse.json({ error: "Upstream error" }, { status: 502 });
+    return Response.json({ error: "Upstream error" }, { status: 502 });
   }
 
+  return relayImage(upstream);
+}
+
+/** 取得した応答が画像であり、上限内であることを確かめてから返す */
+async function relayImage(upstream: Response): Promise<Response> {
   const contentType = upstream.headers.get("content-type");
   if (!isImageContentType(contentType)) {
-    return NextResponse.json({ error: "Not an image" }, { status: 415 });
+    return Response.json({ error: "Not an image" }, { status: 415 });
   }
 
   const length = Number(upstream.headers.get("content-length") ?? 0);
   if (length > MAX_BYTES) {
-    return NextResponse.json({ error: "Image too large" }, { status: 413 });
+    return Response.json({ error: "Image too large" }, { status: 413 });
   }
 
   const body = await upstream.arrayBuffer();
   if (body.byteLength > MAX_BYTES) {
-    return NextResponse.json({ error: "Image too large" }, { status: 413 });
+    return Response.json({ error: "Image too large" }, { status: 413 });
   }
 
   const headers: Record<string, string> = {
@@ -186,5 +191,6 @@ export async function GET(request: Request) {
     headers["Content-Disposition"] = "attachment";
   }
 
-  return new NextResponse(body, { headers });
+  return new Response(body, { headers });
 }
+

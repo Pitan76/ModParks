@@ -74,6 +74,20 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/webhooks/github"
 zone_name = "pitan76.net"
 
+# GitHub App のインストール後の戻り先（Setup URL）。URL は App に登録済みなので変えない
+[[routes]]
+pattern = "modparks.pitan76.net/api/github/app/setup"
+zone_name = "pitan76.net"
+
+# 外部画像のプロキシ（描画済みの HTML に URL が埋め込まれている）と死活監視
+[[routes]]
+pattern = "modparks.pitan76.net/api/image-proxy"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/health"
+zone_name = "pitan76.net"
+
 # 最もアクセスの多い経路。本体の worker-wrapper.js と同じ前処理を src/routes/download.ts で行う。
 # 完全一致なので /api/download/... の下位パスは本体に残る
 [[routes]]

@@ -41,6 +41,7 @@ import { registerAdminRecipeApi } from "./routes/adminRecipe";
 import { registerAdminBackupApi } from "./routes/adminBackup";
 import { registerAdminWorkerConfigApi } from "./routes/adminWorkerConfig";
 import { registerGithubWebhookApi } from "./routes/githubWebhook";
+import { registerPublicUtilityApi } from "./routes/publicUtility";
 
 /**
  * 公開 API を Next.js から切り離して処理する Worker。
@@ -149,6 +150,7 @@ registerAdminRecipeApi(app);
 registerAdminBackupApi(app);
 registerAdminWorkerConfigApi(app);
 registerGithubWebhookApi(app);
+registerPublicUtilityApi(app);
 
 // 上に無いメソッドは 405。登録順に照合されるので、実装の後ろに置く
 const methodNotAllowed = (c: Context) => c.body(null, 405);

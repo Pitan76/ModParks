@@ -14,10 +14,3 @@ export function getGithubAppInstallUrl(): string | null {
   if (!slug) return null;
   return `https://github.com/apps/${slug}/installations/new`;
 }
-
-export async function createInstallationToken(installationId: number, repoFullName?: string): Promise<string> {
-  const app = nextGithubAppConfig();
-  if (!app) throw new Error("GitHub App is not configured.");
-
-  return core.createInstallationToken(app, installationId, repoFullName);
-}
