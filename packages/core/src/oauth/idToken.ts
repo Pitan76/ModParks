@@ -35,13 +35,11 @@ function encodeJson(value: unknown): string {
   return base64Url(new TextEncoder().encode(JSON.stringify(value)));
 }
 
-async function readPrivateJwk(): Promise<PrivateJwk> {
-  let raw = process.env.OAUTH_ID_TOKEN_KEY;
-  if (!raw) {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = await getCloudflareContext({ async: true });
-    raw = (env as unknown as Record<string, string>).OAUTH_ID_TOKEN_KEY;
-  }
+/**
+ * 鍵は呼び出し側が渡す。Next は process.env、modparks-api は env バインディングと取り出し元が違うため
+ * @param raw ES256 秘密鍵 JWK の JSON（OAUTH_ID_TOKEN_KEY）
+ */
+function readPrivateJwk(raw: string | undefined): PrivateJwk {
   if (!raw) throw new Error("OAUTH_ID_TOKEN_KEY is not configured");
   return JSON.parse(raw) as PrivateJwk;
 }
@@ -51,8 +49,8 @@ async function importSigningKey(jwk: PrivateJwk): Promise<CryptoKey> {
 }
 
 /** id_token（JWS Compact）を組み立てる */
-export async function issueIdToken(claims: IdTokenClaims): Promise<string> {
-  const jwk = await readPrivateJwk();
+export async function issueIdToken(rawKey: string | undefined, claims: IdTokenClaims): Promise<string> {
+  const jwk = readPrivateJwk(rawKey);
   const key = await importSigningKey(jwk);
   const now = Math.floor(Date.now() / 1000);
 
@@ -79,7 +77,7 @@ export async function issueIdToken(claims: IdTokenClaims): Promise<string> {
  * 秘密鍵 JWK から差分で削るのではなく、公開に必要な項目だけを明示して組み直す。
  * 削り忘れが即そのまま鍵の漏洩になるため、許可リスト側に倒している。
  */
-export async function getPublicJwks() {
-  const { kty, crv, x, y, kid } = await readPrivateJwk() as PrivateJwk & { crv?: string; x?: string; y?: string };
+export function getPublicJwks(rawKey: string | undefined) {
+  const { kty, crv, x, y, kid } = readPrivateJwk(rawKey) as PrivateJwk & { crv?: string; x?: string; y?: string };
   return { keys: [{ kty, crv, x, y, kid, alg: ALG, use: "sig" }] };
 }

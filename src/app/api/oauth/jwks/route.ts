@@ -1,12 +1,7 @@
-/**
- * id_token 検証用の公開鍵（JWKS）。
- */
-import { NextResponse } from "next/server";
-import { getPublicJwks } from "@/lib/oauth/idToken";
+/** id_token 検証用の公開鍵（JWKS）。実体は core（modparks-api と共有） */
+import { jwksResponse } from "@modparks/core/oauth/endpoints";
+import { readIdTokenKey } from "@/lib/oauth/idTokenKey";
 
 export async function GET() {
-  const jwks = await getPublicJwks();
-  return NextResponse.json(jwks, {
-    headers: { "Cache-Control": "public, max-age=3600" },
-  });
+  return jwksResponse(await readIdTokenKey());
 }

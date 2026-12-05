@@ -36,6 +36,11 @@ export interface ApiWorkerEnv {
   AUTH_CHREEID_ISSUER?: string;
   AUTH_CHREEID_ID?: string;
   AUTH_CHREEID_SECRET?: string;
+  /**
+   * id_token の署名鍵（ES256 秘密鍵 JWK）。メイン Worker と同じ値。
+   * `wrangler secret put OAUTH_ID_TOKEN_KEY --name modparks-api`
+   */
+  OAUTH_ID_TOKEN_KEY?: string;
   /** modparks-jar への Service Binding。アップロード後のファイル検査に使う */
   JAR: Fetcher;
   /**

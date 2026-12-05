@@ -5,11 +5,8 @@
  * next.config.ts の rewrites からここへ流している。
  * app/ 直下にドット始まりのディレクトリを置くとビルドが解決できないため、この形にしている。
  */
-import { NextResponse } from "next/server";
-import { buildAuthorizationServerMetadata } from "@modparks/core/oauth/metadata";
+import { metadataResponse } from "@modparks/core/oauth/endpoints";
 
 export async function GET() {
-  return NextResponse.json(buildAuthorizationServerMetadata(), {
-    headers: { "Cache-Control": "public, max-age=3600" },
-  });
+  return metadataResponse();
 }
