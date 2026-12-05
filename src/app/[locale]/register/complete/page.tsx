@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
-import { registerUser } from "@/lib/actions/auth";
+import { registerUser } from "@/lib/http/accountApi";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";

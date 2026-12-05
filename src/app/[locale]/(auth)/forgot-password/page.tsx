@@ -9,7 +9,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import { Link } from "@/lib/i18n/routing";
 import { useTranslations, useLocale } from "next-intl";
-import { requestPasswordReset } from "@/lib/actions/auth";
+import { requestPasswordReset } from "@/lib/http/accountApi";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");

@@ -13,7 +13,7 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import GoogleIcon from "@mui/icons-material/Google";
 import ChreeIdIcon from "@/components/auth/ChreeIdIcon";
 import { Link } from "@/lib/i18n/routing";
-import { sendRegistrationEmail } from "@/lib/actions/auth";
+import { sendRegistrationEmail } from "@/lib/http/accountApi";
 import { rememberLoginMethod } from "@/lib/hooks/useLastLoginMethod";
 import { getProviders, signIn } from "next-auth/react";
 import { useTranslations, useLocale } from "next-intl";

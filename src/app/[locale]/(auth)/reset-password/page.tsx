@@ -10,7 +10,7 @@ import Alert from "@mui/material/Alert";
 import { Link } from "@/lib/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { resetPasswordWithToken } from "@/lib/actions/auth";
+import { resetPasswordWithToken } from "@/lib/http/accountApi";
 
 function ResetPasswordForm() {
   const [password, setPassword] = useState("");

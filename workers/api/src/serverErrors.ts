@@ -45,12 +45,12 @@ export function resolveLocale(req: Request): AppLocale {
   return isLocale(cookie) ? cookie : defaultLocale;
 }
 
-function isLocale(value: string | null | undefined): value is AppLocale {
+export function isLocale(value: string | null | undefined): value is AppLocale {
   return !!value && (locales as string[]).includes(value);
 }
 
 /** "project.slugTaken" のような階層キーを辿る */
-function lookup(tree: unknown, key: string): string | undefined {
+export function lookup(tree: unknown, key: string): string | undefined {
   let node: unknown = tree;
   for (const part of key.split(".")) {
     if (typeof node !== "object" || node === null) return undefined;

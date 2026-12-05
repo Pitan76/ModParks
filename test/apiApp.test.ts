@@ -355,6 +355,18 @@ describe("アイデアの一括操作の /api/app ルート", () => {
   });
 });
 
+describe("新規登録・パスワード再設定の /api/app ルート", () => {
+  const paths = ["register/email", "register", "password-reset/request", "password-reset"].map((p) => `/api/app/account/${p}`);
+
+  it.each(paths)("POST %s は他サイトからだと 403（CSRF）", async (path) => {
+    expect((await call("POST", path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it("GET /api/app/account/register は許可外メソッドなので 405", async () => {
+    expect((await call("GET", "/api/app/account/register")).status).toBe(405);
+  });
+});
+
 describe("一括インポートの /api/app ルート", () => {
   const paths = ["/api/app/import/candidates/modrinth", "/api/app/import/candidates/curseforge", "/api/app/import"];
 
