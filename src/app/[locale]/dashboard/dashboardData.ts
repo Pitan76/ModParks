@@ -1,6 +1,6 @@
 import { getDatabase } from "@/lib/db";
 import { getUserProjectStats } from "@/lib/actions/projectQuery";
-import { getFavoriteProjects } from "@/lib/actions/favorite";
+import { getFavoriteProjects } from "@/lib/queries/favorites";
 import { posts, projects, comments, users, userProfiles, ideas } from "@modparks/core/db/schema";
 import { toProjectPost, toIdeaPost } from "@modparks/core/queries/postRow";
 import { eq, and, desc, count } from "drizzle-orm";

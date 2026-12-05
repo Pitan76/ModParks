@@ -108,14 +108,18 @@ describe("GET /api/app/collections", () => {
 describe("コレクションの Server Action", () => {
   it("非公開コレクションを読める関数が 'use server' から export されていない", async () => {
     // import すると next-auth 経由で Next の実行環境が要るので、ソースを静的に読む
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(new URL("../src/lib/actions/collection.ts", import.meta.url), "utf8");
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const dir = new URL("../src/lib/actions/", import.meta.url);
+    const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
 
-    expect(src.trimStart().startsWith('"use server"')).toBe(true);
-    for (const name of ["getUserCollections", "getUserCollectionsWithProjectStatus", "getCollectionById"]) {
-      // 「(」まで含めて探す。getUserCollections が getUserCollectionsWithProjectStatus の
-      // 先頭一致で引っかからないように
-      expect(src).not.toContain(`function ${name}(`);
+    for (const file of files) {
+      const src = readFileSync(new URL(file, dir), "utf8");
+      if (!src.includes('"use server"')) continue;
+      for (const name of ["getUserCollections", "getUserCollectionsWithProjectStatus", "getCollectionById"]) {
+        // 「(」まで含めて探す。getUserCollections が getUserCollectionsWithProjectStatus の
+        // 先頭一致で引っかからないように
+        expect(src, file).not.toContain(`function ${name}(`);
+      }
     }
   });
 });

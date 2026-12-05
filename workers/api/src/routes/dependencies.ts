@@ -2,6 +2,8 @@ import type { Context } from "hono";
 import * as mutations from "@modparks/core/dependencies/mutations";
 import { DEPENDENCY_TYPES, type DependencyType } from "@modparks/core/dependencies/types";
 import type { DependencyScope } from "@modparks/core/dependencies/entryTypes";
+import { getDb } from "@modparks/core/db/client";
+import { getVersionDependencies as queryVersionDependencies } from "@modparks/core/queries/dependency";
 import type { ApiWorkerEnv } from "../env";
 import { requireSession } from "../requireSession";
 import { serverErrorsFor } from "../serverErrors";
@@ -62,4 +64,13 @@ export async function deleteDependency(c: Ctx) {
   const deps = { db: auth.db, t: serverErrorsFor(c.req.raw) };
 
   return respond(c, await mutations.removeProjectDependency(deps, auth.userId, c.req.param("id")!));
+}
+
+/**
+ * GET /api/app/projects/:id/versions/:versionId/dependencies — 編集画面の再読み込み用。
+ * 以前の Server Action（getVersionDependencies）と同じく認可はしない。依存関係はプロジェクトページで公開している情報のため。
+ */
+export async function getVersionDependencies(c: Ctx) {
+  const entries = await queryVersionDependencies(getDb(c.env.DB), c.req.param("id") as string, c.req.param("versionId") as string);
+  return c.json(entries, 200, { "Cache-Control": "private, no-store" });
 }

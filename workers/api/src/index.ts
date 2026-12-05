@@ -94,6 +94,7 @@ app.post("/api/app/projects/:id/members", projectSettingsRoutes.postMember);
 app.delete("/api/app/projects/:id/members/:userId", projectSettingsRoutes.deleteMember);
 app.post("/api/app/projects/:id/dependencies", dependencyRoutes.postDependency);
 app.delete("/api/app/dependencies/:id", dependencyRoutes.deleteDependency);
+app.get("/api/app/projects/:id/versions/:versionId/dependencies", dependencyRoutes.getVersionDependencies);
 app.post("/api/app/translate", translationRoutes.postTranslate);
 app.post("/api/app/translate/comment", translationRoutes.postTranslateComment);
 app.get("/api/app/projects/:id/translations", translationRoutes.getProjectTranslations);

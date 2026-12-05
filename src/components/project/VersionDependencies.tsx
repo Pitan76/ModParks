@@ -15,7 +15,8 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useTranslations } from "next-intl";
 import { Link } from "@/lib/i18n/routing";
 import { getLoaderInfo } from "@/lib/loaders";
-import type { DependencyEntry, DependencyType } from "@/lib/actions/dependency";
+import type { DependencyType } from "@modparks/core/dependencies/types";
+import type { DependencyEntry } from "@modparks/core/dependencies/entryTypes";
 
 export const DEPENDENCY_COLOR: Record<DependencyType, "error" | "success" | "warning" | "default"> = {
   required: "error",

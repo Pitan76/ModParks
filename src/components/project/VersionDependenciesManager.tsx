@@ -18,10 +18,8 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import CircularProgress from "@mui/material/CircularProgress";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useTranslations } from "next-intl";
-// クライアントからは Server Action 経由で呼ぶ。クエリ本体を直接 import すると
-// サーバー専用モジュールがクライアントバンドルに混入してビルドが壊れる
-import { getVersionDependencies, type DependencyEntry } from "@/lib/actions/dependency";
-import { addExternalProjectDependency, addProjectDependencyBySlug, removeProjectDependency } from "@/lib/http/dependencyApi";
+import type { DependencyEntry } from "@modparks/core/dependencies/entryTypes";
+import { addExternalProjectDependency, addProjectDependencyBySlug, getVersionDependencies, removeProjectDependency } from "@/lib/http/dependencyApi";
 import { isActionError, type ActionResult } from "@modparks/core/actionResult";
 import { isStaleServerActionError } from "@/lib/errors/staleAction";
 import { DEPENDENCY_TYPES, type DependencyType } from "@modparks/core/dependencies/types";

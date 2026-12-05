@@ -8,7 +8,7 @@ import Tooltip from "@mui/material/Tooltip";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import Typography from "@mui/material/Typography";
-import { togglePostFavorite, toggleCookieFavorite } from "@/lib/actions/favorite";
+import { togglePostFavorite, toggleCookieFavorite } from "@/lib/http/favoriteApi";
 import { useTranslations } from "next-intl";
 
 export type ProjectFavoriteButtonProps = {
