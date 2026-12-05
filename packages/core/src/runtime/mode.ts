@@ -5,7 +5,7 @@
  * 誤検知で勝手に止まると被害が大きいが、戻し忘れて止まったままになるのも
  * 同じくらい困る。「入るのは人間、戻るのは自動」が安全側。
  */
-import { getRuntimeConfig, putRuntimeConfig } from "@/lib/runtime/state";
+import { readRuntimeConfig, writeRuntimeConfig } from "@modparks/core/runtime/config";
 import { effectiveMode, type RuntimeMode } from "@modparks/core/runtime/features";
 
 /** 期限のプリセット(時間)。管理画面のボタンと対応させる */
@@ -31,10 +31,11 @@ export type ModeChange = {
  * 判定側は期限を見て既に通常運用として振る舞っているため、
  * これは状態の後始末にあたる。
  *
+ * @param kv 運用設定を置いている KV
  * @returns 戻したなら true
  */
-export async function expireModeIfDue(): Promise<boolean> {
-  const config = await getRuntimeConfig();
+export async function expireModeIfDue(kv: KVNamespace): Promise<boolean> {
+  const config = await readRuntimeConfig(kv);
   const state = config.mode;
   if (!state || state.mode === "NORMAL") return false;
 
@@ -42,7 +43,7 @@ export async function expireModeIfDue(): Promise<boolean> {
   if (state.mode === "MAINTENANCE") return false;
   if (effectiveMode(config) !== "NORMAL") return false;
 
-  await putRuntimeConfig({
+  await writeRuntimeConfig(kv, {
     ...config,
     mode: { mode: "NORMAL", changedAt: Date.now() },
   });
@@ -52,13 +53,14 @@ export async function expireModeIfDue(): Promise<boolean> {
 /**
  * モードを切り替える。
  *
+ * @param kv 運用設定を置いている KV
  * @throws Error 期限や理由が不足している場合
  */
-export async function applyModeChange(change: ModeChange): Promise<void> {
-  const config = await getRuntimeConfig();
+export async function applyModeChange(kv: KVNamespace, change: ModeChange): Promise<void> {
+  const config = await readRuntimeConfig(kv);
 
   if (change.mode === "NORMAL") {
-    await putRuntimeConfig({ ...config, mode: { mode: "NORMAL", changedAt: Date.now() } });
+    await writeRuntimeConfig(kv, { ...config, mode: { mode: "NORMAL", changedAt: Date.now() } });
     return;
   }
 
@@ -67,7 +69,7 @@ export async function applyModeChange(change: ModeChange): Promise<void> {
     throw new Error(`Duration must be between 1 and ${MAX_MODE_HOURS} hours`);
   }
 
-  await putRuntimeConfig({
+  await writeRuntimeConfig(kv, {
     ...config,
     mode: {
       mode: change.mode,

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/db";
 import { checkCronAuth } from "@/lib/cron/auth";
 import { rollupSliceIncrements } from "@modparks/core/usage/sliceRollup";
-import { expireModeIfDue } from "@/lib/runtime/mode";
+import { expireModeIfDue } from "@modparks/core/runtime/mode";
+import { getSettingsKV } from "@/lib/kv";
 import { describeError } from "@modparks/core/errors/describe";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
     const db = await getDatabase();
   const requests = await rollupSliceIncrements(db);
     // 戻し忘れで止まったままにならないよう、期限切れをここで後始末する
-    const modeRestored = await expireModeIfDue();
+    const modeRestored = await expireModeIfDue(await getSettingsKV());
 
     return NextResponse.json({ success: true, requests, modeRestored });
   } catch (error) {

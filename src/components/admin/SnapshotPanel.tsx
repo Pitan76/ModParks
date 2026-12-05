@@ -6,7 +6,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { generateSnapshotNow } from "@/lib/actions/runtime";
+import { generateSnapshotNow } from "@/lib/http/adminRuntimeApi";
 
 type Result = { projectCount: number; authorCount: number; deletedCount: number; shellFiles: number };
 

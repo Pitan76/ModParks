@@ -13,7 +13,7 @@ import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { setFeatureEnabled } from "@/lib/actions/runtime";
+import { setFeatureEnabled } from "@/lib/http/adminRuntimeApi";
 import { RUNTIME_FEATURES, type FeatureState, type RuntimeFeature } from "@modparks/core/runtime/features";
 
 interface FeatureSwitchListProps {

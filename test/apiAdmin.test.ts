@@ -28,6 +28,9 @@ const ROUTES: [string, string][] = [
   ["PATCH", "/api/app/admin/tags/t1"],
   ["DELETE", "/api/app/admin/platforms/p1"],
   ["PATCH", "/api/app/admin/app-settings"],
+  ["POST", "/api/app/admin/runtime/features"],
+  ["POST", "/api/app/admin/runtime/mode"],
+  ["POST", "/api/app/admin/runtime/snapshot"],
 ];
 
 describe("/api/app/admin/*", () => {
