@@ -12,6 +12,7 @@ type Env = { Bindings: ApiWorkerEnv };
  * 先に 405 の受け皿を置くと GET まで 405 になる。
  */
 export function registerViewerApi(app: Hono<Env>) {
+  app.get("/api/app/notifications/feed", viewer.getNotificationFeed);
   app.post("/api/app/notifications/read", viewer.postNotificationsRead);
   app.post("/api/app/notifications/read-all", viewer.postNotificationsReadAll);
   app.patch("/api/app/notification-prefs", viewer.patchNotificationPrefs);
@@ -31,7 +32,7 @@ export function registerViewerApi(app: Hono<Env>) {
   // 上に無いメソッドは 405（Next の挙動に合わせる）
   const methodNotAllowed = (c: Context) => c.body(null, 405);
   for (const path of [
-    "/api/app/notifications/read", "/api/app/notifications/read-all", "/api/app/notification-prefs",
+    "/api/app/notifications/feed", "/api/app/notifications/read", "/api/app/notifications/read-all", "/api/app/notification-prefs",
     "/api/app/projects/:id/subscription", "/api/app/users/:id/subscription",
     "/api/app/pins", "/api/app/pins/toggle", "/api/app/profile/show-ideas", "/api/app/reports",
     "/api/app/collections", "/api/app/collections/:id", "/api/app/collections/:id/items/toggle", "/api/app/collections/:id/items",

@@ -1,5 +1,7 @@
 import type { Context } from "hono";
 import * as notifications from "@modparks/core/notifications/userActions";
+import { getNotifications, getUnreadCount } from "@modparks/core/queries/notifications";
+import { checkRateLimit, readClientIp } from "@modparks/core/rate-limit";
 import * as pins from "@modparks/core/pins/manage";
 import { isPinItemType } from "@modparks/core/pins/types";
 import { createReport, isReportTargetType } from "@modparks/core/reports/create";
@@ -20,6 +22,22 @@ const readJson = (c: Ctx) => c.req.json<Record<string, unknown>>().catch(() => (
 const stringList = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** ユーザー単位の上限。通常の画面遷移では当たらないが、暴走ループ等を頭打ちにする */
+const FEED_RATE_LIMIT = 60;
+const FEED_RATE_WINDOW_MS = 60_000;
+
+/** GET /api/app/notifications/feed — ベル用の未読件数と最近の通知。以前は Next の /api/notifications/feed */
+export async function getNotificationFeed(c: Ctx) {
+  const auth = await requireSession(c);
+  if (auth instanceof Response) return auth;
+
+  const limit = await checkRateLimit(auth.db, "notifications-get", FEED_RATE_LIMIT, FEED_RATE_WINDOW_MS, auth.userId, readClientIp(c.req.raw.headers));
+  if (!limit.success) return c.json({ error: "Too many requests" }, 429);
+
+  const [unreadCount, items] = await Promise.all([getUnreadCount(auth.db, auth.userId), getNotifications(auth.db, auth.userId, 15)]);
+  return c.json({ unreadCount, items }, 200, { "Cache-Control": "private, no-store" });
+}
 
 /** POST /api/app/notifications/read — 本文は { ids } */
 export async function postNotificationsRead(c: Ctx) {
