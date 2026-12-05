@@ -44,6 +44,10 @@ const ROUTES: [string, string][] = [
   ["POST", "/api/app/admin/scan-appeals/a1/review"],
   ["POST", "/api/app/admin/versions/v1/scan-status"],
   ["POST", "/api/app/admin/recipe/reindex"],
+  ["POST", "/api/app/admin/backups"],
+  ["POST", "/api/app/admin/backups/restore"],
+  ["POST", "/api/app/admin/backups/merge"],
+  ["POST", "/api/app/admin/backups/delete"],
 ];
 
 describe("/api/app/admin/*", () => {
@@ -51,7 +55,7 @@ describe("/api/app/admin/*", () => {
     expect((await call(method, path, "https://evil.example")).status).toBe(403);
   });
 
-  it.each([...ROUTES, ["GET", "/api/app/admin/audits/settings"]])("%s %s は未ログインなら 401", async (method, path) => {
+  it.each([...ROUTES, ["GET", "/api/app/admin/audits/settings"], ["GET", "/api/app/admin/backups"], ["GET", "/api/app/admin/backups/download?key=backup/x.json"]])("%s %s は未ログインなら 401", async (method, path) => {
     expect((await call(method, path)).status).toBe(401);
   });
 

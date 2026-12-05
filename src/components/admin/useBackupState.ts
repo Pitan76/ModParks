@@ -1,7 +1,7 @@
 import { useState, useTransition, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { getBackups } from "@/lib/actions/adminBackupQuery";
-import type { MergePlan } from "@/lib/backup/merge";
+import { getBackups } from "@/lib/http/adminBackupApi";
+import type { MergePlan } from "@modparks/core/backup/merge";
 
 export type Backup = {
   key: string;
@@ -51,7 +51,7 @@ export function useBackupState(initialBackups: Backup[]) {
 
   // Server Action ではなく GET で読む（開くたびに画面の再取得を起こさないため）
   useEffect(() => {
-    fetch("/api/admin/backup/status", { cache: "no-store" })
+    fetch("/api/app/admin/backups/status", { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error(`status ${r.status}`);
         return r.json() as Promise<{ configured: boolean; driveConfigured: boolean }>;

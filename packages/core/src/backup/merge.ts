@@ -8,16 +8,11 @@
  * 参照します。墓標が無い状態でマージすると、削除済みのデータが戻ります。
  */
 import { and, eq } from "drizzle-orm";
-import {
-  SCHEMA_TABLES,
-  TABLE_PRIMARY_KEYS,
-  TABLE_RESTORE_ORDER,
-  reviveRows,
-  loadBackupTables,
-} from "@/lib/backup/core";
-import { MERGE_POLICIES } from "@/lib/backup/mergePolicy";
+import { SCHEMA_TABLES, TABLE_PRIMARY_KEYS, TABLE_RESTORE_ORDER } from "@modparks/core/backup/schemaConfig";
+import { reviveRows, loadBackupTables } from "@modparks/core/backup/import";
+import { MERGE_POLICIES } from "@modparks/core/backup/mergePolicy";
 import { getTombstonedKeys, recordKeyFromRow } from "@modparks/core/backup/tombstone";
-import type { Database } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { chunkObjectRows } from "@modparks/core/db/chunkRows";
 
 /** テーブル1つ分のマージ結果の内訳 */
@@ -197,8 +192,8 @@ async function computeMerge(
  * マージ内容を試算します（DBは変更しません）。
  * 管理者に確認させるための要約を返します。
  */
-export async function planMerge(db: Database, payload: unknown): Promise<MergePlan> {
-  const tables = await loadBackupTables(payload);
+export async function planMerge(db: Database, payload: unknown, encryptionKey: string | undefined): Promise<MergePlan> {
+  const tables = await loadBackupTables(payload, encryptionKey);
   const { plan } = await computeMerge(db, tables);
   return plan;
 }
@@ -217,8 +212,8 @@ function primaryKeyCondition(tableObj: any, table: string, row: Record<string, a
  * 現行DBが変化していた場合もその時点の状態に基づいて適用されます。
  * 実際に適用した件数を返すので、確認時の要約と突き合わせられます。
  */
-export async function applyMerge(db: Database, payload: unknown): Promise<MergePlan> {
-  const tables = await loadBackupTables(payload);
+export async function applyMerge(db: Database, payload: unknown, encryptionKey: string | undefined): Promise<MergePlan> {
+  const tables = await loadBackupTables(payload, encryptionKey);
   const { plan, operations } = await computeMerge(db, tables);
 
   const statements: any[] = [];

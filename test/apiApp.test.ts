@@ -121,13 +121,17 @@ describe("コレクションの Server Action", () => {
 });
 
 describe("バックアップの読み出し", () => {
-  it("中身を返す loadBackupFromR2 が 'use server' から export されていない", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(new URL("../src/lib/actions/adminBackupQuery.ts", import.meta.url), "utf8");
+  it("中身を返す loadBackupFromR2 を 'use server' のファイルから export していない", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const dir = new URL("../src/lib/actions/", import.meta.url);
+    const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
 
-    // ここにあると、外部から任意の key で呼んでバックアップの中身を読めてしまう
-    expect(src).not.toContain("export const loadBackupFromR2");
-    expect(src).not.toContain("export async function loadBackupFromR2");
+    // "use server" のファイルにあると、外部から任意の key で呼んでバックアップの中身を読めてしまう
+    for (const file of files) {
+      const src = readFileSync(new URL(file, dir), "utf8");
+      if (!src.includes('"use server"')) continue;
+      expect(src, file).not.toMatch(/export (const|async function) loadBackupFromR2/);
+    }
   });
 });
 

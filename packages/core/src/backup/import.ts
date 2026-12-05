@@ -1,6 +1,6 @@
 import { getTableColumns, eq } from "drizzle-orm";
 import { SCHEMA_TABLES, TABLE_RESTORE_ORDER } from "@modparks/core/backup/schemaConfig";
-import type { Database } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { chunkObjectRows } from "@modparks/core/db/chunkRows";
 
 export const SUPPORTED_BACKUP_VERSIONS = ["1.0"];
@@ -35,15 +35,16 @@ export const validateBackupPayload = (payload: unknown): Record<string, any> => 
 
 /**
  * バックアップを検証し、暗号化されたテーブルを復号して使える形にします。
+ * @param encryptionKey BACKUP_ENCRYPTION_KEY。取り出し元が実行環境ごとに違うため呼び出し側が渡す
  */
-export const loadBackupTables = async (payload: unknown): Promise<Record<string, any[]>> => {
+export const loadBackupTables = async (payload: unknown, encryptionKey: string | undefined): Promise<Record<string, any[]>> => {
   const rawTables = validateBackupPayload(payload);
   const { isEncryptedEnvelope, decryptJson } = await import("@modparks/core/backup/crypto");
 
   const tables: Record<string, any[]> = {};
   for (const [name, value] of Object.entries(rawTables)) {
     if (isEncryptedEnvelope(value)) {
-      tables[name] = (await decryptJson(value, process.env.BACKUP_ENCRYPTION_KEY)) as any[];
+      tables[name] = (await decryptJson(value, encryptionKey)) as any[];
     } else if (Array.isArray(value)) {
       tables[name] = value;
     } else {

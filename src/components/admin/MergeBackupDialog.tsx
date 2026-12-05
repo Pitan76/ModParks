@@ -16,7 +16,7 @@ import TableCell from "@mui/material/TableCell";
 import TableBody from "@mui/material/TableBody";
 import TableContainer from "@mui/material/TableContainer";
 import BackupConfirmSection from "./BackupConfirmSection";
-import type { MergePlan } from "@/lib/backup/merge";
+import type { MergePlan } from "@modparks/core/backup/merge";
 import { useTranslations } from "next-intl";
 
 export type MergeBackupDialogProps = {

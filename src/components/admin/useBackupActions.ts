@@ -8,8 +8,8 @@ import {
   createPreRestoreSnapshot,
   sendBackupToDrive,
   applyMergeFromBackup,
-} from "@/lib/actions/adminBackup";
-import { planMergeFromBackup } from "@/lib/actions/adminBackupQuery";
+  planMergeFromBackup,
+} from "@/lib/http/adminBackupApi";
 import { useBackupState, type Backup } from "./useBackupState";
 
 /**
@@ -118,7 +118,7 @@ export const useBackupActions = (initialBackups: Backup[]) => {
   };
 
   const handleDownload = (key: string) => {
-    window.open(`/api/admin/backup/download?key=${encodeURIComponent(key)}`, "_blank");
+    window.open(`/api/app/admin/backups/download?key=${encodeURIComponent(key)}`, "_blank");
   };
 
   const handleLocalFileChange = (e: ChangeEvent<HTMLInputElement>) => {
