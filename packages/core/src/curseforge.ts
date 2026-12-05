@@ -15,8 +15,15 @@ const UA = "ModParks/1.0 (modparks.pitan76.net)";
 
 /** 運営が設定した共通の Studios コンソールキーを取得する */
 export function getConsoleApiKey(): string {
-  // 運営が設定する共通の Studios コンソールキー
-  const key = (process.env.CURSEFORGE_FOR_STUDIOS_API_KEY)?.trim();
+  return requireConsoleApiKey(process.env.CURSEFORGE_FOR_STUDIOS_API_KEY);
+}
+
+/**
+ * 渡されたコンソールキーを検証して返す。未設定なら利用者に伝わる文言で例外にする。
+ * modparks-api では process.env に値が入らないため、env から取り出した値をこちらへ渡す。
+ */
+export function requireConsoleApiKey(raw: string | undefined): string {
+  const key = raw?.trim();
   if (!key) {
     throw new Error("CurseForge のコンソールAPIキー（CURSEFORGE_FOR_STUDIOS_API_KEY）が未設定です。運営者にお問い合わせください。");
   }

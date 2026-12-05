@@ -66,10 +66,10 @@ describe("ルーティング", () => {
   });
 
   it("未移行の公開 API は本体へ転送し、本体の応答をそのまま返す", async () => {
-    const res = await call("POST", "/api/v1/auth/login");
+    const res = await call("POST", "/api/v1/projects/demo/versions");
 
     expect(res.status).toBe(299);
-    expect(forwarded).toContain("POST /api/v1/auth/login");
+    expect(forwarded).toContain("POST /api/v1/projects/demo/versions");
   });
 
   it("公開 API 以外でルートパターンが拾った実装外のパスは 501（設定のずれを明示する）", async () => {
@@ -158,5 +158,13 @@ describe("idea の /api/app ルート", () => {
     ["GET", "/api/app/posts/p1/favorite"],
   ])("%s %s は許可外メソッドなので 405", async (method, path) => {
     expect((await call(method, path)).status).toBe(405);
+  });
+});
+
+describe("公開 API のルーティング", () => {
+  it("/api/v1/projects/import は :slug ではなくインポートとして扱う（未ログインなら 401）", async () => {
+    const res = await call("GET", "/api/v1/projects/import?url=https://modrinth.com/mod/demo");
+
+    expect(res.status).toBe(401);
   });
 });

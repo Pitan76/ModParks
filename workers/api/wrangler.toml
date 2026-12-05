@@ -85,6 +85,11 @@ binding = "AI"
 binding = "PUSH"
 service = "modparks-push"
 
+# 認証サイドカー。ログインのパスワード照合と TOTP 検証に使う
+[[services]]
+binding = "AUTH"
+service = "modparks-auth"
+
 # 本体。/api/v1/*、/api/v2/* のうち未移行のものを転送する
 [[services]]
 binding = "MAIN"

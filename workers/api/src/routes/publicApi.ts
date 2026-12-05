@@ -9,6 +9,8 @@ import * as v1CollectionFollow from "@modparks/core/api/v1/collectionFollow";
 import * as v1Collection from "@modparks/core/api/v1/collection";
 import * as v2ProjectComments from "@modparks/core/api/v2/projectComments";
 import * as v2IdeaComments from "@modparks/core/api/v2/ideaComments";
+import * as v1Login from "@modparks/core/api/v1/login";
+import * as v1ProjectImport from "@modparks/core/api/v1/projectImport";
 import * as v1Ideas from "@modparks/core/api/v1/ideas";
 import * as v1IdeaDetail from "@modparks/core/api/v1/ideaDetail";
 import * as v1User from "@modparks/core/api/v1/user";
@@ -39,7 +41,7 @@ type AuthedHandler = (ctx: AuthedApiContext, request: Request, params: never) =>
  * 管理者かどうかはトークン内のロールではなく DB で確かめる。トークンのロールは
  * 発行時点の値で、降格しても再ログインまで残るため。
  */
-const serveAuthed = (handler: AuthedHandler) => (c: Context<Env>) => {
+function authedContext(c: Context<Env>): AuthedApiContext {
   const db = getDb(c.env.DB);
   const secret = c.env.AUTH_SECRET;
   const readSessionUser = async () => {
@@ -49,15 +51,17 @@ const serveAuthed = (handler: AuthedHandler) => (c: Context<Env>) => {
     return { userId: session.userId, isAdmin: await isAdminUser(db, session.userId) };
   };
 
-  return handler(
-    { db, kv: c.env.SETTINGS_KV, readSession: readSessionUser, notify: async () => userNotifyContextFor(c, db) },
-    c.req.raw,
-    c.req.param() as never,
-  );
-};
+  return { db, kv: c.env.SETTINGS_KV, readSession: readSessionUser, notify: async () => userNotifyContextFor(c, db) };
+}
+
+const serveAuthed = (handler: AuthedHandler) => (c: Context<Env>) => handler(authedContext(c), c.req.raw, c.req.param() as never);
 
 /** 公開 API（/api/v1、/api/v2）のうち、このWorkerで処理するもの */
 export function registerPublicApi(app: Hono<Env>) {
+  // 固定パスは :slug より先に登録する（Hono は登録順に照合する。Next は固定パスが優先）
+  app.get("/api/v1/projects/import", (c) =>
+    v1ProjectImport.get({ ...authedContext(c), curseforgeApiKey: c.env.CURSEFORGE_FOR_STUDIOS_API_KEY }, c.req.raw));
+
   app.get("/api/v1/ideas", serve(v1Ideas.get));
   app.get("/api/v1/ideas/:id", serve(v1IdeaDetail.get));
   app.get("/api/v1/users/:username", serve(v1User.get));
@@ -86,6 +90,10 @@ export function registerPublicApi(app: Hono<Env>) {
   app.post("/api/v2/projects/:slug/comments", serveAuthed(v2ProjectComments.post));
   app.get("/api/v2/ideas/:slug/comments", serveAuthed(v2IdeaComments.get));
   app.post("/api/v2/ideas/:slug/comments", serveAuthed(v2IdeaComments.post));
+
+  // パスワード照合と TOTP はサイドカー(modparks-auth)で行う
+  app.post("/api/v1/auth/login", (c) =>
+    v1Login.post({ db: getDb(c.env.DB), kv: c.env.SETTINGS_KV, authWorker: c.env.AUTH }, c.req.raw));
 }
 
 /**

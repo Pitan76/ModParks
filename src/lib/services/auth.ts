@@ -12,6 +12,7 @@ import type {
   TotpValidateResult,
   TotpProvisionResult,
 } from "@/workers/auth/src/types";
+import { callAuthWorker as callAuthWorkerCore } from "@modparks/core/auth/authWorker";
 
 export type {
   RegistrationOptionsResult,
@@ -28,7 +29,7 @@ export type {
  * 暗号処理はサイドカー Worker に隔離している。ここは Service Binding 越しの
  * 呼び出しだけを担い、@simplewebauthn/server を一切参照しない。
  */
-async function getAuthWorker(): Promise<Fetcher> {
+export async function getAuthWorker(): Promise<Fetcher> {
   const env = await getWorkerEnv();
   const auth = (env as unknown as { AUTH?: Fetcher }).AUTH;
   if (!auth) throw new Error("AUTH service binding not found (deploy modparks-auth first)");
@@ -44,18 +45,9 @@ async function getWorkerEnv(): Promise<unknown> {
   return (await getCloudflareContext({ async: true })).env;
 }
 
-/** Service Binding に POST し、JSON を返す。Worker 側のエラーは例外として伝播させる。 */
+/** Service Binding に POST し、JSON を返す。本体は core/auth/authWorker.ts */
 async function callAuthWorker<T>(path: string, body: unknown): Promise<T> {
-  const auth = await getAuthWorker();
-  const res = await auth.fetch(`https://modparks-auth${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-
-  const payload = (await res.json()) as T & { error?: string };
-  if (!res.ok) throw new Error(payload.error || `auth worker returned ${res.status}`);
-  return payload;
+  return callAuthWorkerCore<T>(await getAuthWorker(), path, body);
 }
 
 /** パスキー登録用の PublicKeyCredentialCreationOptions を生成する */

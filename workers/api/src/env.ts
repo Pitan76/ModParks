@@ -27,6 +27,8 @@ export interface ApiWorkerEnv {
    * /api/v1/*、/api/v2/* のうち未移行のパスをそのまま本体へ渡す（routes/publicApi.ts）。
    */
   MAIN: Fetcher;
+  /** modparks-auth への Service Binding。ログインのパスワード照合と TOTP 検証に使う */
+  AUTH: Fetcher;
   /** modparks-jar への Service Binding。アップロード後のファイル検査に使う */
   JAR: Fetcher;
   /**
