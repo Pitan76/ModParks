@@ -7,11 +7,12 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { getAdminDb } from "@/lib/auth-helpers";
-import { getUsageOverview, QUOTA_RECHECK_DAYS } from "@/lib/queries/usageOverview";
+import { getUsageOverview, QUOTA_RECHECK_DAYS } from "@modparks/core/usage/overview";
+import { getSettingsKV } from "@/lib/kv";
 import UsageQuotaCard from "@/components/admin/UsageQuotaCard";
 import UsageHistoryTable from "@/components/admin/UsageHistoryTable";
 import UsageSettingsPanel from "@/components/admin/UsageSettingsPanel";
-import type { AnalyticsStatus } from "@/lib/usage/analyticsStatus";
+import type { AnalyticsStatus } from "@modparks/core/usage/analyticsStatus";
 import { redirect } from "@/lib/i18n/routing";
 
 interface AdminUsagePageProps {
@@ -30,7 +31,7 @@ export default async function AdminUsagePage({ params }: AdminUsagePageProps) {
   }
 
   const t = await getTranslations("Admin.usage");
-  const overview = await getUsageOverview(db);
+  const overview = await getUsageOverview(db, await getSettingsKV());
 
   return (
     <Box>

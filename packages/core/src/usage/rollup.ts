@@ -3,13 +3,13 @@
  *
  * スライス由来の値（リクエスト数・Bot 数など）はここでは扱わない。
  * ddos_slices は 30 分で削除されるため合計を取り直せず、
- * 別経路で増分を積んでいる（lib/usage/sliceRollup.ts）。
+ * 別経路で増分を積んでいる（sliceRollup.ts）。
  */
 import { sql } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { usageDaily, versionDownloadDaily } from "@modparks/core/db/schema";
-import { fetchDailyRequests, type DayRequests } from "@/lib/usage/analytics";
-import { writeAnalyticsStatus } from "@/lib/usage/analyticsStatus";
+import { fetchDailyRequests, type AnalyticsEnv, type DayRequests } from "./analytics";
+import { writeAnalyticsStatus } from "./analyticsStatus";
 
 type Db = Database;
 
@@ -61,14 +61,17 @@ export async function refreshUsageForDay(db: Database, date: number, measured?: 
  *
  * 前日も対象にするのは、日付境界をまたいだ直後の実行で
  * 前日ぶんの実測値が確定していないことがあるため。
+ *
+ * @param kv  取得結果の診断情報を残す先
+ * @param env Cloudflare の実測値を取るための資格情報
  */
-export async function rollupRecentUsage(db: Database): Promise<void> {
+export async function rollupRecentUsage(db: Database, kv: KVNamespace, env: AnalyticsEnv): Promise<void> {
   const today = toEpochDay();
   const yesterday = today - 1;
 
   // 2日ぶんをまとめて取り、外部 API の呼び出しを 1 回に抑える
-  const result = await fetchDailyRequests(toIsoDate(yesterday), toIsoDate(today));
-  await writeAnalyticsStatus(result.ok ? undefined : result.failure);
+  const result = await fetchDailyRequests(env, toIsoDate(yesterday), toIsoDate(today));
+  await writeAnalyticsStatus(kv, result.ok ? undefined : result.failure);
 
   const measured = result.ok ? result.data : null;
   await refreshUsageForDay(db, today, measured?.get(toIsoDate(today)));

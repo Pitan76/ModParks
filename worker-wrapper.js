@@ -21,11 +21,9 @@ function loadOpenNextWorker() {
 }
 
 // 式は wrangler.toml の [triggers] crons と一致させること
+// 外部同期・信頼ポイント・通知の掃除は modparks-api が受け持つ（workers/api/src/routes/cron.ts）
 const CRON_ROUTES = {
-  "0 * * * *": "/api/cron/sync-external",
   "0 3 * * *": "/api/cron/backup",
-  "30 3 * * *": "/api/cron/trust",
-  "45 3 * * *": "/api/cron/cleanup",
 };
 
 /** Cron から Next.js 側のルートを内部的に叩く */

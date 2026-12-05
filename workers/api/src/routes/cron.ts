@@ -1,0 +1,82 @@
+import type { Context } from "hono";
+import { getDb } from "@modparks/core/db/client";
+import { runCleanup, runHourlySync, runTrustSync, type CronContext } from "@modparks/core/cron/jobs";
+import { describeError } from "@modparks/core/errors/describe";
+import type { ApiWorkerEnv } from "../env";
+
+/**
+ * 定期実行の入口。
+ *
+ * 以前は本体 Worker が Cron から自分自身の Next ルートを叩いていたが、
+ * OpenNext の読み込みだけで CPU 上限（Free は 10ms）に達し、毎時の同期の
+ * 大半が打ち切られていた（memo/REPORT-1205.md）。Next を通さないこちらで受ける。
+ */
+
+type CronJob = (ctx: CronContext) => Promise<unknown>;
+
+/** パス名と処理の対応。手動実行の URL もこれで決まる */
+export const CRON_JOBS: Record<string, CronJob> = {
+  "sync-external": runHourlySync,
+  trust: runTrustSync,
+  cleanup: runCleanup,
+};
+
+/** 式は wrangler.toml の [triggers] crons と一致させること */
+const SCHEDULES: Record<string, string> = {
+  "0 * * * *": "sync-external",
+  "30 3 * * *": "trust",
+  "45 3 * * *": "cleanup",
+};
+
+function toCronContext(env: ApiWorkerEnv): CronContext {
+  return {
+    db: getDb(env.DB),
+    kv: env.SETTINGS_KV,
+    analytics: { CLOUDFLARE_ACCOUNT_ID: env.CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_ANALYTICS_TOKEN: env.CLOUDFLARE_ANALYTICS_TOKEN },
+    webhookUrl: env.DISCORD_WEBHOOK_URL,
+    curseforgeApiKey: env.CURSEFORGE_FOR_STUDIOS_API_KEY,
+  };
+}
+
+/** Cron の 1 本が落ちても次回の実行は続くので、ここで記録して終える */
+async function runJob(name: string, env: ApiWorkerEnv) {
+  try {
+    const result = await CRON_JOBS[name](toCronContext(env));
+    console.log(`[CRON] ${name} done:`, JSON.stringify(result));
+
+    return { ok: true as const, result };
+  } catch (error) {
+    const reason = describeError(error);
+    console.error(`[CRON] ${name} failed:`, reason);
+
+    return { ok: false as const, error: reason };
+  }
+}
+
+/** Cron Triggers のハンドラ */
+export async function scheduled(controller: ScheduledController, env: ApiWorkerEnv) {
+  const name = SCHEDULES[controller.cron];
+  if (!name) return console.error(`[CRON] Unknown schedule: ${controller.cron}`);
+
+  await runJob(name, env);
+}
+
+/**
+ * 手動実行の入口。`Authorization: Bearer ${CRON_SECRET}` が必要。
+ *
+ * シークレットが未設定なら実行しない。未設定を理由に誰でも叩ける状態にすると、
+ * 外部 API の同期を外から誘発できてしまうため。
+ */
+export async function getCron(c: Context<{ Bindings: ApiWorkerEnv }>) {
+  const secret = c.env.CRON_SECRET;
+  if (!secret) return c.text("Cron secret not configured", 503);
+  if (c.req.header("authorization") !== `Bearer ${secret}`) return c.text("Unauthorized", 401);
+
+  const name = c.req.param("job") ?? "";
+  if (!CRON_JOBS[name]) return c.json({ error: "Not Found" }, 404);
+
+  const outcome = await runJob(name, c.env);
+  if (!outcome.ok) return c.json({ success: false, error: outcome.error }, 500);
+
+  return c.json({ success: true, ...(outcome.result as object) });
+}

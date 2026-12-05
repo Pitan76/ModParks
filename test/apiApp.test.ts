@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import app from "../workers/api/src/index";
+import { app } from "../workers/api/src/index";
 import type { ApiWorkerEnv } from "../workers/api/src/env";
 
 /**

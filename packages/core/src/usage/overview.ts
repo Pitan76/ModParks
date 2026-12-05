@@ -6,7 +6,7 @@
 import { desc, gte } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { usageDaily, type UsageDaily } from "@modparks/core/db/schema";
-import { getAppSettings } from "@/lib/config/readSettings";
+import { readAppSettings } from "../config/readSettings";
 import {
   evaluateQuota,
   periodProgress,
@@ -17,8 +17,8 @@ import {
   type UsageLevel,
   type UsagePlan,
 } from "@modparks/core/usage/quota";
-import { toEpochDay } from "@/lib/usage/rollup";
-import { readAnalyticsStatus, type AnalyticsStatus } from "@/lib/usage/analyticsStatus";
+import { toEpochDay } from "./rollup";
+import { readAnalyticsStatus, type AnalyticsStatus } from "./analyticsStatus";
 
 /** 推移グラフに出す日数 */
 const HISTORY_DAYS = 30;
@@ -70,12 +70,14 @@ function sum(rows: UsageDaily[], pick: (row: UsageDaily) => number): number {
  *
  * 直近 30 日ぶんだけを読み、期間の切り出しは JS 側で行う。
  * 行数が高々 30 なので、プランごとに SQL を分けるより単純になる。
+ *
+ * @param kv アプリ設定と取得状況の読み出し元
  */
-export async function getUsageOverview(db: Database): Promise<UsageOverview> {
-  const settings = await getAppSettings();
+export async function getUsageOverview(db: Database, kv: KVNamespace): Promise<UsageOverview> {
+  const settings = await readAppSettings(kv);
   const today = toEpochDay();
 
-  const analyticsStatus = await readAnalyticsStatus();
+  const analyticsStatus = await readAnalyticsStatus(kv);
 
   const history = await db
     .select()

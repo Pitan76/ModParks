@@ -57,4 +57,16 @@ export interface ApiWorkerEnv {
   VAPID_PRIVATE_KEY?: string;
   /** `wrangler secret put VAPID_SUBJECT --name modparks-api` */
   VAPID_SUBJECT?: string;
+  /**
+   * /api/cron/* の手動実行に要る共有鍵。メイン Worker と同じ値。
+   * `wrangler secret put CRON_SECRET --name modparks-api`
+   */
+  CRON_SECRET?: string;
+  /** 利用量の実測値を取るアカウント。メイン Worker と同じ値 */
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  /**
+   * Account Analytics 読み取り専用のトークン。メイン Worker と同じ値。
+   * `wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN --name modparks-api`
+   */
+  CLOUDFLARE_ANALYTICS_TOKEN?: string;
 }

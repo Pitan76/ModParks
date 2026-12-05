@@ -25,6 +25,28 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/app/*"
 zone_name = "pitan76.net"
 
+# 定期実行の手動入口。/api/cron/backup と usage は本体に残るため、完全一致で挙げる
+[[routes]]
+pattern = "modparks.pitan76.net/api/cron/sync-external"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/cron/trust"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/cron/cleanup"
+zone_name = "pitan76.net"
+
+# 式は src/routes/cron.ts の SCHEDULES と一致させること。
+# Free の Cron Triggers はアカウント全体で 5 本まで。本体の 2 本と合わせて 5 本になる
+[triggers]
+crons = [
+  "0 * * * *",  # 毎時0分: 集計の反映と外部サービスとの同期
+  "30 3 * * *", # 毎日 03:30 UTC: 信頼ポイントの加点同期と再計算
+  "45 3 * * *", # 毎日 03:45 UTC: 古い通知の掃除
+]
+
 # メインと同じリソースを名前で参照する
 [[d1_databases]]
 binding       = "DB"
@@ -54,6 +76,8 @@ binding = "JAR"
 service = "modparks-jar"
 
 [vars]
+# 利用量の実測値を取るアカウント（メインと同じ値）
+CLOUDFLARE_ACCOUNT_ID = "70a9b16c9396a3ab84c4ce7719800373"
 NEXT_PUBLIC_APP_URL = "https://modparks.pitan76.net"
 R2_PUBLIC_URL       = "https://files.modparks.pitan76.net"
 # レシピ CDN。メインと同じ値

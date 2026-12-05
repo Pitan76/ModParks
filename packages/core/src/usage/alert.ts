@@ -7,7 +7,7 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { usageAlertState } from "@modparks/core/db/schema";
-import { getUsageOverview } from "@/lib/queries/usageOverview";
+import { getUsageOverview } from "./overview";
 import { sendUsageAlert } from "@modparks/core/usage/alertNotify";
 import type { UsageLevel, UsagePlan } from "@modparks/core/usage/quota";
 
@@ -76,11 +76,12 @@ async function markNotified(
  * 下がったときは通知しない。回復は急ぐ話ではなく、
  * 「鳴ったのに何もしなくてよかった」という学習を管理者にさせないため。
  *
+ * @param kv アプリ設定の読み出し元
  * @param webhookUrl Discord Webhook。未設定なら判定だけ行って通知しない
  * @returns 通知した深刻度。通知しなければ null
  */
-export async function evaluateUsageAlert(db: Database, webhookUrl: string | undefined): Promise<UsageLevel | null> {
-  const overview = await getUsageOverview(db);
+export async function evaluateUsageAlert(db: Database, kv: KVNamespace, webhookUrl: string | undefined): Promise<UsageLevel | null> {
+  const overview = await getUsageOverview(db, kv);
   if (overview.level === "normal") return null;
 
   const periodKey = toPeriodKey(overview.plan);

@@ -14,7 +14,7 @@ import {
   truncateDetail,
   type AnalyticsFailure,
   type AnalyticsFailureKind,
-} from "@/lib/usage/analyticsStatus";
+} from "./analyticsStatus";
 
 const GRAPHQL_ENDPOINT = "https://api.cloudflare.com/client/v4/graphql";
 
@@ -75,7 +75,8 @@ type GraphQLResponse = {
   errors?: { message?: string; path?: string[]; extensions?: { code?: string } }[];
 };
 
-type AnalyticsEnv = {
+/** 取得に使う環境変数。Next 側と Workers 側の双方が env から渡す */
+export type AnalyticsEnv = {
   CLOUDFLARE_ACCOUNT_ID?: string;
   CLOUDFLARE_ANALYTICS_TOKEN?: string;
 };
@@ -89,25 +90,6 @@ function fail(kind: AnalyticsFailureKind, detail?: string, status?: number): Ana
   const failure: AnalyticsFailure = { kind, ...(detail ? { detail: truncateDetail(detail) } : {}), ...(status ? { status } : {}) };
   console.error("[USAGE] Analytics unavailable:", failure);
   return { ok: false, failure };
-}
-
-/** Workers 本番では secret がバインディング env 側にあるため、process.env だけでは取れない */
-async function resolveEnv(): Promise<AnalyticsEnv | { error: string }> {
-  const fromProcess = process.env as unknown as AnalyticsEnv;
-  if (fromProcess.CLOUDFLARE_ANALYTICS_TOKEN) return fromProcess;
-
-  try {
-    if (process.env.NODE_ENV === "development" && process.release?.name === "node") {
-      const { getCachedPlatformProxy } = await import("@/lib/proxy");
-      return (await getCachedPlatformProxy()).env as unknown as AnalyticsEnv;
-    }
-
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const { env } = await getCloudflareContext({ async: true });
-    return env as unknown as AnalyticsEnv;
-  } catch (err) {
-    return { error: err instanceof Error ? `${err.name}: ${err.message}` : String(err) };
-  }
 }
 
 /** アカウント全体の合計と、ModParks 由来の内訳を日ごとに畳む */
@@ -132,14 +114,12 @@ function toDailyTotals(response: GraphQLResponse): DailyRequests {
 /**
  * 期間内の日次リクエスト数を取得する。
  *
+ * @param env  アカウント ID と読み取りトークン
  * @param from 開始日 (YYYY-MM-DD, UTC)
  * @param to   終了日 (YYYY-MM-DD, UTC)
  * @returns 成功なら日次の実測値。失敗時は理由を添えて返し、呼び出し元が記録できるようにする
  */
-export async function fetchDailyRequests(from: string, to: string): Promise<AnalyticsResult> {
-  const env = await resolveEnv();
-  if ("error" in env) return fail("envUnavailable", env.error);
-
+export async function fetchDailyRequests(env: AnalyticsEnv, from: string, to: string): Promise<AnalyticsResult> {
   const accountTag = env.CLOUDFLARE_ACCOUNT_ID;
   const token = env.CLOUDFLARE_ANALYTICS_TOKEN;
   if (!accountTag) return fail("missingAccountId");

@@ -5,8 +5,6 @@
  * 「トークン未設定かもしれない」以上のことが分からないと切り分けができないので、
  * 最後の試行の結果だけを残して管理画面から読めるようにする。
  */
-import { getSettingsKV } from "@/lib/kv";
-
 const STATUS_KEY = "usage:analytics-status";
 
 /** 失敗の種別。管理画面ではこれをそのまま翻訳キーに使う */
@@ -42,10 +40,9 @@ export function truncateDetail(detail: string): string {
 }
 
 /** 外部 I/O 境界。診断情報の保存に失敗しても集計そのものは止めない */
-export async function writeAnalyticsStatus(failure?: AnalyticsFailure): Promise<void> {
+export async function writeAnalyticsStatus(kv: KVNamespace, failure?: AnalyticsFailure): Promise<void> {
   const status: AnalyticsStatus = { at: Date.now(), ...(failure ? { failure } : {}) };
   try {
-    const kv = await getSettingsKV();
     await kv.put(STATUS_KEY, JSON.stringify(status));
   } catch (error) {
     console.error("[USAGE] Failed to persist analytics status:", error);
@@ -53,9 +50,8 @@ export async function writeAnalyticsStatus(failure?: AnalyticsFailure): Promise<
 }
 
 /** 外部 I/O 境界。読めなければ「診断情報なし」として扱えば足りる */
-export async function readAnalyticsStatus(): Promise<AnalyticsStatus | null> {
+export async function readAnalyticsStatus(kv: KVNamespace): Promise<AnalyticsStatus | null> {
   try {
-    const kv = await getSettingsKV();
     return (await kv.get(STATUS_KEY, "json")) as AnalyticsStatus | null;
   } catch (error) {
     console.error("[USAGE] Failed to read analytics status:", error);
