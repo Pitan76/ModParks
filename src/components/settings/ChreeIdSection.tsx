@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
-import { startChreeIdClaim } from "@/lib/actions/chreeId";
+import { startChreeIdClaim } from "@/lib/http/accountToolsApi";
 
 /**
  * ChreeID の引き取り欄。

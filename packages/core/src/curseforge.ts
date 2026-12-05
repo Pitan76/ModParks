@@ -30,9 +30,12 @@ export function requireConsoleApiKey(raw: string | undefined): string {
   return key;
 }
 
-/** 読み取りAPI用の共通ヘッダ */
-function consoleHeaders(): Record<string, string> {
-  return { "x-api-key": getConsoleApiKey(), Accept: "application/json", "User-Agent": UA };
+/**
+ * 読み取りAPI用の共通ヘッダ。
+ * @param apiKey 渡さなければ process.env から取る（Next 側）。modparks-api は env の値を渡す
+ */
+function consoleHeaders(apiKey?: string): Record<string, string> {
+  return { "x-api-key": apiKey === undefined ? getConsoleApiKey() : requireConsoleApiKey(apiKey), Accept: "application/json", "User-Agent": UA };
 }
 
 export interface CfProjectSummary {
@@ -62,20 +65,20 @@ const MINECRAFT_GAME_ID = 432;
  * 数値 Mod ID・スラッグのどちらでも解決する（スラッグは検索APIで数値IDに変換）。
  * @param projectRef 数値のCurseForge Mod ID もしくはスラッグ
  */
-export async function fetchCfProject(projectRef: string): Promise<CfProjectSummary | null> {
+export async function fetchCfProject(projectRef: string, apiKey?: string): Promise<CfProjectSummary | null> {
   const ref = projectRef.trim();
-  if (/^\d+$/.test(ref)) return fetchCfProjectByModId(ref);
-  return fetchCfProjectBySlug(ref);
+  if (/^\d+$/.test(ref)) return fetchCfProjectByModId(ref, apiKey);
+  return fetchCfProjectBySlug(ref, apiKey);
 }
 
 /** 数値 Mod ID で直接取得する */
-async function fetchCfProjectByModId(modId: string): Promise<CfProjectSummary | null> {
-  const res = await fetch(`${CF_API_BASE}/v1/mods/${modId}`, { headers: consoleHeaders() });
+async function fetchCfProjectByModId(modId: string, apiKey?: string): Promise<CfProjectSummary | null> {
+  const res = await fetch(`${CF_API_BASE}/v1/mods/${modId}`, { headers: consoleHeaders(apiKey) });
   if (!res.ok) {
     console.warn(`[curseforge] fetch by modId failed: modId=${modId} status=${res.status}`);
     return null;
   }
-  const json = (await res.json()) as any;
+  const json = (await res.json()) as { data?: CfProjectSummary };
   return json.data ?? null;
 }
 
@@ -96,9 +99,9 @@ export async function fetchCfAuthorProjects(authorId: string): Promise<CfRawMod[
 }
 
 /** スラッグを検索APIで数値IDに解決して取得する */
-async function fetchCfProjectBySlug(slug: string): Promise<CfProjectSummary | null> {
+async function fetchCfProjectBySlug(slug: string, apiKey?: string): Promise<CfProjectSummary | null> {
   const url = `${CF_API_BASE}/v1/mods/search?gameId=${MINECRAFT_GAME_ID}&slug=${encodeURIComponent(slug)}`;
-  const res = await fetch(url, { headers: consoleHeaders() });
+  const res = await fetch(url, { headers: consoleHeaders(apiKey) });
   if (!res.ok) {
     console.warn(`[curseforge] search by slug failed: slug=${slug} status=${res.status}`);
     return null;

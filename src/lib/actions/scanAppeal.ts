@@ -1,54 +1,23 @@
 "use server";
 
-import { getAuthenticatedDb, getAdminDb, assertProjectAccess } from "@/lib/auth-helpers";
+import { getAuthenticatedDb, getAdminDb } from "@/lib/auth-helpers";
+import { createScanAppeal as coreCreateScanAppeal, REASON_MAX_LENGTH } from "@modparks/core/scan/appeal";
 import { scanAppeals, versions } from "@modparks/core/db/schema";
-import { findProjectPostById } from "@modparks/core/queries/post";
 import { recordModerationAudit } from "@/lib/actions/moderationAudit";
 import { notifyAppealResult, notifyScanStatusChanged } from "@/lib/actions/scanAppealNotify";
-import { createId } from "@paralleldrive/cuid2";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
-const REASON_MAX_LENGTH = 2000;
-
 /**
- * スキャン判定への異議を作者が申請する。
- *
- * suspicious / malicious 判定のバージョンにのみ申請でき、
- * 同一バージョンに保留中の申請が既にある場合は重複を許さない。
+ * スキャン判定への異議を作者が申請する。本体は core/scan/appeal.ts にあり、
+ * 画面は modparks-api の /api/app/versions/:id/scan-appeal から同じ本体を呼んでいる。
  */
 export async function createScanAppeal(versionId: string, formData: FormData) {
-  const { db, userId, session } = await getAuthenticatedDb();
+  const { db, userId } = await getAuthenticatedDb();
+  const result = await coreCreateScanAppeal(db, userId, versionId, formData.get("reason") as string | null);
+  if (!("success" in result)) return result;
 
-  const reason = (formData.get("reason") as string | null)?.trim();
-  if (!reason) return { error: "reasonRequired" };
-
-  const version = await db.select().from(versions).where(eq(versions.id, versionId)).get();
-  if (!version) return { error: "notFound" };
-
-  const project = await findProjectPostById(db, version.projectId);
-  if (!project) return { error: "notFound" };
-  await assertProjectAccess(db, project, session);
-
-  if (version.scanStatus !== "suspicious" && version.scanStatus !== "malicious") {
-    return { error: "notAppealable" };
-  }
-
-  const existing = await db
-    .select({ id: scanAppeals.id })
-    .from(scanAppeals)
-    .where(and(eq(scanAppeals.versionId, versionId), eq(scanAppeals.status, "pending")))
-    .get();
-  if (existing) return { error: "alreadyPending" };
-
-  await db.insert(scanAppeals).values({
-    id: createId(),
-    reason: reason.slice(0, REASON_MAX_LENGTH),
-    versionId,
-    appellantId: userId,
-  }).run();
-
-  revalidatePath(`/projects/${project.slug}/versions/${versionId}`);
+  revalidatePath(`/projects/${result.projectSlug}/versions/${versionId}`);
   return { success: true };
 }
 

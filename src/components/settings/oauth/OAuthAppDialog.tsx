@@ -13,7 +13,7 @@ import FormGroup from "@mui/material/FormGroup";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { OAUTH_SCOPES } from "@modparks/core/oauth/scopes";
-import type { OAuthAppInput } from "@/lib/actions/oauthApps";
+import type { OAuthAppInput } from "@/lib/http/accountToolsApi";
 import type { OwnedOAuthApp } from "@/lib/queries/oauthSettings";
 
 type OAuthAppDialogProps = {

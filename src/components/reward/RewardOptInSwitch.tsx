@@ -7,7 +7,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { setCreatorRewardOptIn } from "@/lib/actions/creatorReward";
+import { setCreatorRewardOptIn } from "@/lib/http/accountToolsApi";
 
 /** 還元への参加/辞退を切り替えるスイッチ */
 export default function RewardOptInSwitch({ initialOptIn }: { initialOptIn: boolean }) {

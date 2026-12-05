@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { startCfVerification, confirmCfVerification } from "@/lib/actions/cf-verify";
+import { startCfVerification, confirmCfVerification } from "@/lib/http/accountToolsApi";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";

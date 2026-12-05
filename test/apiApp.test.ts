@@ -284,3 +284,33 @@ describe("本人確認を伴う設定とパスキーの /api/app ルート", () 
     expect((await call("GET", "/api/app/security/password")).status).toBe(405);
   });
 });
+
+describe("アカウントまわりの個別機能の /api/app ルート", () => {
+  const mutations: [string, string][] = [
+    ["POST", "/api/app/trusted-devices/current"],
+    ["DELETE", "/api/app/trusted-devices"],
+    ["DELETE", "/api/app/trusted-devices/d1"],
+    ["POST", "/api/app/oauth-apps"],
+    ["PATCH", "/api/app/oauth-apps/a1"],
+    ["DELETE", "/api/app/oauth-apps/a1"],
+    ["POST", "/api/app/oauth-apps/a1/secret"],
+    ["DELETE", "/api/app/oauth-connections/a1"],
+    ["PATCH", "/api/app/settings/creator-reward"],
+    ["POST", "/api/app/curseforge-verification"],
+    ["POST", "/api/app/curseforge-verification/confirm"],
+    ["POST", "/api/app/chreeid/claim"],
+    ["POST", "/api/app/versions/v1/scan-appeal"],
+  ];
+
+  it.each(mutations)("%s %s は他サイトからだと 403（CSRF）", async (method, path) => {
+    expect((await call(method, path, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  it.each(mutations)("%s %s はセッションが無ければ 401", async (method, path) => {
+    expect((await call(method, path, { origin: ORIGIN })).status).toBe(401);
+  });
+
+  it("GET /api/app/trusted-devices は 405 の受け皿に食われない（401 になる）", async () => {
+    expect((await call("GET", "/api/app/trusted-devices")).status).toBe(401);
+  });
+});

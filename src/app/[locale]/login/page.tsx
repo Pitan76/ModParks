@@ -111,7 +111,7 @@ export default function LoginPage() {
       rememberLoginMethod("credentials");
       // 2FA を通した直後にだけ登録できる。ログイン済みでないと本人確認ができないため
       if (showTwoFactor && rememberBrowser) {
-        const { rememberCurrentBrowser } = await import("@/lib/actions/trustedDevices");
+        const { rememberCurrentBrowser } = await import("@/lib/http/accountToolsApi");
         await rememberCurrentBrowser();
       }
       router.push(callbackUrl);

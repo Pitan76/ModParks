@@ -12,7 +12,7 @@ import IconButton from "@mui/material/IconButton";
 import Chip from "@mui/material/Chip";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
-import { revokeTrustedDevice, revokeAllTrustedDevices } from "@/lib/actions/trustedDevices";
+import { revokeTrustedDevice, revokeAllTrustedDevices } from "@/lib/http/accountToolsApi";
 import type { TrustedDeviceSummary } from "@modparks/core/auth/trustedDeviceList";
 import { getAppJson } from "@/lib/http/appApi";
 

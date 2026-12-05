@@ -19,7 +19,7 @@ import {
   regenerateOAuthAppSecret,
   revokeOAuthConnection,
   type OAuthAppInput,
-} from "@/lib/actions/oauthApps";
+} from "@/lib/http/accountToolsApi";
 import type { ConnectedOAuthApp, OwnedOAuthApp } from "@/lib/queries/oauthSettings";
 
 type OAuthAppsTabProps = {
