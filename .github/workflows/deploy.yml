@@ -62,6 +62,7 @@ jobs:
       #
       # jar と api は packages/core を取り込んでバンドルする。core だけが変わった
       # 回に再デプロイしないと、古い共有コードを積んだまま動き続けるため含める。
+      # api はエラー文言のために src/lang/*.json も取り込むので、同じ理由で含める。
       - name: Detect changes
         id: changes
         uses: dorny/paths-filter@v3
@@ -78,6 +79,7 @@ jobs:
             api:
               - "workers/api/**"
               - "packages/core/**"
+              - "src/lang/**"
             main:
               - "**"
               - "!workers/jar/**"
