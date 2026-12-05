@@ -8,7 +8,7 @@ import {
   batchUpdateIdeaResolution,
   batchDeleteIdeas,
   batchModifyIdeaMetadata,
-} from "@/lib/actions/ideaBatch";
+} from "@/lib/http/ideaBatchApi";
 
 type IdeaForManagement = {
   id: string;
