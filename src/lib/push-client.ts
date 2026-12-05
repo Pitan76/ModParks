@@ -43,7 +43,7 @@ export async function enablePush(): Promise<{ ok: boolean; reason?: string }> {
   // wrangler [vars] はランタイム値でビルド時に埋め込めないため。
   let vapidKey: string | undefined;
   try {
-    const keyRes = await fetch("/api/notifications/push");
+    const keyRes = await fetch("/api/app/notifications/push");
     if (keyRes.ok) vapidKey = ((await keyRes.json()) as { vapidPublicKey?: string })?.vapidPublicKey;
   } catch {
     /* ignore */
@@ -62,7 +62,7 @@ export async function enablePush(): Promise<{ ok: boolean; reason?: string }> {
     });
   }
 
-  const res = await fetch("/api/notifications/push", {
+  const res = await fetch("/api/app/notifications/push", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(sub.toJSON()),
@@ -78,7 +78,7 @@ export async function disablePush(): Promise<{ ok: boolean }> {
   const sub = await reg.pushManager.getSubscription();
   if (!sub) return { ok: true };
 
-  await fetch("/api/notifications/push", {
+  await fetch("/api/app/notifications/push", {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ endpoint: sub.endpoint }),

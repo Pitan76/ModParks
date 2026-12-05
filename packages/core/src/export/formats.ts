@@ -1,4 +1,4 @@
-import type { AppLocale } from "@/lib/i18n/routing";
+import type { AppLocale } from "@modparks/core/i18n/locales";
 
 /**
  * アカウントデータのエクスポート本文の組み立て。
@@ -11,7 +11,7 @@ import type { AppLocale } from "@/lib/i18n/routing";
  * 機械可読なデータとして再取り込みできる形を優先する。
  */
 
-/** 翻訳関数。next-intl の getTranslations から渡す */
+/** 翻訳関数。Export 名前空間の文言を引く */
 export type Translate = (key: string) => string;
 
 /** 日付表記のロケール。表示言語に合わせる */
@@ -43,17 +43,17 @@ export type ExportData = {
 const csvCell = (value: unknown): string => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
 /** プロフィールと集計値だけの1行CSV */
-export function buildCsv(data: ExportData, t: Translate): string {
+export function buildCsv(data: ExportData, text: Translate): string {
   const header = [
-    t("userId"),
-    t("username"),
-    t("displayName"),
-    t("email"),
-    t("createdAt"),
-    t("projectsCount"),
-    t("ideasCount"),
-    t("listsCount"),
-    t("commentsCount"),
+    text("userId"),
+    text("username"),
+    text("displayName"),
+    text("email"),
+    text("createdAt"),
+    text("projectsCount"),
+    text("ideasCount"),
+    text("listsCount"),
+    text("commentsCount"),
   ];
 
   const row = [
@@ -106,52 +106,52 @@ const marks = (isMd: boolean, locale: AppLocale) => ({
  * Markdown またはプレーンテキストのレポートを組み立てる。
  * @param isMd true なら Markdown、false ならプレーンテキスト
  */
-export function buildTextReport(data: ExportData, t: Translate, locale: AppLocale, isMd: boolean): string {
+export function buildTextReport(data: ExportData, text: Translate, locale: AppLocale, isMd: boolean): string {
   const { h1, h2, li, b } = marks(isMd, locale);
-  const notSet = t("notSet");
+  const notSet = text("notSet");
   const formatDate = (value: Date | string) => new Date(value).toLocaleString(dateLocale(locale));
   const field = (label: string, value: unknown) => `${li}${b}${label}${b}: ${value}\n`;
 
-  let content = `${h1}${t("title")}\n\n`;
-  content += `${t("exportedAt")}: ${formatDate(new Date())}\n\n`;
+  let content = `${h1}${text("title")}\n\n`;
+  content += `${text("exportedAt")}: ${formatDate(new Date())}\n\n`;
 
-  content += `${h2}${t("profileSection")}\n`;
-  content += field(t("userId"), data.user.id);
-  content += field(t("username"), data.profile?.username);
-  content += field(t("displayName"), data.profile?.displayName || notSet);
-  content += field(t("email"), data.user.email);
-  content += field(t("registeredAt"), data.user.createdAt ? formatDate(data.user.createdAt) : "");
-  content += `${li}${b}${t("bio")}${b}:\n${data.profile?.bio || notSet}\n\n`;
+  content += `${h2}${text("profileSection")}\n`;
+  content += field(text("userId"), data.user.id);
+  content += field(text("username"), data.profile?.username);
+  content += field(text("displayName"), data.profile?.displayName || notSet);
+  content += field(text("email"), data.user.email);
+  content += field(text("registeredAt"), data.user.createdAt ? formatDate(data.user.createdAt) : "");
+  content += `${li}${b}${text("bio")}${b}:\n${data.profile?.bio || notSet}\n\n`;
 
-  content += `${h2}${t("statsSection")}\n`;
-  content += field(t("projectsCount"), data.stats.projectsCount);
-  content += field(t("ideasCount"), data.stats.ideasCount);
-  content += field(t("collectionsCount"), data.stats.collectionsCount);
-  content += field(t("commentsCount"), data.stats.commentsCount);
+  content += `${h2}${text("statsSection")}\n`;
+  content += field(text("projectsCount"), data.stats.projectsCount);
+  content += field(text("ideasCount"), data.stats.ideasCount);
+  content += field(text("collectionsCount"), data.stats.collectionsCount);
+  content += field(text("commentsCount"), data.stats.commentsCount);
   content += "\n";
 
-  content += `${h2}${t("projectsSection")}\n`;
+  content += `${h2}${text("projectsSection")}\n`;
   if (data.projects.length === 0) {
-    content += `${t("noProjects")}\n`;
+    content += `${text("noProjects")}\n`;
   } else {
     for (const p of data.projects) {
       const dlText = downloadsText(p);
       if (isMd) {
-        content += `### ${p.name} (${p.slug})\n${p.description || t("noDescription")}\n\n`;
-        content += `${t("status")}: ${p.status}\n${t("downloads")}: ${dlText}\n${t("type")}: ${p.type}\n\n`;
+        content += `### ${p.name} (${p.slug})\n${p.description || text("noDescription")}\n\n`;
+        content += `${text("status")}: ${p.status}\n${text("downloads")}: ${dlText}\n${text("type")}: ${p.type}\n\n`;
       } else {
-        content += `${li}${p.name} (${p.slug}) - ${t("type")}: ${p.type}, ${t("status")}: ${p.status}, ${t("downloads")}: ${dlText}\n`;
+        content += `${li}${p.name} (${p.slug}) - ${text("type")}: ${p.type}, ${text("status")}: ${p.status}, ${text("downloads")}: ${dlText}\n`;
       }
     }
   }
   content += "\n";
 
-  content += `${h2}${t("ideasSection")}\n`;
+  content += `${h2}${text("ideasSection")}\n`;
   if (data.ideas.length === 0) {
-    content += `${t("noIdeas")}\n`;
+    content += `${text("noIdeas")}\n`;
   } else {
     for (const idea of data.ideas) {
-      content += `${li}${idea.title} - ${t("status")}: ${idea.status}\n`;
+      content += `${li}${idea.title} - ${text("status")}: ${idea.status}\n`;
     }
   }
   content += "\n";

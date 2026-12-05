@@ -48,7 +48,7 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/auth/*"
 zone_name = "pitan76.net"
 
-# 定期実行の手動入口。/api/cron/usage は本体に残るため、完全一致で挙げる
+# 定期実行の手動入口。完全一致で挙げる
 [[routes]]
 pattern = "modparks.pitan76.net/api/cron/sync-external"
 zone_name = "pitan76.net"
@@ -63,6 +63,10 @@ zone_name = "pitan76.net"
 
 [[routes]]
 pattern = "modparks.pitan76.net/api/cron/backup"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/cron/usage"
 zone_name = "pitan76.net"
 
 # 最もアクセスの多い経路。本体の worker-wrapper.js と同じ前処理を src/routes/download.ts で行う。

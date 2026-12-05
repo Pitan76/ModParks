@@ -19,6 +19,7 @@ import Alert from "@mui/material/Alert";
 import Divider from "@mui/material/Divider";
 import AccountConfirmDialog from "./account/AccountConfirmDialog";
 import AccountPasswordSection from "./account/AccountPasswordSection";
+import AccountMergeSection from "./account/AccountMergeSection";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
 
 interface AccountTabProps {
@@ -107,7 +108,7 @@ export default function AccountTab({ user, hasPassword, is2FAEnabled, locale }: 
   };
 
   const handleExportData = () => {
-    window.open(`/api/user/export?format=${exportFormat}`, "_blank");
+    window.open(`/api/app/user/export?format=${exportFormat}`, "_blank");
   };
 
   return (
@@ -169,6 +170,10 @@ export default function AccountTab({ user, hasPassword, is2FAEnabled, locale }: 
           <Button variant="outlined" onClick={handleExportData} sx={{ height: 40 }}>{t("account.exportBtn")}</Button>
         </Box>
       </Box>
+
+      <Divider sx={{ my: 4 }} />
+
+      <AccountMergeSection />
 
       <Divider sx={{ my: 4 }} />
 

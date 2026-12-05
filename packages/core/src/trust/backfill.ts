@@ -14,7 +14,7 @@ import { users, userTrust, type User } from "@modparks/core/db/schema";
 import { TRUST_TIER_FLOORS } from "@modparks/core/trust/config";
 import { syncTrustAttributes, syncAccountAge, hasSocialAccount } from "@modparks/core/services/trustAttributes";
 import { syncVersionCleanCredits, listCleanVersions } from "@modparks/core/services/trustActivity";
-import { groupCleanVersionsByUser, projectScore } from "./trustProjection";
+import { groupCleanVersionsByUser, projectScore } from "@modparks/core/trust/projection";
 import { getTrustState, recordTrustEvent, recomputeTrust } from "@modparks/core/services/trust";
 
 /** 見積もりで走査するバージョンの上限。移行対象の規模に合わせて調整する */

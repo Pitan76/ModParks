@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { User } from "@modparks/core/db/schema";
-import { groupCleanVersionsByUser, projectScore } from "../src/lib/services/trustProjection";
+import { groupCleanVersionsByUser, projectScore } from "../packages/core/src/trust/projection";
 import type { CleanVersion } from "@modparks/core/services/trustActivity";
 import { TRUST_BASE_SCORE } from "@modparks/core/trust/config";
 

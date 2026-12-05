@@ -3,6 +3,8 @@ import { getDb } from "@modparks/core/db/client";
 import { runCleanup, runHourlySync, runTrustSync, type CronContext } from "@modparks/core/cron/jobs";
 import { runDailyBackup } from "@modparks/core/cron/backup";
 import { describeError } from "@modparks/core/errors/describe";
+import { rollupSliceIncrements } from "@modparks/core/usage/sliceRollup";
+import { expireModeIfDue } from "@modparks/core/runtime/mode";
 import type { ApiWorkerEnv } from "../env";
 
 /**
@@ -45,6 +47,12 @@ export const CRON_JOBS: Record<string, CronJob> = {
   trust: (env) => runTrustSync(toCronContext(env)),
   cleanup: (env) => runCleanup(toCronContext(env)),
   backup,
+  // 定期実行は本体の worker/usage-cron.js が担う。ここは手動実行の入口だけ。
+  // 戻し忘れで止まったままにならないよう、運用モードの期限切れもここで後始末する
+  usage: async (env) => ({
+    requests: await rollupSliceIncrements(getDb(env.DB)),
+    modeRestored: await expireModeIfDue(env.SETTINGS_KV),
+  }),
 };
 
 /** 式は wrangler.toml の [triggers] crons と一致させること */

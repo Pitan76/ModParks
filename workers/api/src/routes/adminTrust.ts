@@ -1,5 +1,7 @@
 import type { Context, Hono } from "hono";
 import * as trust from "@modparks/core/admin/trust";
+import { backfillTrust } from "@modparks/core/trust/backfill";
+import { requireTotp } from "@modparks/core/admin/reauth";
 import type { TrustTier } from "@modparks/core/db/schema";
 import type { ApiWorkerEnv } from "../env";
 import { adminRoute, readBody } from "../adminRoute";
@@ -17,8 +19,26 @@ const postTierOverride = adminRoute(async (c, admin) => {
   return trust.setTrustTierOverride(admin, id(c), typeof tier === "string" ? (tier as TrustTier) : null, text(reason), untilDate);
 });
 
+/**
+ * 信頼ポイントの遡及投入。導入時に 1 度だけ実行する。以前は Next の /api/admin/trust/backfill。
+ * 既定は dry-run で、段階の分布を返すだけ。本実行は多数のユーザのスコアを一斉に動かすため TOTP を求める。
+ */
+const postBackfill = adminRoute(async (c, admin) => {
+  const { dryRun, totpToken } = await readBody(c);
+  const isDryRun = dryRun !== false;
+  if (!isDryRun) {
+    try {
+      await requireTotp(admin.db, c.env.AUTH, admin.adminId, text(totpToken));
+    } catch (e) {
+      return { success: false, error: e instanceof Error ? e.message : "Unauthorized" };
+    }
+  }
+  return { success: true, ...(await backfillTrust(admin.db, { dryRun: isDryRun })) };
+});
+
 export function registerAdminTrustApi(app: Hono<{ Bindings: ApiWorkerEnv }>) {
   const base = "/api/app/admin/trust";
+  app.post(`${base}/backfill`, postBackfill);
   app.post(`${base}/adjust`, adminRoute(async (c, admin) => {
     const { userIds, delta, reason } = await readBody(c);
     return trust.adjustTrustScores(admin, Array.isArray(userIds) ? userIds.filter((u): u is string => typeof u === "string") : [], num(delta), text(reason));
@@ -37,5 +57,5 @@ export function registerAdminTrustApi(app: Hono<{ Bindings: ApiWorkerEnv }>) {
   app.post(`${base}/:id/recompute`, adminRoute((c, admin) => trust.recomputeTrustAction(admin, id(c))));
 
   const methodNotAllowed = (c: Context) => c.body(null, 405);
-  for (const path of ["adjust", ":id/adjust", ":id/tier-override", ":id/frozen", ":id/events/:eventId/reverse", ":id/recompute"]) app.all(`${base}/${path}`, methodNotAllowed);
+  for (const path of ["backfill", "adjust", ":id/adjust", ":id/tier-override", ":id/frozen", ":id/events/:eventId/reverse", ":id/recompute"]) app.all(`${base}/${path}`, methodNotAllowed);
 }
