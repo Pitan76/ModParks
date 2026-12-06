@@ -3,6 +3,7 @@ import { getDb } from "@modparks/core/db/client";
 import { readClientIp } from "@modparks/core/rate-limit";
 import { getProjectViewer, recordProjectView } from "@modparks/core/viewer/projectViewer";
 import { getIdeaViewer } from "@modparks/core/viewer/ideaViewer";
+import { getListViewer } from "@modparks/core/viewer/listViewer";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
 
@@ -24,13 +25,15 @@ async function getViewer(c: Ctx) {
   return c.json(viewer, 200, { "Cache-Control": "private, no-store" });
 }
 
-/** GET /api/app/viewer/ideas/:id — アイデアのページのうち、閲覧者によって変わる値 */
-async function getIdeaViewerRoute(c: Ctx) {
+type ViewerLoader = (db: ReturnType<typeof getDb>, id: string, userId: string | null) => Promise<object | null>;
+
+/** GET /api/app/viewer/{ideas,lists}/:id — アイデア・リストのページのうち、閲覧者によって変わる値 */
+const viewerRoute = (load: ViewerLoader) => async (c: Ctx) => {
   const { db, userId } = await viewerOf(c);
-  const viewer = await getIdeaViewer(db, c.req.param("id")!, userId);
+  const viewer = await load(db, c.req.param("id")!, userId);
   if (!viewer) return c.json({ error: "Not Found" }, 404);
   return c.json(viewer, 200, { "Cache-Control": "private, no-store" });
-}
+};
 
 /**
  * POST /api/app/projects/:id/view — 閲覧の記録。ページの HTML は静的に配るため、ブラウザが表示後に送る。
@@ -43,11 +46,13 @@ async function postView(c: Ctx) {
   return c.body(null, 204);
 }
 
-export function registerProjectViewerApi(app: Hono<Env>) {
+export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/projects/:id", getViewer);
   app.post("/api/app/projects/:id/view", postView);
-  app.get("/api/app/viewer/ideas/:id", getIdeaViewerRoute);
+  app.get("/api/app/viewer/ideas/:id", viewerRoute(getIdeaViewer));
+  app.get("/api/app/viewer/lists/:id", viewerRoute(getListViewer));
   app.all("/api/app/viewer/ideas/:id", (c: Context) => c.body(null, 405));
+  app.all("/api/app/viewer/lists/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/projects/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/projects/:id/view", (c: Context) => c.body(null, 405));
 }

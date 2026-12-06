@@ -28,3 +28,8 @@ export type IdeaViewer = {
 };
 
 export const ANONYMOUS_IDEA_VIEWER: IdeaViewer = { userId: null, canManage: false, isLiked: false, defaultCommentBodyFormat: "markdown" };
+
+/** リストのページのうち、閲覧者によって変わる部分 */
+export type ListViewer = { userId: string | null; isOwner: boolean; isFollowing: boolean };
+
+export const ANONYMOUS_LIST_VIEWER: ListViewer = { userId: null, isOwner: false, isFollowing: false };

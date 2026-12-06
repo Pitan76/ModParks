@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getCollectionById } from "@/lib/queries/collectionDetail";
-import { auth } from "@/lib/auth";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
@@ -9,13 +8,12 @@ import Chip from "@mui/material/Chip";
 import Alert from "@mui/material/Alert";
 import Avatar from "@mui/material/Avatar";
 import ProjectCard from "@/components/project/ProjectCard";
-import ListActions from "@/components/list/ListActions";
-import FollowListButton from "@/components/list/FollowListButton";
+import { ListViewerControls } from "@/components/list/viewer/ListViewerParts";
 import AddListToCartButton from "@/components/list/AddListToCartButton";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/db";
 import { collectionFollows } from "@modparks/core/db/schema";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 interface ListDetailPageProps {
   params: Promise<{ locale: string; id: string }>;
@@ -25,9 +23,9 @@ export default async function ListDetailPage({ params }: ListDetailPageProps) {
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const [collection, session, tCommon, tList] = await Promise.all([
+  // 閲覧者を渡さないので非公開リストは null になる（ページの HTML を閲覧者で変えないため。以前から作者にも 404 だった）
+  const [collection, tCommon, tList] = await Promise.all([
     getCollectionById(id, undefined, locale),
-    auth(),
     getTranslations("Common"),
     getTranslations("List"),
   ]);
@@ -36,24 +34,9 @@ export default async function ListDetailPage({ params }: ListDetailPageProps) {
     notFound();
   }
 
-  const isOwner = session?.user?.id === collection.userId;
-
-  // visibility check
-  if (!isOwner && collection.visibility === "private") {
-    notFound();
-  }
-
   const db = await getDatabase();
   const followersData = await db.select({ count: sql<number>`count(*)` }).from(collectionFollows).where(eq(collectionFollows.collectionId, collection.id)).get();
   const followersCount = followersData?.count || 0;
-
-  let isFollowing = false;
-  if (session?.user?.id && !isOwner) {
-    const followRecord = await db.select().from(collectionFollows).where(and(eq(collectionFollows.userId, session.user.id), eq(collectionFollows.collectionId, collection.id))).get();
-    if (followRecord) {
-      isFollowing = true;
-    }
-  }
 
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
@@ -73,23 +56,7 @@ export default async function ListDetailPage({ params }: ListDetailPageProps) {
                 size="small"
               />
             </Box>
-            <Box sx={{ mt: 1 }}>
-              <ListActions isOwner={isOwner} collection={collection} ownerUsername={collection.author?.username} />
-            </Box>
-            <Box sx={{ mt: 2 }}>
-              {!isOwner ? (
-                <FollowListButton 
-                  collectionId={collection.id} 
-                  initialIsFollowing={isFollowing} 
-                  initialFollowersCount={followersCount}
-                  isLoggedIn={!!session?.user} 
-                />
-              ) : (
-                <Typography variant="body2" color="text.secondary">
-                  <Box component="span" sx={{ fontWeight: 800, color: "text.primary" }}>{followersCount}</Box> Followers
-                </Typography>
-              )}
-            </Box>
+            <ListViewerControls collection={collection} ownerUsername={collection.author?.username} followersCount={followersCount} />
           </Box>
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
