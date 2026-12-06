@@ -1,41 +1,15 @@
-import { buildVersionDownloadUrl } from "@modparks/core/utils/downloadUrl";
-import { getDatabase } from "@/lib/db";
-import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { getDatabase } from "@/lib/db";
 import { getProjectBySlug } from "@/lib/actions/projectQuery";
-import { getVersionById } from "@/lib/actions/versionQuery";
-import { getVersionDependencies } from "@modparks/core/queries/dependency";
-import { mergeDependencyEntries } from "@modparks/core/dependencies/merge";
-import VersionDependencies from "@/components/project/VersionDependencies";
-import { auth } from "@/lib/auth";
-import Container from "@mui/material/Container";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Chip from "@mui/material/Chip";
-import Breadcrumb from "@/components/ui/Breadcrumb";
-import Stack from "@mui/material/Stack";
-import DownloadIcon from "@mui/icons-material/Download";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import EditIcon from "@mui/icons-material/Edit";
-import { getLoaderInfo } from "@/lib/loaders";
-import { canEditProject } from "@modparks/core/projects/access";
-
-/** 誰でも見られる公開範囲（unlisted は一覧に出ないだけで public と同等） */
-const isListedVisibility = (v: string) => v === "public" || v === "unlisted";
-import ReleaseChannelChip from "@/components/project/ReleaseChannelChip";
-import FileHashChip from "@/components/project/FileHashChip";
-import { ProjectViewerProvider, EditorOnly, DownloadableFor } from "@/components/project/viewer/ProjectViewer";
-import { ViewerScanBanner } from "@/components/project/viewer/ProjectViewerParts";
-import { getLatestScanAppeal } from "@modparks/core/scan/appealQueries";
-import MarkdownRenderer from "@/components/ui/MarkdownRenderer";
-import LinkButton from "@/components/ui/LinkButton";
+import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
+import { getVersionById, loadVersionDetail } from "@modparks/core/pages/public/versionDetail";
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
-import { formatBytes, toStringArray } from "@modparks/core/utils/format";
+import VersionDetailView from "./VersionDetailView";
+import VersionDetailShell from "./VersionDetailShell";
+
+/** HTML の無いバージョンのページ用の空の画面を書き出すパス。Worker は未生成のバージョンのパスをここへ振り分ける */
+const SHELL_ID = "_";
 
 interface VersionDetailPageProps {
   params: Promise<{ locale: string; slug: string; versionId: string }>;
@@ -43,7 +17,7 @@ interface VersionDetailPageProps {
 
 export async function generateMetadata({ params }: VersionDetailPageProps) {
   const { locale, slug, versionId } = await params;
-  const [project, version] = await Promise.all([getProjectBySlug(slug), getVersionById(versionId)]);
+  const [project, version] = await Promise.all([getProjectBySlug(slug), getDatabase().then((db) => getVersionById(db, versionId))]);
 
   // 下書き・非公開は誰が見てもメタ情報を出さない（本文は作者にだけ出す）
   if (!project || !version || !isListedVisibility(project.visibility)) {
@@ -77,146 +51,11 @@ export async function generateMetadata({ params }: VersionDetailPageProps) {
 export default async function VersionDetailPage({ params }: VersionDetailPageProps) {
   const { locale, slug, versionId } = await params;
   setRequestLocale(locale);
+  if (versionId === SHELL_ID) return <VersionDetailShell />;
 
-  const db = await getDatabase();
-  const [project, version, appeal] = await Promise.all([
-    getProjectBySlug(slug),
-    getVersionById(versionId),
-    getLatestScanAppeal(db, versionId),
-  ]);
-
-  if (!project || !version) notFound();
-
-  // このバージョンに効く依存（バージョン限定 + プロジェクト全体）
-  const dependencies = mergeDependencyEntries(await getVersionDependencies(db, project.id, version.id));
-
-  // 未公開（draft/private）は作者・メンバー・管理者のみ閲覧可。public / unlisted は誰でも閲覧できる。
-  // 公開側はセッションを読まない（誰が見ても同じ HTML にするため。閲覧者ごとの表示はブラウザが API から取る）
-  if (!isListedVisibility(project.visibility)) {
-    const session = await auth();
-    if (!session?.user?.id || !(await canEditProject(db, project, session.user.id))) notFound();
-  }
-
-  const t = await getTranslations("Project");
-  const tCommon = await getTranslations("Common");
-
-  const parsedLoaders = toStringArray(version.loaders);
-  const parsedMcVersions = toStringArray(version.mcVersions);
-  const dateStr = new Date(typeof version.createdAt === "number" ? version.createdAt * 1000 : version.createdAt).toLocaleDateString(locale);
-
-  return (
-    <ProjectViewerProvider projectId={project.id} versionId={version.id} recordView={false}>
-    <Container maxWidth="md" sx={{ pt: 1, pb: 3 }}>
-      <Breadcrumb
-        items={[
-          { label: tCommon("projects"), href: "/projects" },
-          { label: project.title, href: `/projects/${project.slug}` },
-          { label: t("versions"), href: `/projects/${project.slug}?tab=files` },
-          { label: `v${version.versionNumber}` },
-        ]}
-      />
-
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-        <LinkButton
-          href={`/projects/${project.slug}?tab=files`}
-          startIcon={<ArrowBackIcon />}
-          sx={{ color: "text.secondary" }}
-        >
-          {tCommon("back")}
-        </LinkButton>
-
-        <EditorOnly>
-          <LinkButton
-            href={`/projects/${project.slug}/edit?tab=files&editVersionId=${version.id}`}
-            startIcon={<EditIcon />}
-            variant="outlined"
-            size="small"
-          >
-            {t("editVersion")}
-          </LinkButton>
-        </EditorOnly>
-      </Box>
-
-      <ViewerScanBanner
-        versionId={version.id}
-        scanStatus={version.scanStatus}
-        appealStatus={appeal?.status || null}
-        reviewNote={appeal?.reviewNote || null}
-      />
-
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-          <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 2.5, gap: 2 }}>
-            <Box>
-              <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 1 }}>
-                <Typography variant="h4" component="h1" sx={{ fontWeight: 800 }}>
-                  v{version.versionNumber}
-                </Typography>
-                <ReleaseChannelChip channel={version.releaseChannel} size="medium" />
-              </Stack>
-              <Stack direction="row" spacing={2} sx={{ color: "text.secondary", alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <CalendarTodayIcon sx={{ fontSize: 16 }} />
-                  <Typography variant="body2" suppressHydrationWarning>{dateStr}</Typography>
-                </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                  <DownloadIcon sx={{ fontSize: 16 }} />
-                  <Typography variant="body2">{version.downloads.toLocaleString()} {tCommon("downloads")}</Typography>
-                </Box>
-                {version.fileSize && (
-                  <Typography variant="body2">{formatBytes(version.fileSize)}</Typography>
-                )}
-              </Stack>
-              <Box sx={{ mt: 1 }}>
-                <FileHashChip sha256={version.fileSha256} />
-              </Box>
-            </Box>
-
-            <DownloadableFor malicious={version.scanStatus === "malicious"}>
-              <Button
-                variant="contained"
-                size="large"
-                startIcon={<DownloadIcon />}
-                href={buildVersionDownloadUrl(version.id)}
-                sx={{ py: 1.5, px: 4, borderRadius: 2, fontWeight: 700, width: { xs: "100%", sm: "auto" } }}
-              >
-                {t("download")}
-              </Button>
-            </DownloadableFor>
-          </Box>
-
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="subtitle2" sx={{ mb: 1, color: "text.secondary", fontWeight: 600 }}>{t("table.platformMcVersion")}</Typography>
-            <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
-              {parsedLoaders.map((l) => {
-                const info = getLoaderInfo(l);
-                return <Chip key={l} label={info.name} size="small" color={info.color} icon={info.icon} />;
-              })}
-              {parsedMcVersions.map((mc) => (
-                <Chip key={mc} label={mc} size="small" variant="outlined" sx={{ borderColor: "divider" }} />
-              ))}
-            </Box>
-          </Box>
-
-          {dependencies.length > 0 && (
-            <Box sx={{ mb: 3 }}>
-              <VersionDependencies dependencies={dependencies} />
-            </Box>
-          )}
-
-          {version.changelog ? (
-            <Box sx={{ mt: 3, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>Changelog</Typography>
-              <MarkdownRenderer content={version.changelog} />
-            </Box>
-          ) : (
-            <Box sx={{ mt: 3, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
-              <Typography color="text.secondary">No changelog provided.</Typography>
-            </Box>
-          )}
-        </CardContent>
-      </Card>
-    </Container>
-    </ProjectViewerProvider>
-  );
+  const data = await loadVersionDetail(await getDatabase(), slug, versionId);
+  if (!data) notFound();
+  // 下書き・非公開のプロジェクトは HTML に焼き込まず、編集できる人にだけブラウザが API から出す
+  if (!isListedVisibility(data.project.visibility)) return <VersionDetailShell />;
+  return <VersionDetailView data={data} locale={locale} />;
 }

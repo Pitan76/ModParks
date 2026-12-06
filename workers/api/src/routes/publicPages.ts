@@ -3,6 +3,7 @@ import type { Database } from "@modparks/core/db/client";
 import { localeToFileMap } from "@modparks/core/i18n/locales";
 import { projectDetailPage } from "@modparks/core/pages/public/projectDetail";
 import { ideaDetailPage } from "@modparks/core/pages/public/ideaDetail";
+import { versionDetailPage } from "@modparks/core/pages/public/versionDetail";
 import { listDetailPage } from "@modparks/core/pages/public/listDetail";
 import { profilePage } from "@modparks/core/pages/public/profilePage";
 import { parseProfilePageQuery } from "@modparks/core/pages/public/profilePageQuery";
@@ -34,12 +35,13 @@ const PUBLIC_DETAILS: Record<string, DetailLoader> = {
   ideas: (db, id, userId, locale, query) => ideaDetailPage(db, id, userId, {
     locale, commentsLimit: Math.min(Math.max(Number(query.get("commentsLimit")) || 20, 1), MAX_COMMENT_THREADS),
   }),
+  versions: (db, versionId, userId, _locale, query) => versionDetailPage(db, query.get("slug") ?? "", versionId, userId),
   lists: (db, id, userId, locale) => listDetailPage(db, id, userId, locale),
   // 本人には下書き・非公開も混ぜた一覧を返す
   profiles: (db, username, userId, locale, query) => profilePage(db, username, locale, parseProfilePageQuery(query), userId),
 };
 
-/** GET /api/app/public/{projects,ideas,lists,profiles}/:id?locale= */
+/** GET /api/app/public/{projects,versions,ideas,lists,profiles}/:id?locale= */
 export function registerPublicPagesApi(app: Hono<Env>) {
   for (const [kind, load] of Object.entries(PUBLIC_DETAILS)) {
     app.get(`/api/app/public/${kind}/:id`, detailRoute(load));

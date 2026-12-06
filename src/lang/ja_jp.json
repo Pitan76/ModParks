@@ -195,6 +195,7 @@
     "cta": "投稿"
   },
   "Project": {
+    "versionNotFound": "バージョンが見つかりません。",
     "notFound": "プロジェクトが見つかりません。",
     "copyHash": "ハッシュをコピー",
     "hashCopied": "コピーしました",

@@ -195,6 +195,7 @@
     "cta": "Submit"
   },
   "Project": {
+    "versionNotFound": "Version not found.",
     "notFound": "Project not found.",
     "copyHash": "Copy hash",
     "hashCopied": "Copied",
