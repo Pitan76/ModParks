@@ -1,6 +1,9 @@
 import { getTableColumns, eq } from "drizzle-orm";
 import { SCHEMA_TABLES, TABLE_RESTORE_ORDER } from "@modparks/core/backup/schemaConfig";
 import type { Database } from "@modparks/core/db/client";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import { projects, versions } from "@modparks/core/db/schema";
+import type { BackupRow, BackupTables, BackupStatement, NonEmptyStatements } from "@modparks/core/backup/rowTypes";
 import { chunkObjectRows } from "@modparks/core/db/chunkRows";
 
 export const SUPPORTED_BACKUP_VERSIONS = ["1.0"];
@@ -13,8 +16,8 @@ export type RestoreOptions = {
 /**
  * バックアップペイロードの形式を検証します。
  */
-export const validateBackupPayload = (payload: unknown): Record<string, any> => {
-  const p = payload as { version?: string; tables?: Record<string, any> } | null;
+export const validateBackupPayload = (payload: unknown): Record<string, unknown> => {
+  const p = payload as { version?: string; tables?: Record<string, unknown> } | null;
 
   if (!p || typeof p !== "object" || !p.tables) {
     throw new Error("Invalid backup file format");
@@ -37,14 +40,14 @@ export const validateBackupPayload = (payload: unknown): Record<string, any> => 
  * バックアップを検証し、暗号化されたテーブルを復号して使える形にします。
  * @param encryptionKey BACKUP_ENCRYPTION_KEY。取り出し元が実行環境ごとに違うため呼び出し側が渡す
  */
-export const loadBackupTables = async (payload: unknown, encryptionKey: string | undefined): Promise<Record<string, any[]>> => {
+export const loadBackupTables = async (payload: unknown, encryptionKey: string | undefined): Promise<BackupTables> => {
   const rawTables = validateBackupPayload(payload);
   const { isEncryptedEnvelope, decryptJson } = await import("@modparks/core/backup/crypto");
 
-  const tables: Record<string, any[]> = {};
+  const tables: BackupTables = {};
   for (const [name, value] of Object.entries(rawTables)) {
     if (isEncryptedEnvelope(value)) {
-      tables[name] = (await decryptJson(value, encryptionKey)) as any[];
+      tables[name] = (await decryptJson(value, encryptionKey)) as BackupRow[];
     } else if (Array.isArray(value)) {
       tables[name] = value;
     } else {
@@ -58,11 +61,11 @@ export const loadBackupTables = async (payload: unknown, encryptionKey: string |
 /**
  * JSON から読み戻した行を、drizzle が受け付ける型に復元します。
  */
-export const reviveRows = (tableObj: any, rows: Record<string, any>[]): Record<string, any>[] => {
+export const reviveRows = (tableObj: SQLiteTable, rows: BackupRow[]): BackupRow[] => {
   const columns = getTableColumns(tableObj);
 
   const timestampColumns = Object.entries(columns)
-    .filter(([, col]: [string, any]) => col?.constructor?.name === "SQLiteTimestamp")
+    .filter(([, col]) => col.constructor.name === "SQLiteTimestamp")
     .map(([name]) => name);
 
   if (timestampColumns.length === 0) return rows;
@@ -72,7 +75,7 @@ export const reviveRows = (tableObj: any, rows: Record<string, any>[]): Record<s
     for (const name of timestampColumns) {
       const value = row[name];
       if (value !== null && value !== undefined && !(value instanceof Date)) {
-        revived[name] = new Date(value);
+        revived[name] = new Date(value as string | number);
       }
     }
     return revived;
@@ -84,24 +87,24 @@ export const reviveRows = (tableObj: any, rows: Record<string, any>[]): Record<s
  */
 export const importBackupData = async (
   db: Database,
-  tablesData: Record<string, any[]>,
+  tablesData: BackupTables,
   options?: RestoreOptions
 ) => {
   const mode = options?.mode ?? "all";
-  const statements: any[] = [];
+  const statements: BackupStatement[] = [];
 
   if (mode === "downloads_only") {
     // downloads_only: We only update download counts of projects and versions based on ID
     if (tablesData.projects && SCHEMA_TABLES.projects) {
       for (const row of tablesData.projects) {
-        if (row.id !== undefined) {
+        if (typeof row.id === "string") {
           statements.push(
-            db.update(SCHEMA_TABLES.projects)
+            db.update(projects)
               .set({
-                downloads: row.downloads ?? 0,
-                totalDownloads: row.totalDownloads ?? 0,
+                downloads: Number(row.downloads ?? 0),
+                totalDownloads: Number(row.totalDownloads ?? 0),
               })
-              .where(eq(SCHEMA_TABLES.projects.id, row.id))
+              .where(eq(projects.id, row.id))
           );
         }
       }
@@ -109,13 +112,13 @@ export const importBackupData = async (
 
     if (tablesData.versions && SCHEMA_TABLES.versions) {
       for (const row of tablesData.versions) {
-        if (row.id !== undefined) {
+        if (typeof row.id === "string") {
           statements.push(
-            db.update(SCHEMA_TABLES.versions)
+            db.update(versions)
               .set({
-                downloads: row.downloads ?? 0,
+                downloads: Number(row.downloads ?? 0),
               })
-              .where(eq(SCHEMA_TABLES.versions.id, row.id))
+              .where(eq(versions.id, row.id))
           );
         }
       }
@@ -166,6 +169,6 @@ export const importBackupData = async (
   const batchSize = 100;
   for (let i = 0; i < statements.length; i += batchSize) {
     const chunk = statements.slice(i, i + batchSize);
-    await db.batch(chunk as [any, ...any[]]);
+    await db.batch(chunk as NonEmptyStatements);
   }
 };

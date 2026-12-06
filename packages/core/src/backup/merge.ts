@@ -7,7 +7,9 @@
  * 「バックアップ後に削除された行」を復活させないため、墓標 (deleted_records) を
  * 参照します。墓標が無い状態でマージすると、削除済みのデータが戻ります。
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
+import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
+import type { BackupRow, BackupTables, BackupStatement, NonEmptyStatements } from "@modparks/core/backup/rowTypes";
 import { SCHEMA_TABLES, TABLE_PRIMARY_KEYS, TABLE_RESTORE_ORDER } from "@modparks/core/backup/schemaConfig";
 import { reviveRows, loadBackupTables } from "@modparks/core/backup/import";
 import { MERGE_POLICIES } from "@modparks/core/backup/mergePolicy";
@@ -40,15 +42,15 @@ export interface MergePlan {
 
 /** 実際に適用する操作。プラン算出と適用で同じ構造を使います。 */
 interface MergeOperations {
-  inserts: { table: string; rows: Record<string, any>[] }[];
-  updates: { table: string; rows: Record<string, any>[] }[];
+  inserts: { table: string; rows: BackupRow[] }[];
+  updates: { table: string; rows: BackupRow[] }[];
 }
 
 /** updatedAt を持つ行かどうかを判定し、比較可能な数値を返します。 */
-function updatedAtValue(row: Record<string, any>): number | null {
+function updatedAtValue(row: BackupRow): number | null {
   const raw = row.updatedAt;
   if (raw === null || raw === undefined) return null;
-  const time = raw instanceof Date ? raw.getTime() : new Date(raw).getTime();
+  const time = raw instanceof Date ? raw.getTime() : new Date(raw as string | number).getTime();
   return Number.isNaN(time) ? null : time;
 }
 
@@ -58,7 +60,7 @@ function updatedAtValue(row: Record<string, any>): number | null {
  */
 async function computeMerge(
   db: Database,
-  tables: Record<string, any[]>
+  tables: BackupTables
 ): Promise<{ plan: MergePlan; operations: MergeOperations }> {
   const summaries: TableMergeSummary[] = [];
   const reviewSamples: MergePlan["reviewSamples"] = [];
@@ -87,14 +89,15 @@ async function computeMerge(
     if (!pkColumns) throw new Error(`No primary key definition for table: ${table}`);
 
     // 現行DBの主キー（と LWW 判定用の updatedAt）だけを引く。全列は不要。
-    const selection: Record<string, any> = {};
-    for (const col of pkColumns) selection[col] = tableObj[col];
-    const hasUpdatedAt = Boolean(tableObj.updatedAt);
-    if (hasUpdatedAt) selection.updatedAt = tableObj.updatedAt;
+    const columns = getTableColumns(tableObj);
+    const selection: Record<string, SQLiteColumn> = {};
+    for (const col of pkColumns) selection[col] = columns[col];
+    const hasUpdatedAt = Boolean(columns.updatedAt);
+    if (hasUpdatedAt) selection.updatedAt = columns.updatedAt;
 
     const currentRows = await db.select(selection).from(tableObj).all();
-    const currentByKey = new Map<string, Record<string, any>>(
-      currentRows.map((row: Record<string, any>) => [recordKeyFromRow(table, row), row])
+    const currentByKey = new Map<string, BackupRow>(
+      currentRows.map((row: BackupRow) => [recordKeyFromRow(table, row), row])
     );
 
     const tombstoned = await getTombstonedKeys(db, table);
@@ -109,8 +112,8 @@ async function computeMerge(
       needsReview: 0,
     };
 
-    const rowsToInsert: Record<string, any>[] = [];
-    const rowsToUpdate: Record<string, any>[] = [];
+    const rowsToInsert: BackupRow[] = [];
+    const rowsToUpdate: BackupRow[] = [];
 
     for (const row of backupRows) {
       const key = recordKeyFromRow(table, row);
@@ -199,9 +202,10 @@ export async function planMerge(db: Database, payload: unknown, encryptionKey: s
 }
 
 /** 主キーの一致条件を組み立てます。 */
-function primaryKeyCondition(tableObj: any, table: string, row: Record<string, any>) {
+function primaryKeyCondition(tableObj: SQLiteTable, table: string, row: BackupRow) {
   const pkColumns = TABLE_PRIMARY_KEYS[table];
-  const conditions = pkColumns.map((col) => eq(tableObj[col], row[col]));
+  const columns = getTableColumns(tableObj);
+  const conditions = pkColumns.map((col) => eq(columns[col], row[col]));
   return conditions.length === 1 ? conditions[0] : and(...conditions);
 }
 
@@ -216,7 +220,7 @@ export async function applyMerge(db: Database, payload: unknown, encryptionKey: 
   const tables = await loadBackupTables(payload, encryptionKey);
   const { plan, operations } = await computeMerge(db, tables);
 
-  const statements: any[] = [];
+  const statements: BackupStatement[] = [];
 
   // 挿入は親テーブルから。computeMerge が TABLE_RESTORE_ORDER 順に積んでいる。
   for (const { table, rows } of operations.inserts) {
@@ -240,7 +244,7 @@ export async function applyMerge(db: Database, payload: unknown, encryptionKey: 
   // 全体を1バッチに収められない場合は分割するため、途中で失敗すると
   // 部分適用になりうる。呼び出し側が事前にスナップショットを取ること。
   for (const group of chunkStatements(statements, BATCH_STATEMENT_LIMIT)) {
-    await db.batch(group as [any, ...any[]]);
+    await db.batch(group as NonEmptyStatements);
   }
 
   return plan;

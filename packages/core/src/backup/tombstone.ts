@@ -9,6 +9,7 @@
 import { deletedRecords } from "@modparks/core/db/schema";
 import { TABLE_PRIMARY_KEYS } from "@modparks/core/backup/schemaConfig";
 import type { Database } from "@modparks/core/db/client";
+import type { BackupRow } from "@modparks/core/backup/rowTypes";
 import { chunkRows } from "@modparks/core/db/chunkRows";
 
 /**
@@ -35,12 +36,12 @@ export function buildRecordKey(...parts: (string | number)[]): string {
  * 行オブジェクトから、そのテーブルの主キー定義に従って墓標キーを生成します。
  * 列順は TABLE_PRIMARY_KEYS が単一の情報源なので、墓標側とマージ側で必ず一致します。
  */
-export function recordKeyFromRow(tableName: string, row: Record<string, any>): string {
+export function recordKeyFromRow(tableName: string, row: BackupRow): string {
   const pkColumns = TABLE_PRIMARY_KEYS[tableName];
   if (!pkColumns) {
     throw new Error(`No primary key definition for table: ${tableName}`);
   }
-  return buildRecordKey(...pkColumns.map((col) => row[col]));
+  return buildRecordKey(...pkColumns.map((col) => row[col] as string | number));
 }
 
 /**

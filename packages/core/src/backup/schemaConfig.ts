@@ -1,6 +1,7 @@
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import * as schema from "@modparks/core/db/schema";
 
-export const SCHEMA_TABLES: Record<string, any> = {
+export const SCHEMA_TABLES: Record<string, SQLiteTable> = {
   users: schema.users,
   user_profiles: schema.userProfiles,
   user_settings: schema.userSettings,
