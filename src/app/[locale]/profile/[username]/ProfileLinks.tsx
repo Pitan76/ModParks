@@ -30,7 +30,7 @@ function getLinkIcon(url: string) {
 
 export default function ProfileLinks({ user }: { user: ProfileUser }) {
   const parsedLinks = parseLinks(user.links);
-  const showGithub = user.githubUsername && ((user.custom as Record<string, any>)?.showGithubLink ?? true);
+  const showGithub = Boolean(user.githubUsername && ((user.custom as Record<string, unknown> | null)?.showGithubLink ?? true));
 
   if (parsedLinks.length === 0 && !showGithub) return null;
 
@@ -47,7 +47,7 @@ export default function ProfileLinks({ user }: { user: ProfileUser }) {
           {user.githubUsername}
         </Link>
       )}
-      {parsedLinks.map((link: any, i: number) => (
+      {parsedLinks.map((link, i) => (
         <Link
           key={i}
           href={link.url}

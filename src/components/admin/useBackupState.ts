@@ -83,7 +83,7 @@ export function useBackupState(initialBackups: Backup[]) {
     }
   };
 
-  const actionErrorMessage = (res: any) => {
+  const actionErrorMessage = (res: { error?: string; message?: string } | null | undefined) => {
     if (res?.error === "TWO_FACTOR_REQUIRED") return tAdmin("backup.twoFactorRequired");
     if (res?.error === "INVALID_CODE") return tAdmin("backup.invalidCode");
     return res?.message || "Error";

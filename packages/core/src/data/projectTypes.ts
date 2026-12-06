@@ -11,3 +11,7 @@ export const CONTENT_TYPES = [
 ] as const;
 
 export type ContentType = (typeof CONTENT_TYPES)[number];
+
+/** 外部から受け取った値が既知の種別か */
+export const isContentType = (value: unknown): value is ContentType =>
+  typeof value === "string" && (CONTENT_TYPES as readonly string[]).includes(value);

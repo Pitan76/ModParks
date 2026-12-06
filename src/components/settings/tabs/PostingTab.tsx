@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { updatePostingSettings } from "@/lib/http/settingsApi";
+import type { PostingSettings } from "@modparks/core/settings/userSettings";
 import { useDirtyForm } from "@/lib/hooks/useDirtyForm";
 import StickySaveBar from "@/components/ui/StickySaveBar";
 import Box from "@mui/material/Box";
@@ -15,11 +16,11 @@ import { LICENSE_OPTIONS } from "@/lib/licenses";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
 
 interface Props {
-  defaultProjectStatus: string;
-  defaultIdeaStatus: string;
-  defaultProjectBodyFormat: string;
-  defaultIdeaBodyFormat: string;
-  defaultCommentBodyFormat: string;
+  defaultProjectStatus: PostingSettings["projectStatus"];
+  defaultIdeaStatus: PostingSettings["ideaStatus"];
+  defaultProjectBodyFormat: PostingSettings["projectBodyFormat"];
+  defaultIdeaBodyFormat: PostingSettings["ideaBodyFormat"];
+  defaultCommentBodyFormat: PostingSettings["commentBodyFormat"];
   defaultLicense: string;
   defaultCommentsEnabled: boolean;
   defaultRecipesEnabled: boolean;
@@ -52,11 +53,11 @@ export default function PostingTab({
     },
     async (values) => {
       await updatePostingSettings(
-        values.postingStatus as any,
-        values.ideaStatus as any,
-        values.projectBodyFormat as any,
-        values.ideaBodyFormat as any,
-        values.commentBodyFormat as any,
+        values.postingStatus,
+        values.ideaStatus,
+        values.projectBodyFormat,
+        values.ideaBodyFormat,
+        values.commentBodyFormat,
         values.postingLicense,
         values.commentsEnabled,
         values.recipesEnabled
@@ -85,7 +86,7 @@ export default function PostingTab({
         <FormSelect
           size="small"
           value={postingStatus}
-          onChange={(e) => setField("postingStatus", e.target.value as string)}
+          onChange={(e) => setField("postingStatus", e.target.value as PostingSettings["projectStatus"])}
           options={[
             { value: "draft", label: tCommon("visibility.draft") },
             { value: "public", label: tCommon("visibility.public") },
@@ -100,7 +101,7 @@ export default function PostingTab({
         <FormSelect
           size="small"
           value={ideaStatus}
-          onChange={(e) => setField("ideaStatus", e.target.value as string)}
+          onChange={(e) => setField("ideaStatus", e.target.value as PostingSettings["ideaStatus"])}
           options={[
             { value: "draft", label: tCommon("visibility.draft") },
             { value: "public", label: tCommon("visibility.public") },
@@ -126,7 +127,7 @@ export default function PostingTab({
         <FormSelect
           size="small"
           value={projectBodyFormat}
-          onChange={(e) => setField("projectBodyFormat", e.target.value as string)}
+          onChange={(e) => setField("projectBodyFormat", e.target.value as PostingSettings["projectBodyFormat"])}
           options={[
             { value: "markdown", label: "Markdown" },
             { value: "plaintext", label: "Plain Text" },
@@ -140,7 +141,7 @@ export default function PostingTab({
         <FormSelect
           size="small"
           value={ideaBodyFormat}
-          onChange={(e) => setField("ideaBodyFormat", e.target.value as string)}
+          onChange={(e) => setField("ideaBodyFormat", e.target.value as PostingSettings["ideaBodyFormat"])}
           options={[
             { value: "markdown", label: "Markdown" },
             { value: "plaintext", label: "Plain Text" },
@@ -154,7 +155,7 @@ export default function PostingTab({
         <FormSelect
           size="small"
           value={commentBodyFormat}
-          onChange={(e) => setField("commentBodyFormat", e.target.value as string)}
+          onChange={(e) => setField("commentBodyFormat", e.target.value as PostingSettings["commentBodyFormat"])}
           options={[
             { value: "markdown", label: "Markdown" },
             { value: "plaintext", label: "Plain Text" },

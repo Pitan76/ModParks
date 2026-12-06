@@ -9,7 +9,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
 import { useTranslations, useLocale } from "next-intl";
-import ProjectFormFields from "@/components/project/ProjectFormFields";
+import ProjectFormFields, { type ProjectFormFieldsProps } from "@/components/project/ProjectFormFields";
 import ActionRow from "@/components/ui/ActionRow";
 import SettingsLink from "@/components/ui/SettingsLink";
 import Tabs from "@mui/material/Tabs";
@@ -23,6 +23,8 @@ import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { parseJarFile } from "@/lib/utils/jarParser";
 import type { ParsedModData } from "@/lib/utils/jarParser";
+
+type FormProjectData = NonNullable<ProjectFormFieldsProps["project"]> & { externalDownloads?: string | number };
 import { Link, useRouter } from "@/lib/i18n/routing";
 import LinkButton from "@/components/ui/LinkButton";
 import MuiLink from "@mui/material/Link";
@@ -62,7 +64,7 @@ const NewProjectForm = ({
   const [importId, setImportId] = useState("");
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState("");
-  const [importData, setImportData] = useState<ParsedModData | null>(null);
+  const [importData, setImportData] = useState<FormProjectData | null>(null);
   const [formKey, setFormKey] = useState(0);
 
   const [jarImporting, setJarImporting] = useState(false);
@@ -79,7 +81,7 @@ const NewProjectForm = ({
     setImportError("");
     try {
       const res = await fetch(`/api/v1/projects/import?platform=${importPlatform}&id=${encodeURIComponent(importId)}`);
-      const data = (await res.json()) as any;
+      const data = (await res.json()) as FormProjectData & { error?: string; projectUrl?: string };
       if (!res.ok) throw new Error(data.error || "Import failed");
       
       if (data.projectUrl) {
@@ -134,11 +136,11 @@ const NewProjectForm = ({
         method: "POST",
         body: formData,
       });
-      const result = (await res.json()) as { error?: any, slug?: string };
+      const result = (await res.json()) as { error?: { [key: string]: string[] }, slug?: string };
       
       if (!res.ok) {
         if (result.error) {
-          setError(result.error as { [key: string]: string[] });
+          setError(result.error);
         } else {
           console.error(result);
           setError({ _form: [tError("project.createFailed")] });

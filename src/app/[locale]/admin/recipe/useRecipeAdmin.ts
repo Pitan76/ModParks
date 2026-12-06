@@ -18,10 +18,10 @@ export type LogEntry = {
   time: string;
   type: "success" | "error" | "info";
   message: string;
-  details?: any;
+  details?: unknown;
 };
 
-type ActionResult = { success?: boolean; data?: any; error?: string };
+type ActionResult = { success?: boolean; data?: unknown; error?: string };
 
 /** レシピ管理画面の状態とサーバーアクション実行ロジックを集約する。 */
 export function useRecipeAdmin() {
@@ -40,7 +40,7 @@ export function useRecipeAdmin() {
   const [renderFormat, setRenderFormat] = useState<"png" | "svg">("png");
   const [previewImage, setPreviewImage] = useState<{ format: "png" | "svg"; data: string } | null>(null);
 
-  const addLog = (type: LogEntry["type"], message: string, details?: any) => {
+  const addLog = (type: LogEntry["type"], message: string, details?: unknown) => {
     setLogs((prev) => [{ time: new Date().toLocaleTimeString(), type, message, details }, ...prev]);
   };
 

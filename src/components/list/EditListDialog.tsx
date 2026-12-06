@@ -13,11 +13,11 @@ import Avatar from "@mui/material/Avatar";
 
 interface ProjectItem {
   id: string;
-  name: string;
+  title: string;
   iconUrl: string | null;
 }
 
-interface CollectionData {
+export interface CollectionData {
   id: string;
   name: string;
   description: string | null;
@@ -175,7 +175,7 @@ export default function EditListDialog({ open, onClose, collection, ownerUsernam
                     <Avatar
                       key={item.id}
                       src={item.iconUrl || ""}
-                      alt={item.name}
+                      alt={item.title}
                       sx={{ 
                         width: 48, height: 48, 
                         cursor: "pointer",

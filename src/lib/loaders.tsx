@@ -7,7 +7,7 @@ import { LOADERS_DATA, AVAILABLE_LOADERS, type LoaderColor } from "@modparks/cor
 const LOADER_ICON_STYLE = { objectFit: "contain" as const, borderRadius: "2px" };
 const LOADER_ICON_SIZE = 18;
 
-const LoaderIcon = React.forwardRef<HTMLSpanElement, any>(
+const LoaderIcon = React.forwardRef<HTMLSpanElement, { name: string } & React.HTMLAttributes<HTMLSpanElement>>(
   ({ name, className, style, ...props }, ref) => {
     return (
       <Box component="span" className={className} sx={{ display: "flex", ...style }} ref={ref} {...props}>

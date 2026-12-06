@@ -1,7 +1,7 @@
 "use client";
 
 import Autocomplete, { AutocompleteProps } from "@mui/material/Autocomplete";
-import TextField from "@mui/material/TextField";
+import TextField, { type TextFieldProps } from "@mui/material/TextField";
 import { useValidationMessage } from "@/lib/i18n/validationMessage";
 
 export interface FormAutocompleteProps<T, Multiple extends boolean | undefined, DisableClearable extends boolean | undefined, FreeSolo extends boolean | undefined> 
@@ -9,7 +9,7 @@ export interface FormAutocompleteProps<T, Multiple extends boolean | undefined, 
   label?: string;
   placeholder?: string;
   errorMessages?: string[];
-  renderInputProps?: any;
+  renderInputProps?: Partial<TextFieldProps>;
 }
 
 export default function FormAutocomplete<T, Multiple extends boolean | undefined, DisableClearable extends boolean | undefined, FreeSolo extends boolean | undefined>({

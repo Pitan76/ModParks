@@ -15,7 +15,7 @@ export async function patch(ctx: AuthedApiContext, request: Request, params: { s
     if (!session?.userId) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const { commentId } = params;
-    const body = (await request.json()) as any;
+    const body = (await request.json()) as Record<string, unknown> | null;
     const content = typeof body?.content === "string" ? body.content.trim() : "";
     const contentFormat = typeof body?.contentFormat === "string" ? body.contentFormat.trim() : "";
 
@@ -35,9 +35,9 @@ export async function patch(ctx: AuthedApiContext, request: Request, params: { s
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const updateObj: any = { content, updatedAt: new Date() };
+    const updateObj: Partial<typeof comments.$inferInsert> = { content, updatedAt: new Date() };
     if (contentFormat) {
-      updateObj.contentFormat = ["markdown", "plaintext", "pukiwiki"].includes(contentFormat) ? contentFormat : "markdown";
+      updateObj.contentFormat = (["markdown", "plaintext", "pukiwiki"] as const).find((f) => f === contentFormat) ?? "markdown";
     }
 
     await db.update(comments)

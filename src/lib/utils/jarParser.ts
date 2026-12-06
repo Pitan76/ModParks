@@ -1,6 +1,7 @@
 import { resizeImageFile } from "./image";
 import { uploadFileToR2 } from "./upload";
 import { NEW_PROJECT_SLUG } from "@modparks/core/upload/fileTypes";
+import type { ModsToml } from "./modsToml";
 
 export type ParsedModData = {
   name: string;
@@ -60,7 +61,7 @@ export const parseJarFile = async (
     const tomlFile = zip.file("META-INF/mods.toml") || zip.file("META-INF/neoforge.mods.toml");
     if (tomlFile) {
       const content = await tomlFile.async("string");
-      const toml = parse(content) as any;
+      const toml = parse(content) as ModsToml;
       const mod = toml.mods?.[0];
       if (mod) {
         foundData = {

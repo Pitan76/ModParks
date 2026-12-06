@@ -5,7 +5,7 @@ import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
+import Select, { type SelectChangeEvent } from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import CircularProgress from "@mui/material/CircularProgress";
 import { updateIdeaStatus } from "@/lib/http/ideaApi";
@@ -20,7 +20,7 @@ export default function IdeaStatusControl({ ideaId, initialStatus }: IdeaStatusC
   const tIdea = useTranslations("Idea");
   const [pending, setPending] = useState(false);
 
-  const handleChange = async (event: any) => {
+  const handleChange = async (event: SelectChangeEvent) => {
     const newStatus = event.target.value as "open" | "in_progress" | "fulfilled";
     if (newStatus === initialStatus) return;
 

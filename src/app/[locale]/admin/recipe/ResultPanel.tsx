@@ -47,7 +47,7 @@ function LogItem({ log }: { log: LogEntry }) {
         <Typography variant="body2" sx={{ fontWeight: "bold", mb: 0.5 }}>
           {log.message}
         </Typography>
-        {log.details && (
+        {log.details != null && (
           <Box
             component="pre"
             sx={{

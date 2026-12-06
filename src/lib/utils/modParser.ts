@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { parse as parseToml } from "smol-toml";
+import type { ModsToml } from "./modsToml";
 import semver from "semver";
 // 純粋データ側を参照する。@/lib/loaders 経由だと MUI/React が
 // この解析コードのバンドルに巻き込まれるため。
@@ -57,7 +58,7 @@ export async function parseModJar(file: File | ArrayBuffer | Uint8Array): Promis
   if (forgeToml) {
     const content = await forgeToml.async("string");
     try {
-      const parsed: any = parseToml(content);
+      const parsed = parseToml(content) as ModsToml;
       if (parsed.mods && parsed.mods[0]) {
         const modVersion = parsed.mods[0].version;
         if (modVersion && !modVersion.includes("${")) {
@@ -67,13 +68,14 @@ export async function parseModJar(file: File | ArrayBuffer | Uint8Array): Promis
       detectedLoaders.push("forge");
       
       if (parsed.dependencies) {
-         const deps = Object.values(parsed.dependencies).flat() as any[];
+         const deps = Object.values(parsed.dependencies).flat();
          const mcDep = deps.find(d => d.modId === "minecraft");
-         if (mcDep && mcDep.versionRange) {
+         const versionRange = mcDep?.versionRange;
+         if (versionRange) {
            MC_VERSIONS.forEach(v => {
              const escaped = v.replace(/\./g, "\\.");
              const regex = new RegExp(`(?<![0-9.])${escaped}(?![0-9.])`);
-             if (regex.test(mcDep.versionRange)) detectedMcVersions.push(v);
+             if (regex.test(versionRange)) detectedMcVersions.push(v);
            });
          }
       }
@@ -85,7 +87,7 @@ export async function parseModJar(file: File | ArrayBuffer | Uint8Array): Promis
   if (neoToml) {
     const content = await neoToml.async("string");
     try {
-      const parsed: any = parseToml(content);
+      const parsed = parseToml(content) as ModsToml;
       if (parsed.mods && parsed.mods[0]) {
         const modVersion = parsed.mods[0].version;
         if (modVersion && !modVersion.includes("${")) {
@@ -95,13 +97,14 @@ export async function parseModJar(file: File | ArrayBuffer | Uint8Array): Promis
       detectedLoaders.push("neoforge");
       
       if (parsed.dependencies) {
-         const deps = Object.values(parsed.dependencies).flat() as any[];
+         const deps = Object.values(parsed.dependencies).flat();
          const mcDep = deps.find(d => d.modId === "minecraft");
-         if (mcDep && mcDep.versionRange) {
+         const versionRange = mcDep?.versionRange;
+         if (versionRange) {
            MC_VERSIONS.forEach(v => {
              const escaped = v.replace(/\./g, "\\.");
              const regex = new RegExp(`(?<![0-9.])${escaped}(?![0-9.])`);
-             if (regex.test(mcDep.versionRange)) detectedMcVersions.push(v);
+             if (regex.test(versionRange)) detectedMcVersions.push(v);
            });
          }
       }
@@ -118,7 +121,7 @@ export async function parseModJar(file: File | ArrayBuffer | Uint8Array): Promis
       if (ql?.version && !String(ql.version).includes("${")) detectedVersion = ql.version;
       detectedLoaders.push("quilt");
 
-      const mcDep = (ql?.depends as any[] | undefined)?.find(d => d?.id === "minecraft");
+      const mcDep = (ql?.depends as { id?: string; versions?: string | string[] }[] | undefined)?.find(d => d?.id === "minecraft");
       const range = typeof mcDep === "object" ? mcDep?.versions : undefined;
       if (range) {
         const ranges = Array.isArray(range) ? range : [range];

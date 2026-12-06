@@ -6,7 +6,7 @@ import type { ApiProject, PaginatedResponse } from "@modparks/core/types/api-v1"
 import { createId } from "@paralleldrive/cuid2";
 import { withPublicCache } from "@modparks/core/http/cache";
 import { posts, projects, userProfiles } from "@modparks/core/db/schema";
-import { CONTENT_TYPES, type ContentType } from "@modparks/core/data/projectTypes";
+import { CONTENT_TYPES, isContentType, type ContentType } from "@modparks/core/data/projectTypes";
 import { listProjectPosts, type ProjectListSort } from "@modparks/core/queries/postList";
 import { toApiProjectV1 } from "@modparks/core/api/toApiV1";
 
@@ -83,17 +83,23 @@ export async function post(ctx: ApiContext, request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: any;
+  let body: Record<string, unknown> | null;
   try {
     body = await request.json();
   } catch (e) {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { name, slug, description, type } = body;
+  const name = typeof body?.name === "string" ? body.name : "";
+  const slug = typeof body?.slug === "string" ? body.slug : "";
+  const description = typeof body?.description === "string" ? body.description : "";
+  const type = body?.type;
 
   if (!name || !slug || !type) {
     return Response.json({ error: "name, slug, and type are required" }, { status: 400 });
+  }
+  if (!isContentType(type)) {
+    return Response.json({ error: "Invalid type" }, { status: 400 });
   }
 
   const existing = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.kind, "project"), eq(posts.slug, slug))).get();

@@ -16,8 +16,10 @@ const API_KEY_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 export async function post(ctx: LoginContext, request: Request) {
   try {
-    const body = await request.json() as any;
-    const { identifier, password, totpCode } = body;
+    const body = (await request.json()) as Record<string, unknown> | null;
+    const identifier = typeof body?.identifier === "string" ? body.identifier : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+    const totpCode = typeof body?.totpCode === "string" ? body.totpCode : "";
 
     if (!identifier || !password) {
       return Response.json({ error: "Identifier and password are required." }, { status: 400 });

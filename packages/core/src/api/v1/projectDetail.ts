@@ -7,6 +7,7 @@ import { findProjectPostBySlug } from "@modparks/core/queries/post";
 import { listProjectPosts } from "@modparks/core/queries/postList";
 import { getProjectDependencies, getProjectDependents } from "@modparks/core/queries/dependency";
 import { canViewPost } from "@modparks/core/auth/postAccess";
+import { isContentType } from "@modparks/core/data/projectTypes";
 import { isAdminUser } from "@modparks/core/auth/roles";
 import { withPublicCache } from "@modparks/core/http/cache";
 
@@ -94,18 +95,24 @@ export async function patch(ctx: ApiContext, request: Request, params: { slug: s
     return Response.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  let body: any;
+  let body: Record<string, unknown>;
   try {
-    body = await request.json();
+    body = (await request.json()) ?? {};
   } catch (e) {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (body.slug !== undefined && (typeof body.slug !== "string" || !body.slug)) {
+    return Response.json({ error: "Invalid slug" }, { status: 400 });
+  }
+  if (body.type !== undefined && !isContentType(body.type)) {
+    return Response.json({ error: "Invalid type" }, { status: 400 });
   }
 
   // 共通カラムは posts、Project 固有カラムは projects へ。書き込み先が分かれる。
   const postUpdates: Record<string, unknown> = { updatedAt: new Date() };
   if (body.name !== undefined) postUpdates.title = body.name;
   if (body.description !== undefined) postUpdates.body = body.description;
-  if (body.slug !== undefined) {
+  if (typeof body.slug === "string") {
     const existing = await db.select({ id: posts.id }).from(posts).where(and(eq(posts.kind, "project"), eq(posts.slug, body.slug))).get();
     if (existing && existing.id !== project.id) {
       return Response.json({ error: "Slug is already taken" }, { status: 409 });

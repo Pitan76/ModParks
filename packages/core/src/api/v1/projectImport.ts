@@ -5,7 +5,15 @@ export type ImportContext = AuthedApiContext & { curseforgeApiKey: string | unde
 
 import { userSettings } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
-import { requireConsoleApiKey } from "../../curseforge";
+import { requireConsoleApiKey, type CfRawMod } from "../../curseforge";
+
+/** Modrinth の /v2/project が返す値のうち、取り込みで読むもの */
+type ModrinthProjectResponse = {
+  id: string; slug: string; title: string; description: string; project_type: string;
+  license?: { name?: string }; icon_url?: string | null; source_url?: string | null; issues_url?: string | null; downloads?: number;
+};
+
+type CfModWithDownloads = CfRawMod & { downloadCount?: number };
 
 function normalizeLicense(rawLicense: string | undefined | null): string {
   if (!rawLicense) return "All Rights Reserved";
@@ -80,7 +88,7 @@ export async function get(ctx: ImportContext, request: Request) {
       if (!res.ok) {
         return Response.json({ error: "Failed to fetch from Modrinth" }, { status: res.status });
       }
-      const data = (await res.json()) as any;
+      const data = (await res.json()) as ModrinthProjectResponse;
       if (!projectUrl) projectUrl = `https://modrinth.com/mod/${data.slug}`;
       return Response.json({
         name: data.title,
@@ -102,13 +110,13 @@ export async function get(ctx: ImportContext, request: Request) {
       } catch {
         return Response.json({ error: "CurseForge integration is not configured on the server" }, { status: 503 });
       }
-      let mod = null;
+      let mod: CfModWithDownloads;
       if (!/^\d+$/.test(targetId)) {
         const searchRes = await fetch(`https://api.curseforge.com/v1/mods/search?gameId=432&slug=${targetId}`, {
           headers: { "x-api-key": cfApiKey, "Accept": "application/json" },
         });
         if (!searchRes.ok) return Response.json({ error: "Failed to search CurseForge" }, { status: searchRes.status });
-        const searchData = (await searchRes.json()) as any;
+        const searchData = (await searchRes.json()) as { data?: CfModWithDownloads[] };
         if (!searchData.data || searchData.data.length === 0) {
           return Response.json({ error: "CurseForge project not found by slug" }, { status: 404 });
         }
@@ -120,7 +128,7 @@ export async function get(ctx: ImportContext, request: Request) {
         if (!res.ok) {
           return Response.json({ error: "Failed to fetch from CurseForge" }, { status: res.status });
         }
-        const data = (await res.json()) as any;
+        const data = (await res.json()) as { data: CfModWithDownloads };
         mod = data.data;
       }
 

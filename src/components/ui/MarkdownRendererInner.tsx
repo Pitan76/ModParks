@@ -35,11 +35,11 @@ const MarkdownImage = ({ src, alt }: { src?: string; alt?: string }) => {
  */
 const MarkdownRendererInner = ({ content }: MarkdownRendererInnerProps) => {
   const [modules, setModules] = useState<{
-    ReactMarkdown: any;
-    remarkGfm: any;
-    rehypeRaw: any;
-    rehypeSanitize: any;
-    defaultSchema: any;
+    ReactMarkdown: typeof import("react-markdown").default;
+    remarkGfm: typeof import("remark-gfm").default;
+    rehypeRaw: typeof import("rehype-raw").default;
+    rehypeSanitize: typeof import("rehype-sanitize").default;
+    defaultSchema: typeof import("rehype-sanitize").defaultSchema;
   } | null>(null);
 
   useEffect(() => {
@@ -171,7 +171,7 @@ const MarkdownRendererInner = ({ content }: MarkdownRendererInnerProps) => {
               <InsideLinkContext.Provider value={true}>{children}</InsideLinkContext.Provider>
             </Link>
           ),
-          img: ({ src, alt }: { src?: string; alt?: string }) => <MarkdownImage src={typeof src === "string" ? src : undefined} alt={alt} />,
+          img: ({ src, alt }: { src?: string | Blob; alt?: string }) => <MarkdownImage src={typeof src === "string" ? src : undefined} alt={alt} />,
           li: ({ children }: { children?: ReactNode }) => (
             <Typography component="li" variant="body1" sx={{ lineHeight: 1.8 }}>
               {children}
