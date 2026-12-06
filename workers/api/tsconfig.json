@@ -17,7 +17,6 @@
     "isolatedModules": true,
     "allowJs": true,
     "skipLibCheck": true,
-    "baseUrl": ".",
     "paths": {
       "@modparks/core/*": [
         "../../packages/core/src/*"
