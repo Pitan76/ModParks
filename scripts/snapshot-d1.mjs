@@ -50,14 +50,30 @@ const PAGE_SIZE = 2000;
 const outDir = path.join(process.cwd(), ".build");
 const sqlitePath = path.join(outDir, "d1.sqlite");
 
-/** @returns {Record<string, unknown>[]} */
+/**
+ * 外部（D1）との境界。失敗したら wrangler の JSON から理由だけを取り出して投げ直す
+ * （execFileSync の既定のエラーでは、理由が長い出力の中に埋もれて CI のログで読みにくい）。
+ * @returns {Record<string, unknown>[]}
+ */
 function query(sql) {
-  const out = execFileSync(process.execPath, [WRANGLER, "d1", "execute", DATABASE_NAME, "--remote", "--json", "--command", sql], {
-    encoding: "utf8",
-    maxBuffer: 512 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  return JSON.parse(out)[0].results;
+  try {
+    const out = execFileSync(process.execPath, [WRANGLER, "d1", "execute", DATABASE_NAME, "--remote", "--json", "--command", sql], {
+      encoding: "utf8",
+      maxBuffer: 512 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    return JSON.parse(out)[0].results;
+  } catch (error) {
+    throw new Error(`D1 query failed: ${describeWranglerError(error)}
+  SQL: ${sql.slice(0, 120)}`, { cause: error });
+  }
+}
+
+function describeWranglerError(error) {
+  const stdout = typeof error?.stdout === "string" ? error.stdout : "";
+  if (!stdout.trim()) return String(error?.message ?? error);
+  const { error: e } = JSON.parse(stdout);
+  return [e?.text, ...(e?.notes ?? []).map((n) => n.text)].filter(Boolean).join(" / ");
 }
 
 const quote = (name) => `"${name.replaceAll('"', '""')}"`;
