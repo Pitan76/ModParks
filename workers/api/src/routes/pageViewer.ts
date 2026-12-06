@@ -8,6 +8,8 @@ import { getProfileViewer } from "@modparks/core/viewer/profileViewer";
 import { getProfileOwnerExtras } from "@modparks/core/profile/ownerExtras";
 import { listProjectCards } from "@modparks/core/queries/projectList";
 import { listIdeaCards } from "@modparks/core/queries/ideaList";
+import { projectDetailPage } from "@modparks/core/pages/public/projectDetail";
+import { localeToFileMap } from "@modparks/core/i18n/locales";
 import { requireSession } from "../requireSession";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
@@ -74,6 +76,19 @@ async function getIdeaList(c: Ctx) {
   return c.json(await listIdeaCards(db, new URL(c.req.url).searchParams, userId), 200, { "Cache-Control": "private, no-store" });
 }
 
+/**
+ * GET /api/app/public/projects/:slug?locale= — HTML の無い詳細ページ（下書き・非公開・ビルド後の新規）の本文。
+ * 下書き・非公開は編集できる人にだけ返すため、共有キャッシュはしない。
+ */
+async function getProjectDetail(c: Ctx) {
+  const requested = c.req.query("locale") ?? "";
+  if (!Object.hasOwn(localeToFileMap, requested)) return c.json({ error: "Bad Request" }, 400);
+  const { db, userId } = await viewerOf(c);
+  const result = await projectDetailPage(db, c.req.param("slug") ?? "", requested, userId);
+  if (result.status === "notFound") return c.json({ error: "Not Found" }, 404, { "Cache-Control": "private, no-store" });
+  return c.json(result, 200, { "Cache-Control": "private, no-store" });
+}
+
 export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/projects/:id", getViewer);
   app.post("/api/app/projects/:id/view", postView);
@@ -83,6 +98,8 @@ export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/profile/owner-extras", getOwnerExtras);
   app.get("/api/app/lists/projects", getProjectList);
   app.get("/api/app/lists/ideas", getIdeaList);
+  app.get("/api/app/public/projects/:slug", getProjectDetail);
+  app.all("/api/app/public/projects/:slug", (c: Context) => c.body(null, 405));
   app.all("/api/app/lists/projects", (c: Context) => c.body(null, 405));
   app.all("/api/app/lists/ideas", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/profiles/:id", (c: Context) => c.body(null, 405));

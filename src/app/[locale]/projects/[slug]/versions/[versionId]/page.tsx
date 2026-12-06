@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getProjectBySlug } from "@/lib/actions/projectQuery";
 import { getVersionById } from "@/lib/actions/versionQuery";
 import { getVersionDependencies } from "@modparks/core/queries/dependency";
-import { mergeDependencyEntries } from "@/lib/dependencies/merge";
+import { mergeDependencyEntries } from "@modparks/core/dependencies/merge";
 import VersionDependencies from "@/components/project/VersionDependencies";
 import { auth } from "@/lib/auth";
 import Container from "@mui/material/Container";

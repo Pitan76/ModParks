@@ -91,6 +91,18 @@ describe("設定漏れ", () => {
   });
 });
 
+describe("GET /api/app/public/projects/:slug", () => {
+  it("対応外のロケールは DB に触れる前に 400", async () => {
+    const res = await call("GET", "/api/app/public/projects/sample-mod?locale=xx");
+    expect(res.status).toBe(400);
+  });
+
+  it("GET 以外は 405", async () => {
+    const res = await call("POST", "/api/app/public/projects/sample-mod?locale=ja", { origin: ORIGIN });
+    expect(res.status).toBe(405);
+  });
+});
+
 describe("GET /api/app/session", () => {
   it("セッションが無ければ 401", async () => {
     expect((await call("GET", "/api/app/session")).status).toBe(401);

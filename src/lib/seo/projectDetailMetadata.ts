@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { Database } from "@modparks/core/db/client";
-import { auth } from "@/lib/auth";
 import { getProjectBySlug } from "@/lib/actions/projectQuery";
+import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
 import { findMetadataTranslation, listIndexableLocales } from "@modparks/core/translation/metadata";
 import { toPlainDescription } from "@modparks/core/utils/plainText";
 import { SITE_URL } from "@modparks/core/config";
@@ -12,17 +12,10 @@ import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
  * ページコンポーネントから切り出し、OGP/SEO 用の組み立てだけに責務を絞る。
  */
 export async function buildProjectDetailMetadata(db: Database, { locale, slug }: { locale: string; slug: string }) {
-  const [project, session] = await Promise.all([
-    getProjectBySlug(slug),
-    auth(),
-  ]);
+  const project = await getProjectBySlug(slug);
 
-  if (!project) return { title: "Not Found", robots: { index: false, follow: false } };
-
-  const isOwner = session?.user?.id === project.authorId;
-  const isViewable = project.visibility === "public" || project.visibility === "unlisted" || isOwner;
-
-  if (!isViewable) return { title: "Not Found", robots: { index: false, follow: false } };
+  // 下書き・非公開は誰が見てもメタ情報を出さない（本文は編集できる人にだけブラウザが API から出す）
+  if (!project || !isListedVisibility(project.visibility)) return { title: "Not Found", robots: { index: false, follow: false } };
 
   // 一覧・OGP・<title> は cached も含めて訳文を使う（表示の一貫性を優先）
   const translation = locale === project.sourceLocale
