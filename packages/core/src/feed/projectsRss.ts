@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
-import { getDatabase } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { listProjectPosts } from "@modparks/core/queries/postList";
 import { SITE_URL } from "@modparks/core/config";
 
-export async function GET() {
-  const db = await getDatabase();
+/** XML の本文に置く文字列のエスケープ。CDATA に入れない値（作者名）に使う */
+const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** 新着・更新プロジェクトの RSS（/feed.xml）。RSS リーダーが定期的に読むため、配信側で共有キャッシュする */
+export async function buildProjectsRss(db: Database): Promise<string> {
   const latestProjects = await listProjectPosts(db, { limit: 20 });
 
   const itemsXml = latestProjects.map(project => {
@@ -20,7 +21,7 @@ export async function GET() {
       <guid isPermaLink="true">${projectUrl}</guid>
       <pubDate>${pubDate}</pubDate>
       <description><![CDATA[${project.body}]]></description>
-      <author>${authorName}</author>
+      <author>${escapeXml(authorName)}</author>
     </item>`;
   }).join("");
 
@@ -37,10 +38,5 @@ export async function GET() {
   </channel>
 </rss>`;
 
-  return new NextResponse(rssFeed, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-    },
-  });
+  return rssFeed;
 }

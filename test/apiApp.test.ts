@@ -131,6 +131,16 @@ describe("GET /api/app/public/versions/:id", () => {
   });
 });
 
+describe("/feed.xml と /api/r2/*", () => {
+  it("GET 以外は 405", async () => {
+    expect((await call("POST", "/feed.xml", { origin: ORIGIN })).status).toBe(405);
+  });
+
+  it("アップロード対象外のプレフィックスは R2 に触れる前に 403", async () => {
+    expect((await call("GET", "/api/r2/private/secret.txt")).status).toBe(403);
+  });
+});
+
 describe("GET /api/app/session", () => {
   it("セッションが無ければ 401", async () => {
     expect((await call("GET", "/api/app/session")).status).toBe(401);

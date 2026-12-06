@@ -34,6 +34,15 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/oauth/*"
 zone_name = "pitan76.net"
 
+# RSS と R2 のファイル配信。本体（Next）は静的に書き出すため、こちらで返す
+[[routes]]
+pattern = "modparks.pitan76.net/feed.xml"
+zone_name = "pitan76.net"
+
+[[routes]]
+pattern = "modparks.pitan76.net/api/r2/*"
+zone_name = "pitan76.net"
+
 # ディスカバリは仕様上 /.well-known/ 直下に置く必要があるため、完全一致で挙げる
 [[routes]]
 pattern = "modparks.pitan76.net/.well-known/openid-configuration"
