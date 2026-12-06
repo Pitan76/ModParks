@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { ANONYMOUS_PROFILE_VIEWER, type ProfileViewer } from "@modparks/core/viewer/types";
+import { useViewerValue, type ViewerFreshness } from "@/components/viewer/useViewerValue";
 
 /**
  * プロフィールのページのうち、閲覧者によって変わる値（本人か・フォロー中かなど）。
@@ -9,16 +10,12 @@ import { ANONYMOUS_PROFILE_VIEWER, type ProfileViewer } from "@modparks/core/vie
  */
 const ViewerContext = createContext<ProfileViewer>(ANONYMOUS_PROFILE_VIEWER);
 
-export function ProfileViewerProvider({ profileUserId, children }: { profileUserId: string; children: ReactNode }) {
-  const [viewer, setViewer] = useState<ProfileViewer>(ANONYMOUS_PROFILE_VIEWER);
-  useEffect(() => {
-    let active = true;
-    fetch(`/api/app/viewer/profiles/${encodeURIComponent(profileUserId)}`, { cache: "no-store" })
-      .then(async (res) => (res.ok ? ((await res.json()) as ProfileViewer) : ANONYMOUS_PROFILE_VIEWER))
-      .then((v) => { if (active) setViewer(v); })
-      .catch(() => {});
-    return () => { active = false; };
-  }, [profileUserId]);
+export function ProfileViewerProvider({ profileUserId, freshness, children }: {
+  profileUserId: string;
+  freshness?: ViewerFreshness;
+  children: ReactNode;
+}) {
+  const viewer = useViewerValue(`/api/app/viewer/profiles/${encodeURIComponent(profileUserId)}`, ANONYMOUS_PROFILE_VIEWER, freshness);
   return <ViewerContext.Provider value={viewer}>{children}</ViewerContext.Provider>;
 }
 

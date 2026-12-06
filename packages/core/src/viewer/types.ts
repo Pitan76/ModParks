@@ -30,14 +30,22 @@ export type IdeaViewer = {
   canManage: boolean;
   isLiked: boolean;
   defaultCommentBodyFormat: "markdown" | "plaintext" | "pukiwiki";
+  /** アイデアの最終更新（ミリ秒）。ProjectViewer.updatedAt と同じ用途 */
+  updatedAt: number | null;
 };
 
-export const ANONYMOUS_IDEA_VIEWER: IdeaViewer = { userId: null, canManage: false, isLiked: false, defaultCommentBodyFormat: "markdown" };
+export const ANONYMOUS_IDEA_VIEWER: IdeaViewer = { userId: null, canManage: false, isLiked: false, defaultCommentBodyFormat: "markdown", updatedAt: null };
 
 /** リストのページのうち、閲覧者によって変わる部分 */
-export type ListViewer = { userId: string | null; isOwner: boolean; isFollowing: boolean };
+export type ListViewer = {
+  userId: string | null;
+  isOwner: boolean;
+  isFollowing: boolean;
+  /** リストの最終更新（ミリ秒。項目の増減を含む）。ProjectViewer.updatedAt と同じ用途 */
+  updatedAt: number | null;
+};
 
-export const ANONYMOUS_LIST_VIEWER: ListViewer = { userId: null, isOwner: false, isFollowing: false };
+export const ANONYMOUS_LIST_VIEWER: ListViewer = { userId: null, isOwner: false, isFollowing: false, updatedAt: null };
 
 /** プロフィールのページのうち、閲覧者によって変わる部分 */
 export type ProfileViewer = { userId: string | null; isOwner: boolean; isFollowing: boolean; isSubscribed: boolean };

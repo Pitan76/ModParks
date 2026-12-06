@@ -94,6 +94,7 @@ export async function getIdeaDetail(db: Database, id: string, options: GetIdeaDe
       sourceLocale: posts.sourceLocale,
       aiTranslationEnabled: posts.aiTranslationEnabled,
       createdAt: posts.createdAt,
+      updatedAt: posts.updatedAt,
       authorId: users.id,
       authorName: userProfiles.displayName,
       authorAvatar: userProfiles.avatarUrl,

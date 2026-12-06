@@ -5,7 +5,7 @@ import { getProjectBySlug } from "@/lib/actions/projectQuery";
 import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
 import { getVersionById, loadVersionDetail } from "@modparks/core/pages/public/versionDetail";
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
-import VersionDetailView from "./VersionDetailView";
+import VersionDetailLive from "./VersionDetailLive";
 import VersionDetailShell from "./VersionDetailShell";
 import { listedVersionPaths } from "@modparks/core/pages/public/staticPaths";
 
@@ -64,5 +64,5 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
   if (!data) notFound();
   // 下書き・非公開のプロジェクトは HTML に焼き込まず、編集できる人にだけブラウザが API から出す
   if (!isListedVisibility(data.project.visibility)) return <VersionDetailShell />;
-  return <VersionDetailView data={data} locale={locale} />;
+  return <VersionDetailLive data={data} locale={locale} />;
 }

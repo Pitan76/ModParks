@@ -24,7 +24,7 @@ export async function loadVersionDetail(db: Database, slug: string, versionId: s
   // このバージョンに効く依存（バージョン限定 + プロジェクト全体）
   const dependencies = mergeDependencyEntries(await getVersionDependencies(db, project.id, version.id));
   return {
-    project: { id: project.id, slug: project.slug, title: project.title, visibility: project.visibility, authorId: project.authorId },
+    project: { id: project.id, slug: project.slug, title: project.title, visibility: project.visibility, authorId: project.authorId, updatedAt: project.updatedAt },
     version,
     appeal: appeal ? { status: appeal.status, reviewNote: appeal.reviewNote } : null,
     dependencies,

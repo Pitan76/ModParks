@@ -11,11 +11,17 @@ import { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer } from "./types";
 export { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer };
 
 /** 検出内容は攻撃の手がかりにもなるため、編集できる閲覧者にだけ返す。他のプロジェクトのバージョンは返さない */
-async function scanFindingsOf(db: Database, projectId: string, versionId: string | undefined) {
-  if (!versionId) return null;
+async function scanFindingsOf(db: Database, projectId: string, versionId: string) {
   const row = await db.select({ findings: versions.scanFindings }).from(versions)
     .where(and(eq(versions.id, versionId), eq(versions.projectId, projectId))).get();
   return row?.findings ?? null;
+}
+
+/** バージョンのページで、そのバージョンが削除済みかを見る（書き出した HTML をブラウザが隠すため） */
+async function versionExists(db: Database, projectId: string, versionId: string) {
+  const row = await db.select({ id: versions.id }).from(versions)
+    .where(and(eq(versions.id, versionId), eq(versions.projectId, projectId))).get();
+  return !!row;
 }
 
 /**
@@ -26,6 +32,7 @@ async function scanFindingsOf(db: Database, projectId: string, versionId: string
 export async function getProjectViewer(db: Database, projectId: string, userId: string | null, versionId?: string): Promise<ProjectViewer | null> {
   const project = await findProjectPostById(db, projectId);
   if (!project) return null;
+  if (versionId && !await versionExists(db, projectId, versionId)) return null;
   const listed = isListedVisibility(project.visibility);
   const updatedAt = project.updatedAt.getTime();
   if (!userId) return listed ? { ...ANONYMOUS_PROJECT_VIEWER, updatedAt } : null;
@@ -44,7 +51,7 @@ export async function getProjectViewer(db: Database, projectId: string, userId: 
   return {
     userId, isOwner, canEdit, updatedAt,
     isFavorited: !!favorite, isSubscribed: !!subscription, defaultCommentBodyFormat: settings?.format ?? "markdown",
-    scanFindings: canEdit ? await scanFindingsOf(db, projectId, versionId) : null,
+    scanFindings: canEdit && versionId ? await scanFindingsOf(db, projectId, versionId) : null,
   };
 }
 

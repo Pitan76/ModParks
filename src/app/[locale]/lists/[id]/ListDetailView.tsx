@@ -12,9 +12,15 @@ import { ListViewerControls } from "@/components/list/viewer/ListViewerParts";
 import AddListToCartButton from "@/components/list/AddListToCartButton";
 import { useTranslations } from "next-intl";
 import type { ListDetailData } from "@modparks/core/pages/public/listDetail";
+import type { ViewerFreshness } from "@/components/viewer/useViewerValue";
 
 /** リスト詳細ページの本文。ビルド時のデータでも、HTML の無いページで API から取ったデータでも同じ見た目で描く */
-export default function ListDetailView({ data, locale }: { data: ListDetailData; locale: string }) {
+export default function ListDetailView({ data, locale, freshness }: {
+  data: ListDetailData;
+  locale: string;
+  /** 書き出した HTML から描くときだけ渡す（ListDetailLive） */
+  freshness?: ViewerFreshness;
+}) {
   const tCommon = useTranslations("Common");
   const tList = useTranslations("List");
   const { collection, followersCount } = data;
@@ -37,7 +43,7 @@ export default function ListDetailView({ data, locale }: { data: ListDetailData;
                 size="small"
               />
             </Box>
-            <ListViewerControls collection={collection} ownerUsername={collection.author?.username} followersCount={followersCount} />
+            <ListViewerControls collection={collection} ownerUsername={collection.author?.username} followersCount={followersCount} freshness={freshness} />
           </Box>
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>

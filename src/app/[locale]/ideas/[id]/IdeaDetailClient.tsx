@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { IdeaDetailData, IdeaDetailResult } from "@modparks/core/pages/public/ideaDetail";
 import { COMMENTS_PAGE_SIZE } from "@modparks/core/pages/public/ideaDetailParams";
 import { useAppData } from "@/lib/http/useAppData";
+import { useLiveDetail } from "@/components/viewer/useLiveDetail";
 import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useLocationSegment } from "@/lib/hooks/useLocationSegment";
 import PageLoading from "@/components/ui/PageLoading";
@@ -17,6 +18,7 @@ const readCommentsLimit = (value: string | null) => Math.max(Number.parseInt(val
 /**
  * アイデアのページを出す。既定のコメント件数ならビルド時の結果（initial）をそのまま出し、
  * 「もっと見る」（?commentsLimit）と HTML の無いページ（initial なし：下書き・非公開・ビルド後の新規）は API から取る。
+ * ビルド時の結果は、ビルド後の更新・削除・非公開化に追従する（useLiveDetail）。
  */
 export default function IdeaDetailClient({ initial }: { initial: IdeaDetailData | null }) {
   const t = useTranslations("Idea");
@@ -26,14 +28,17 @@ export default function IdeaDetailClient({ initial }: { initial: IdeaDetailData 
   const needFetch = !initial || commentsLimit > COMMENTS_PAGE_SIZE;
   const path = needFetch && id ? `/api/app/public/ideas/${encodeURIComponent(id)}?locale=${locale}&commentsLimit=${commentsLimit}` : null;
   const state = useAppData<IdeaDetailResult>(path);
+  const live = useLiveDetail(initial, initial?.ideaData.updatedAt,
+    `/api/app/public/ideas/${encodeURIComponent(id ?? "")}?locale=${locale}&commentsLimit=${COMMENTS_PAGE_SIZE}`);
+  const notFound = <Container maxWidth="md" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
 
-  if (initial && (!needFetch || state.status === "loading")) {
+  if (live.gone) return notFound;
+  if (live.data && (!needFetch || state.status === "loading")) {
     // 追加分の読み込み中は、ビルド時の内容を出したままにして画面が空になるのを避ける
-    return <IdeaDetailView data={initial} id={initial.ideaData.slug ?? initial.ideaData.id} locale={locale} commentsLimit={COMMENTS_PAGE_SIZE} />;
+    const idea = live.data.ideaData;
+    return <IdeaDetailView data={live.data} id={idea.slug ?? idea.id} locale={locale} commentsLimit={COMMENTS_PAGE_SIZE} freshness={live.freshness} />;
   }
   if (state.status === "loading") return <PageLoading />;
-  if (state.status === "error" || state.data.status !== "ok" || !id) {
-    return <Container maxWidth="md" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
-  }
+  if (state.status === "error" || state.data.status !== "ok" || !id) return notFound;
   return <IdeaDetailView data={state.data.data} id={id} locale={locale} commentsLimit={commentsLimit} />;
 }

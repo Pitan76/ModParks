@@ -1,35 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { ANONYMOUS_LIST_VIEWER, type ListViewer } from "@modparks/core/viewer/types";
 import ListActions from "@/components/list/ListActions";
 import FollowListButton from "@/components/list/FollowListButton";
+import { useViewerValue, type ViewerFreshness } from "@/components/viewer/useViewerValue";
 
 /**
  * リストのページのうち、閲覧者によって変わる部分（編集の操作・フォロー）。
  * ページの HTML は誰が見ても同じにする（ビルド時に生成するため）ので、表示後に API から取って出し分ける。
  */
-function useListViewer(listId: string): ListViewer {
-  const [viewer, setViewer] = useState<ListViewer>(ANONYMOUS_LIST_VIEWER);
-  useEffect(() => {
-    let active = true;
-    fetch(`/api/app/viewer/lists/${encodeURIComponent(listId)}`, { cache: "no-store" })
-      .then(async (res) => (res.ok ? ((await res.json()) as ListViewer) : ANONYMOUS_LIST_VIEWER))
-      .then((v) => { if (active) setViewer(v); })
-      .catch(() => {});
-    return () => { active = false; };
-  }, [listId]);
-  return viewer;
-}
+const useListViewer = (listId: string, freshness?: ViewerFreshness): ListViewer =>
+  useViewerValue(`/api/app/viewer/lists/${encodeURIComponent(listId)}`, ANONYMOUS_LIST_VIEWER, freshness);
 
-export function ListViewerControls({ collection, ownerUsername, followersCount }: {
+export function ListViewerControls({ collection, ownerUsername, followersCount, freshness }: {
   collection: Parameters<typeof ListActions>[0]["collection"];
   ownerUsername?: string;
   followersCount: number;
+  freshness?: ViewerFreshness;
 }) {
-  const v = useListViewer(collection.id);
+  const v = useListViewer(collection.id, freshness);
   return (
     <>
       <Box sx={{ mt: 1 }}>

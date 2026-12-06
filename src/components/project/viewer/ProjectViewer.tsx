@@ -1,8 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer } from "@modparks/core/viewer/types";
 import { readCookieFavorites } from "@/lib/http/favoriteApi";
+import { useViewerValue, type ViewerFreshness } from "@/components/viewer/useViewerValue";
+
+export type { ViewerFreshness };
 
 /**
  * プロジェクトのページのうち、閲覧者によって変わる値（編集できるか・お気に入り・購読など）。
@@ -11,28 +14,9 @@ import { readCookieFavorites } from "@/lib/http/favoriteApi";
  */
 const ViewerContext = createContext<ProjectViewer>(ANONYMOUS_PROJECT_VIEWER);
 
-/** 404（削除・非公開化）は null。それ以外の失敗は未ログインの値で表示を続ける */
-async function loadViewer(projectId: string, versionId: string | undefined): Promise<ProjectViewer | null> {
-  const query = versionId ? `?versionId=${encodeURIComponent(versionId)}` : "";
-  const res = await fetch(`/api/app/viewer/projects/${encodeURIComponent(projectId)}${query}`, { cache: "no-store" });
-  if (res.status === 404) return null;
-  const viewer: ProjectViewer = res.ok ? await res.json() : ANONYMOUS_PROJECT_VIEWER;
-  // 未ログインのお気に入りはブラウザの Cookie にしかない
-  return viewer.userId ? viewer : { ...viewer, isFavorited: readCookieFavorites().includes(projectId) };
-}
-
-/**
- * 書き出した HTML がビルド後に古くなったときの知らせ。HTML から描いたページだけが渡す。
- * 再ビルドは検索エンジン向けにまとめて行うので、閲覧者にはここで最新を見せる。
- */
-export type ViewerFreshness = {
-  /** HTML に入っているプロジェクトの更新日時（ミリ秒） */
-  builtAt: number;
-  /** API の更新日時の方が新しい */
-  onOutdated: () => void;
-  /** 削除・非公開化で見られなくなった */
-  onGone: () => void;
-};
+/** 未ログインのお気に入りはブラウザの Cookie にしかない */
+const withCookieFavorite = (projectId: string) => (viewer: ProjectViewer): ProjectViewer =>
+  viewer.userId ? viewer : { ...viewer, isFavorited: readCookieFavorites().includes(projectId) };
 
 export function ProjectViewerProvider({ projectId, versionId, recordView, freshness, children }: {
   projectId: string;
@@ -43,23 +27,13 @@ export function ProjectViewerProvider({ projectId, versionId, recordView, freshn
   freshness?: ViewerFreshness;
   children: ReactNode;
 }) {
-  const [viewer, setViewer] = useState<ProjectViewer>(ANONYMOUS_PROJECT_VIEWER);
-  // 知らせの関数が描画ごとに変わっても取り直さない
-  const freshnessRef = useRef(freshness);
-  useEffect(() => { freshnessRef.current = freshness; });
+  const query = versionId ? `?versionId=${encodeURIComponent(versionId)}` : "";
+  const url = `/api/app/viewer/projects/${encodeURIComponent(projectId)}${query}`;
+  const viewer = useViewerValue(url, ANONYMOUS_PROJECT_VIEWER, freshness, withCookieFavorite(projectId));
 
   useEffect(() => {
-    let active = true;
-    loadViewer(projectId, versionId).then((v) => {
-      if (!active) return;
-      if (!v) return freshnessRef.current?.onGone();
-      setViewer(v);
-      const f = freshnessRef.current;
-      if (f && v.updatedAt !== null && v.updatedAt > f.builtAt) f.onOutdated();
-    }).catch(() => {});
     if (recordView) fetch(`/api/app/projects/${encodeURIComponent(projectId)}/view`, { method: "POST" }).catch(() => {});
-    return () => { active = false; };
-  }, [projectId, versionId, recordView]);
+  }, [projectId, recordView]);
 
   return <ViewerContext.Provider value={viewer}>{children}</ViewerContext.Provider>;
 }

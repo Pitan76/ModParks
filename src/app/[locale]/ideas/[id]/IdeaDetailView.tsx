@@ -12,6 +12,7 @@ import IdeaStatusControl from "@/components/idea/IdeaStatusControl";
 import ShareMenuButton from "@/components/ui/ShareMenuButton";
 import DescriptionRenderer from "@/components/ui/DescriptionRenderer";
 import { IdeaViewerProvider, ManagerSwitch, SignedInOnly } from "@/components/idea/viewer/IdeaViewer";
+import type { ViewerFreshness } from "@/components/viewer/useViewerValue";
 import { ViewerIdeaLikeButton, IdeaTranslatedDescription } from "@/components/idea/viewer/IdeaViewerParts";
 import { formatDate } from "@modparks/core/utils/format";
 import DateTimeTooltip from "@/components/ui/DateTimeTooltip";
@@ -43,11 +44,13 @@ function readStringArray(value: string | null): string[] {
  * アイデア詳細ページの本文。ビルド時のデータでも、HTML の無いページで API から取ったデータでも同じ見た目で描く。
  * @param id URL のアイデア ID（slug）。共有・通報・コメントの宛先に使う
  */
-export default function IdeaDetailView({ data, id, locale, commentsLimit }: {
+export default function IdeaDetailView({ data, id, locale, commentsLimit, freshness }: {
   data: IdeaDetailData;
   id: string;
   locale: string;
   commentsLimit: number;
+  /** 書き出した HTML から描くときだけ渡す（IdeaDetailClient） */
+  freshness?: ViewerFreshness;
 }) {
   const tIdea = useTranslations("Idea");
   const tNav = useTranslations("Nav");
@@ -56,7 +59,7 @@ export default function IdeaDetailView({ data, id, locale, commentsLimit }: {
   const parsedLoaders = readStringArray(ideaData.loaders);
 
   return (
-    <IdeaViewerProvider ideaId={ideaData.id}>
+    <IdeaViewerProvider ideaId={ideaData.id} freshness={freshness}>
     <Container maxWidth="md" sx={{ pt: 1, pb: 3, px: { xs: 2, sm: 3 } }}>
       <Breadcrumb items={[{ label: tNav("ideas"), href: "/ideas" }, { label: ideaData.title }]} />
 

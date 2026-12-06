@@ -14,6 +14,7 @@ import LinkButton from "@/components/ui/LinkButton";
 import { Link as RoutingLink } from "@/lib/i18n/routing";
 import IdeaCardList from "@/components/idea/IdeaCardList";
 import { ProfileViewerProvider, ProfileOwnerOnly, useProfileViewer } from "@/components/profile/viewer/ProfileViewer";
+import type { ViewerFreshness } from "@/components/viewer/useViewerValue";
 import { ViewerProfileHeader } from "@/components/profile/viewer/ProfileViewerParts";
 import ProfilePinnedSection from "./ProfilePinnedSection";
 import { useTranslations } from "next-intl";
@@ -31,9 +32,10 @@ const ideasMoreQuery = (q: ProfilePageQuery) => toProfileQueryString({ ...q, ide
  * プロフィールの本文。本人と分かったら、下書き・非公開も混ぜた本人用の内容を取り直して差し替える
  * （以前の、サーバーが本人を見分けていた頃と同じ見た目にするため）。本人以外は通信を増やさない。
  */
-export default function ProfileDetailView({ data }: { data: ProfilePageData }) {
+/** @param freshness 書き出した HTML から描くときだけ渡す（退会したら隠す） */
+export default function ProfileDetailView({ data, freshness }: { data: ProfilePageData; freshness?: ViewerFreshness }) {
   return (
-    <ProfileViewerProvider profileUserId={data.user.id}>
+    <ProfileViewerProvider profileUserId={data.user.id} freshness={freshness}>
       <OwnerAwareBody data={data} />
     </ProfileViewerProvider>
   );

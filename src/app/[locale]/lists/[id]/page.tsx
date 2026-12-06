@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { getDatabase } from "@/lib/db";
 import { loadListDetail, getCollectionVisibility } from "@modparks/core/pages/public/listDetail";
-import ListDetailView from "./ListDetailView";
+import ListDetailLive from "./ListDetailLive";
 import ListDetailShell from "./ListDetailShell";
 import { listedCollectionIds } from "@modparks/core/pages/public/staticPaths";
 
@@ -27,7 +27,7 @@ export default async function ListDetailPage({ params }: ListDetailPageProps) {
   const db = await getDatabase();
   // 閲覧者を渡さないので非公開リストは null になる。非公開は HTML に焼き込まず、所有者にだけブラウザが API から出す
   const data = await loadListDetail(db, id, undefined, locale);
-  if (data) return <ListDetailView data={data} locale={locale} />;
+  if (data) return <ListDetailLive data={data} locale={locale} />;
   if (await getCollectionVisibility(db, id) === "private") return <ListDetailShell />;
   notFound();
 }

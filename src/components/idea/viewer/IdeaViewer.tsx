@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { ANONYMOUS_IDEA_VIEWER, type IdeaViewer } from "@modparks/core/viewer/types";
+import { useViewerValue, type ViewerFreshness } from "@/components/viewer/useViewerValue";
 
 /**
  * アイデアのページのうち、閲覧者によって変わる値（管理できるか・いいね済みかなど）。
@@ -10,17 +11,8 @@ import { ANONYMOUS_IDEA_VIEWER, type IdeaViewer } from "@modparks/core/viewer/ty
  */
 const ViewerContext = createContext<IdeaViewer>(ANONYMOUS_IDEA_VIEWER);
 
-export function IdeaViewerProvider({ ideaId, children }: { ideaId: string; children: ReactNode }) {
-  const [viewer, setViewer] = useState<IdeaViewer>(ANONYMOUS_IDEA_VIEWER);
-
-  useEffect(() => {
-    let active = true;
-    fetch(`/api/app/viewer/ideas/${encodeURIComponent(ideaId)}`, { cache: "no-store" })
-      .then(async (res) => (res.ok ? ((await res.json()) as IdeaViewer) : ANONYMOUS_IDEA_VIEWER))
-      .then((v) => { if (active) setViewer(v); })
-      .catch(() => {});
-    return () => { active = false; };
-  }, [ideaId]);
+export function IdeaViewerProvider({ ideaId, freshness, children }: { ideaId: string; freshness?: ViewerFreshness; children: ReactNode }) {
+  const viewer = useViewerValue(`/api/app/viewer/ideas/${encodeURIComponent(ideaId)}`, ANONYMOUS_IDEA_VIEWER, freshness);
 
   return <ViewerContext.Provider value={viewer}>{children}</ViewerContext.Provider>;
 }

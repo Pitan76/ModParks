@@ -17,7 +17,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import { getLoaderInfo } from "@/lib/loaders";
 import ReleaseChannelChip from "@/components/project/ReleaseChannelChip";
 import FileHashChip from "@/components/project/FileHashChip";
-import { ProjectViewerProvider, EditorOnly, DownloadableFor } from "@/components/project/viewer/ProjectViewer";
+import { ProjectViewerProvider, EditorOnly, DownloadableFor, type ViewerFreshness } from "@/components/project/viewer/ProjectViewer";
 import { ViewerScanBanner } from "@/components/project/viewer/ProjectViewerParts";
 import MarkdownRenderer from "@/components/ui/MarkdownRenderer";
 import LinkButton from "@/components/ui/LinkButton";
@@ -27,7 +27,12 @@ import { useTranslations } from "next-intl";
 import type { VersionDetailData } from "@modparks/core/pages/public/versionDetail";
 
 /** バージョン詳細ページの本文。ビルド時のデータでも、HTML の無いページで API から取ったデータでも同じ見た目で描く */
-export default function VersionDetailView({ data, locale }: { data: VersionDetailData; locale: string }) {
+export default function VersionDetailView({ data, locale, freshness }: {
+  data: VersionDetailData;
+  locale: string;
+  /** 書き出した HTML から描くときだけ渡す（VersionDetailLive） */
+  freshness?: ViewerFreshness;
+}) {
   const t = useTranslations("Project");
   const tCommon = useTranslations("Common");
   const { project, version, appeal, dependencies } = data;
@@ -36,7 +41,7 @@ export default function VersionDetailView({ data, locale }: { data: VersionDetai
   const dateStr = new Date(typeof version.createdAt === "number" ? version.createdAt * 1000 : version.createdAt).toLocaleDateString(locale);
 
   return (
-    <ProjectViewerProvider projectId={project.id} versionId={version.id} recordView={false}>
+    <ProjectViewerProvider projectId={project.id} versionId={version.id} recordView={false} freshness={freshness}>
     <Container maxWidth="md" sx={{ pt: 1, pb: 3 }}>
       <Breadcrumb
         items={[

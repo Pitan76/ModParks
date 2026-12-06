@@ -64,6 +64,10 @@ async function notifyListAdd(notify: UserNotifyContext, userId: string, collecti
   }
 }
 
+/** 項目の増減でもリストの更新日時を進める。書き出した HTML の古さの判定（ListViewer.updatedAt）と再ビルドの判定に使う */
+const touchCollection = (db: Database, collectionId: string) =>
+  db.update(collections).set({ updatedAt: new Date() }).where(eq(collections.id, collectionId));
+
 export async function toggleProjectInCollection(notify: UserNotifyContext, userId: string, collectionId: string, projectId: string) {
   const { db } = notify;
   const collection = await loadOwnCollection(db, userId, collectionId);
@@ -73,10 +77,12 @@ export async function toggleProjectInCollection(notify: UserNotifyContext, userI
   if (existing) {
     await db.delete(collectionItems).where(where);
     await recordDeletion(db, "collection_items", buildRecordKey(collectionId, projectId));
+    await touchCollection(db, collectionId);
     return { success: true, added: false };
   }
 
   await db.insert(collectionItems).values({ collectionId, projectId });
+  await touchCollection(db, collectionId);
   await notifyListAdd(notify, userId, collection.name, [projectId]);
   return { success: true, added: true };
 }
@@ -99,6 +105,7 @@ export async function addProjectsToCollection(notify: UserNotifyContext, userId:
   if (fresh.length === 0) return { success: true, added: 0 };
 
   for (const chunk of chunkRows(fresh, 2)) await db.insert(collectionItems).values(chunk.map((projectId) => ({ collectionId, projectId })));
+  await touchCollection(db, collectionId);
   await notifyListAdd(notify, userId, collection.name, fresh);
 
   return { success: true, added: fresh.length };
