@@ -2,6 +2,7 @@ import type { Context, Hono } from "hono";
 import { getDb } from "@modparks/core/db/client";
 import { readClientIp } from "@modparks/core/rate-limit";
 import { getProjectViewer, recordProjectView } from "@modparks/core/viewer/projectViewer";
+import { getIdeaViewer } from "@modparks/core/viewer/ideaViewer";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
 
@@ -23,6 +24,14 @@ async function getViewer(c: Ctx) {
   return c.json(viewer, 200, { "Cache-Control": "private, no-store" });
 }
 
+/** GET /api/app/viewer/ideas/:id — アイデアのページのうち、閲覧者によって変わる値 */
+async function getIdeaViewerRoute(c: Ctx) {
+  const { db, userId } = await viewerOf(c);
+  const viewer = await getIdeaViewer(db, c.req.param("id")!, userId);
+  if (!viewer) return c.json({ error: "Not Found" }, 404);
+  return c.json(viewer, 200, { "Cache-Control": "private, no-store" });
+}
+
 /**
  * POST /api/app/projects/:id/view — 閲覧の記録。ページの HTML は静的に配るため、ブラウザが表示後に送る。
  * 記録の成否は閲覧者に関係しないので、応答を待たせない。
@@ -37,6 +46,8 @@ async function postView(c: Ctx) {
 export function registerProjectViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/projects/:id", getViewer);
   app.post("/api/app/projects/:id/view", postView);
+  app.get("/api/app/viewer/ideas/:id", getIdeaViewerRoute);
+  app.all("/api/app/viewer/ideas/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/projects/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/projects/:id/view", (c: Context) => c.body(null, 405));
 }

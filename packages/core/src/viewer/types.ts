@@ -17,3 +17,14 @@ export type ProjectViewer = {
 export const ANONYMOUS_PROJECT_VIEWER: ProjectViewer = {
   userId: null, isOwner: false, canEdit: false, isFavorited: false, isSubscribed: false, defaultCommentBodyFormat: "markdown", scanFindings: null,
 };
+
+/** アイデアのページのうち、閲覧者によって変わる部分（ProjectViewer と同じ理由でブラウザが後から取る） */
+export type IdeaViewer = {
+  userId: string | null;
+  /** 作者か管理者（編集・状態の変更・コメントの削除ができる） */
+  canManage: boolean;
+  isLiked: boolean;
+  defaultCommentBodyFormat: "markdown" | "plaintext" | "pukiwiki";
+};
+
+export const ANONYMOUS_IDEA_VIEWER: IdeaViewer = { userId: null, canManage: false, isLiked: false, defaultCommentBodyFormat: "markdown" };

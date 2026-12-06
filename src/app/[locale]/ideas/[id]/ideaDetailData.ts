@@ -92,7 +92,8 @@ export interface GetIdeaDetailOptions {
   locale?: string;
 }
 
-export async function getIdeaDetail(id: string, userId?: string, options: GetIdeaDetailOptions = {}) {
+/** 閲覧者によって変わる値（いいね済みか等）は読まない。ページの HTML を誰が見ても同じにするため */
+export async function getIdeaDetail(id: string, options: GetIdeaDetailOptions = {}) {
   const d1 = await getD1();
   const db = getDb(d1);
 
@@ -127,11 +128,8 @@ export async function getIdeaDetail(id: string, userId?: string, options: GetIde
   // 以降は slug ではなく実体の id で引く
   const postId = ideaDataResult.id;
 
-  const [likesData, userLike, ideaTagsResult] = await Promise.all([
+  const [likesData, ideaTagsResult] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(favorites).where(eq(favorites.postId, postId)).get(),
-    userId
-      ? db.select().from(favorites).where(and(eq(favorites.postId, postId), eq(favorites.userId, userId))).get()
-      : null,
     db.select({ tag: sql<string>`tag` }).from(sql`idea_tags`).where(sql`idea_id = ${postId}`).all(),
   ]);
 
@@ -209,7 +207,6 @@ export async function getIdeaDetail(id: string, userId?: string, options: GetIde
     ideaData,
     display,
     initialCount: likesData?.count || 0,
-    initialLiked: !!userLike,
     comments,
     totalCommentThreads,
     resolvedProjects,

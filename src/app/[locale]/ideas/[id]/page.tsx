@@ -1,18 +1,17 @@
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Avatar from "@mui/material/Avatar";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import LinkButton from "@/components/ui/LinkButton";
-import IdeaLikeButton from "@/components/idea/IdeaLikeButton";
 import IdeaDetailCard from "@/components/idea/IdeaDetailCard";
 import IdeaOwnerActions from "@/components/idea/IdeaOwnerActions";
 import IdeaStatusControl from "@/components/idea/IdeaStatusControl";
 import ShareMenuButton from "@/components/ui/ShareMenuButton";
 import DescriptionRenderer from "@/components/ui/DescriptionRenderer";
-import TranslatedDescription from "@/components/project/TranslatedDescription";
+import { IdeaViewerProvider, ManagerSwitch, SignedInOnly } from "@/components/idea/viewer/IdeaViewer";
+import { ViewerIdeaLikeButton, IdeaTranslatedDescription } from "@/components/idea/viewer/IdeaViewerParts";
 import { formatDate } from "@modparks/core/utils/format";
 import DateTimeTooltip from "@/components/ui/DateTimeTooltip";
 import { Link } from "@/lib/i18n/routing";
@@ -26,24 +25,17 @@ import ReportDialog from "@/components/project/ReportDialog";
 import ProjectTagBadge from "@/components/project/ProjectTagBadge";
 import LoaderBadgeList from "@/components/project/LoaderBadgeList";
 import McVersionBadgeList from "@/components/project/McVersionBadgeList";
-import { isAdminSession } from "@/lib/auth/roles";
 
 /** 見出し下のバッジ列で展開するMCバージョン数。超過分は「+N」に畳む */
 const MC_VERSION_VISIBLE_COUNT = 5;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { id, locale } = await params;
-  const [idea, session] = await Promise.all([
-    getIdeaMeta(id),
-    auth(),
-  ]);
-
+  const idea = await getIdeaMeta(id);
   if (!idea) return { title: "Not Found", robots: { index: false, follow: false } };
 
-  const isOwner = session?.user?.id === idea.authorId;
-  const isViewable = idea.visibility === "public" || idea.visibility === "unlisted" || isOwner;
-
-  if (!isViewable) return { title: "Not Found", robots: { index: false, follow: false } };
+  // 下書き・非公開は誰が見てもメタ情報を出さない（ページの HTML を閲覧者で変えないため）
+  if (idea.visibility !== "public" && idea.visibility !== "unlisted") return { title: "Not Found", robots: { index: false, follow: false } };
 
   const title = idea.title;
   const description = idea.content.length > 150 ? idea.content.substring(0, 150) + "..." : idea.content;
@@ -73,21 +65,18 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
   setRequestLocale(locale);
   const tIdea = await getTranslations("Idea");
   const tNav = await getTranslations("Nav");
-  const session = await auth();
 
   const commentsLimit = Math.max(parseInt(commentsLimitStr as string) || COMMENTS_PAGE_SIZE, COMMENTS_PAGE_SIZE);
 
   const { getAvailableTags, getAvailablePlatforms } = await import("@/lib/queries/masterData");
   const [detail, availableTags, availablePlatforms] = await Promise.all([
-    getIdeaDetail(id, session?.user?.id, { commentsLimit, locale }),
+    getIdeaDetail(id, { commentsLimit, locale }),
     getAvailableTags(),
     getAvailablePlatforms(),
   ]);
   if (!detail) return notFound();
 
-  const { ideaData, display, initialCount, initialLiked, comments, totalCommentThreads, resolvedProjects } = detail;
-  const canManage =
-    !!session?.user && (session.user.id === ideaData.authorId || isAdminSession(session));
+  const { ideaData, display, initialCount, comments, totalCommentThreads, resolvedProjects } = detail;
 
   let parsedMcVersions: string[] = [];
   try {
@@ -100,6 +89,7 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
   } catch {}
 
   return (
+    <IdeaViewerProvider ideaId={ideaData.id}>
     <Container maxWidth="md" sx={{ pt: 1, pb: 3, px: { xs: 2, sm: 3 } }}>
       <Breadcrumb items={[{ label: tNav("ideas"), href: "/ideas" }, { label: ideaData.title }]} />
 
@@ -124,7 +114,7 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
             </Box>
           </Link>
           <Box sx={{ flexGrow: 1 }} />
-          {canManage && (
+          <ManagerSwitch manager={
             <IdeaOwnerActions
               ideaId={id}
               initialTitle={ideaData.title}
@@ -137,7 +127,7 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
               availableTags={availableTags}
               availablePlatforms={availablePlatforms}
             />
-          )}
+          } />
         </Box>
 
         <Typography
@@ -160,7 +150,7 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
 
         <Box sx={{ mb: 4 }}>
           {display ? (
-            <TranslatedDescription
+            <IdeaTranslatedDescription
               postId={ideaData.id}
               locale={locale}
               original={{ body: ideaData.content, format: ideaData.contentFormat }}
@@ -168,7 +158,6 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
               state={display.state}
               stale={display.stale}
               canTranslate={display.canTranslate}
-              isLoggedIn={!!session?.user?.id}
             />
           ) : (
             <DescriptionRenderer content={ideaData.content} format={ideaData.contentFormat} />
@@ -185,11 +174,11 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <IdeaLikeButton ideaId={id} initialCount={initialCount} initialLiked={initialLiked} isLoggedIn={!!session} variant="icon" />
+            <ViewerIdeaLikeButton ideaId={id} initialCount={initialCount} variant="icon" />
             <ShareMenuButton url={`${SITE_URL}/ideas/${id}`} title={ideaData.title} />
-            {session?.user && session.user.id !== ideaData.authorId && (
+            <SignedInOnly exceptAuthorId={ideaData.authorId}>
               <ReportDialog targetType="idea" targetId={id} />
-            )}
+            </SignedInOnly>
           </Box>
           <Box
             sx={{
@@ -200,14 +189,12 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
               justifyContent: { xs: "flex-start", sm: "flex-end" },
             }}
           >
-            {session?.user && ideaData.status !== "fulfilled" && (
-              <LinkButton variant="contained" size="small" href={`/projects/new?ideaId=${id}`} sx={{ whiteSpace: "nowrap" }}>
+            {ideaData.status !== "fulfilled" && (
+              <SignedInOnly><LinkButton variant="contained" size="small" href={`/projects/new?ideaId=${id}`} sx={{ whiteSpace: "nowrap" }}>
                 {tIdea("createProject")}
-              </LinkButton>
+              </LinkButton></SignedInOnly>
             )}
-            {canManage ? (
-              <IdeaStatusControl ideaId={id} initialStatus={ideaData.status} />
-            ) : (
+            <ManagerSwitch manager={<IdeaStatusControl ideaId={id} initialStatus={ideaData.status} />} others={
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                 {tIdea("statusLabel", {
                   status:
@@ -218,7 +205,7 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
                       : tIdea("status.resolved"),
                 })}
               </Typography>
-            )}
+            } />
           </Box>
         </Box>
       </IdeaDetailCard>
@@ -230,10 +217,8 @@ export default async function IdeaDetailPage({ params, searchParams }: IdeaDetai
         comments={comments}
         totalCommentThreads={totalCommentThreads}
         commentsLimit={commentsLimit}
-        currentUserId={session?.user?.id}
-        isLoggedIn={!!session?.user}
-        canManage={canManage}
       />
     </Container>
+    </IdeaViewerProvider>
   );
 }

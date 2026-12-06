@@ -1,12 +1,12 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IdeaCommentForm from "@/components/idea/IdeaCommentForm";
 import IdeaCommentItem from "@/components/idea/IdeaCommentItem";
 import type { IdeaDetail } from "./ideaDetailData";
-import { getDatabase } from "@/lib/db";
-import { userSettings } from "@modparks/core/db/schema";
-import { eq } from "drizzle-orm";
+import { useIdeaViewer } from "@/components/idea/viewer/IdeaViewer";
 import LinkButton from "@/components/ui/LinkButton";
 
 type Props = {
@@ -14,32 +14,20 @@ type Props = {
   comments: IdeaDetail["comments"];
   totalCommentThreads: number;
   commentsLimit: number;
-  currentUserId?: string;
-  isLoggedIn: boolean;
-  canManage: boolean;
 };
 
-export default async function IdeaComments({ ideaId, comments, totalCommentThreads, commentsLimit, currentUserId, isLoggedIn, canManage }: Props) {
-  const tComment = await getTranslations("Comment");
-  let defaultCommentBodyFormat = "markdown";
-
-  if (isLoggedIn && currentUserId) {
-    const db = await getDatabase();
-    const settingsRecord = await db
-      .select({ defaultCommentBodyFormat: userSettings.defaultCommentBodyFormat })
-      .from(userSettings)
-      .where(eq(userSettings.userId, currentUserId))
-      .get();
-    if (settingsRecord?.defaultCommentBodyFormat) {
-      defaultCommentBodyFormat = settingsRecord.defaultCommentBodyFormat;
-    }
-  }
+/** 閲覧者によって変わる部分（投稿欄・編集と削除の可否）は、ブラウザが API から取った値で出し分ける */
+export default function IdeaComments({ ideaId, comments, totalCommentThreads, commentsLimit }: Props) {
+  const tComment = useTranslations("Comment");
+  const { userId, canManage, defaultCommentBodyFormat } = useIdeaViewer();
+  const currentUserId = userId ?? undefined;
+  const isLoggedIn = !!userId;
 
   return (
     <Box>
       {isLoggedIn ? (
         <Box sx={{ mb: 4 }}>
-          <IdeaCommentForm ideaId={ideaId} commentsCount={totalCommentThreads} defaultCommentBodyFormat={defaultCommentBodyFormat} />
+          <IdeaCommentForm key={defaultCommentBodyFormat} ideaId={ideaId} commentsCount={totalCommentThreads} defaultCommentBodyFormat={defaultCommentBodyFormat} />
         </Box>
       ) : (
         <>
