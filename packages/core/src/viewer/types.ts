@@ -12,10 +12,15 @@ export type ProjectViewer = {
   defaultCommentBodyFormat: "markdown" | "plaintext" | "pukiwiki";
   /** バージョンのページで、編集できる閲覧者にだけ返すスキャンの検出内容（他の閲覧者には null） */
   scanFindings: string | null;
+  /**
+   * プロジェクトの最終更新（ミリ秒）。書き出した HTML より新しければ、ブラウザが本文を取り直す。
+   * 取れるまでの既定値では null（比べない）
+   */
+  updatedAt: number | null;
 };
 
 export const ANONYMOUS_PROJECT_VIEWER: ProjectViewer = {
-  userId: null, isOwner: false, canEdit: false, isFavorited: false, isSubscribed: false, defaultCommentBodyFormat: "markdown", scanFindings: null,
+  userId: null, isOwner: false, canEdit: false, isFavorited: false, isSubscribed: false, defaultCommentBodyFormat: "markdown", scanFindings: null, updatedAt: null,
 };
 
 /** アイデアのページのうち、閲覧者によって変わる部分（ProjectViewer と同じ理由でブラウザが後から取る） */

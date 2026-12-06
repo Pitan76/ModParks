@@ -12,7 +12,7 @@ import { SITE_URL } from "@modparks/core/config";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, projectSchema } from "@/lib/seo/schema";
 import { redirect } from "@/lib/i18n/routing";
-import ProjectDetailView from "./ProjectDetailView";
+import ProjectDetailLive from "./ProjectDetailLive";
 import ProjectDetailShell from "./ProjectDetailShell";
 import { listedProjectSlugs } from "@modparks/core/pages/public/staticPaths";
 
@@ -74,7 +74,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   return (
     <>
       {structuredData && <JsonLd data={structuredData} />}
-      <ProjectDetailView
+      <ProjectDetailLive
         data={data}
         locale={locale}
         recipesContent={<ProjectRecipes projectId={p.id} projectSlug={p.slug} namespaces={p.recipeNamespaces} settings={p.recipeSettings} />}

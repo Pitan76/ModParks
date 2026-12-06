@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import { useTranslations } from "next-intl";
 import type { ProjectDetailData } from "@modparks/core/pages/public/projectDetail";
-import { ProjectViewerProvider, EditorOnly, HiddenFromOwner } from "@/components/project/viewer/ProjectViewer";
+import { ProjectViewerProvider, EditorOnly, HiddenFromOwner, type ViewerFreshness } from "@/components/project/viewer/ProjectViewer";
 import { ViewerProjectHeader, ViewerProjectTabs, ViewerProjectComments, ViewerProjectInfoBox, ViewerTranslatedDescription } from "@/components/project/viewer/ProjectViewerParts";
 import ProjectMediaCarousel from "@/components/project/ProjectMediaCarousel";
 import ProjectVersionsTable from "@/components/project/ProjectVersionsTable";
@@ -22,9 +22,11 @@ const TWO_COLUMN_MIN_WIDTH = 700;
  * プロジェクト詳細ページの本文。ビルド時のデータでも、HTML の無いページで API から取ったデータでも同じ見た目で描く。
  * レシピと広告はサーバーでしか組めないため、ビルド時のページだけが差し込む。
  */
-export default function ProjectDetailView({ data, locale, recipesContent, sidebarAd }: {
+export default function ProjectDetailView({ data, locale, recipesContent, sidebarAd, freshness }: {
   data: ProjectDetailData;
   locale: string;
+  /** 書き出した HTML から描くときだけ渡す（ProjectDetailLive） */
+  freshness?: ViewerFreshness;
   recipesContent?: ReactNode;
   sidebarAd?: ReactNode;
 }) {
@@ -33,7 +35,7 @@ export default function ProjectDetailView({ data, locale, recipesContent, sideba
 
   return (
   // 還元の配分スコアに使う閲覧数は、公開プロジェクトのみブラウザから記録する（関係者は API 側で除く）
-  <ProjectViewerProvider projectId={p.id} recordView={p.visibility === "public"}>
+  <ProjectViewerProvider projectId={p.id} recordView={p.visibility === "public"} freshness={freshness}>
   <Container maxWidth="lg" sx={{ pt: 1, pb: 3, px: { xs: 2, sm: 3 }, containerType: "inline-size" }}>
     {/* 左のナビゲーションサイドバーの開閉で使える幅が変わるため、
         ビューポート幅ではなくコンテナクエリで段組みを切り替える */}

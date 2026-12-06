@@ -5,6 +5,7 @@ import { isAdminUser } from "@modparks/core/auth/roles";
 import { findProjectPostById } from "@modparks/core/queries/post";
 import { checkRateLimit } from "@modparks/core/rate-limit";
 import { incrementMetric, resolveViewerTier } from "@modparks/core/services/rewardMetrics";
+import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
 import { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer } from "./types";
 
 export { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer };
@@ -18,13 +19,16 @@ async function scanFindingsOf(db: Database, projectId: string, versionId: string
 }
 
 /**
- * 未ログインのお気に入りはブラウザの Cookie にあるため、ここでは見ない。プロジェクトが無ければ null
+ * 未ログインのお気に入りはブラウザの Cookie にあるため、ここでは見ない。
+ * 無いプロジェクトと、編集できない閲覧者から見た下書き・非公開は null（書き出した HTML をブラウザが隠す）
  * @param versionId バージョンのページから呼ぶときに渡す（スキャンの検出内容を添える）
  */
 export async function getProjectViewer(db: Database, projectId: string, userId: string | null, versionId?: string): Promise<ProjectViewer | null> {
   const project = await findProjectPostById(db, projectId);
   if (!project) return null;
-  if (!userId) return ANONYMOUS_PROJECT_VIEWER;
+  const listed = isListedVisibility(project.visibility);
+  const updatedAt = project.updatedAt.getTime();
+  if (!userId) return listed ? { ...ANONYMOUS_PROJECT_VIEWER, updatedAt } : null;
 
   const [favorite, subscription, member, settings, isAdmin] = await Promise.all([
     db.select({ id: favorites.postId }).from(favorites).where(and(eq(favorites.postId, projectId), eq(favorites.userId, userId))).get(),
@@ -36,8 +40,9 @@ export async function getProjectViewer(db: Database, projectId: string, userId: 
   ]);
   const isOwner = project.authorId === userId;
   const canEdit = isOwner || !!member || isAdmin;
+  if (!listed && !canEdit) return null;
   return {
-    userId, isOwner, canEdit,
+    userId, isOwner, canEdit, updatedAt,
     isFavorited: !!favorite, isSubscribed: !!subscription, defaultCommentBodyFormat: settings?.format ?? "markdown",
     scanFindings: canEdit ? await scanFindingsOf(db, projectId, versionId) : null,
   };
