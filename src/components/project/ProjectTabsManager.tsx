@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { ReactNode, SyntheticEvent } from "react";
 import Box from "@mui/material/Box";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations } from "next-intl";
 
 export type ProjectTabsManagerProps = {
@@ -54,16 +54,14 @@ const ProjectTabsManager = ({
 }: ProjectTabsManagerProps) => {
   const t = useTranslations("Project");
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const pathname = usePathname();
   
   const hasMedia = !!mediaContent;
-  const tabParam = searchParams?.get("tab") || null;
-  const [tab, setTab] = useState(getTabFromParam(tabParam, recipesEnabled, hasMedia));
-
-  useEffect(() => {
-    setTab(getTabFromParam(tabParam, recipesEnabled, hasMedia));
-  }, [tabParam, recipesEnabled, hasMedia]);
+  const tabParam = searchParams.get("tab");
+  // 押されたタブを優先し、未操作なら URL の ?tab に従う（HTML 生成時は説明タブ）
+  const [picked, setPicked] = useState<number | null>(null);
+  const tab = picked ?? getTabFromParam(tabParam, recipesEnabled, hasMedia);
 
   const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
     if (newValue === TAB_MANAGE) {
@@ -78,9 +76,9 @@ const ProjectTabsManager = ({
       return;
     }
     
-    setTab(newValue);
+    setPicked(newValue);
 
-    const params = new URLSearchParams(searchParams?.toString() || "");
+    const params = new URLSearchParams(window.location.search);
     if (newValue === TAB_FILES) params.set("tab", "files");
     else if (newValue === TAB_DEPENDENCIES) params.set("tab", "dependencies");
     else if (newValue === TAB_RECIPES) params.set("tab", "recipes");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import ProjectVersionsFilters from "./ProjectVersionsFilters";
 import ProjectVersionsDesktopTable from "./ProjectVersionsDesktopTable";
 import ProjectVersionsMobileList from "./ProjectVersionsMobileList";
@@ -49,9 +49,9 @@ const readNumberParam = (value: string | null | undefined, fallback: number, max
  * ページと表示件数はサイト共通の PaginationControls に合わせて URL で持つ。
  */
 const ProjectVersionsTable = ({ versions, projectSlug }: ProjectVersionsTableProps) => {
-  const searchParams = useSearchParams();
-  const limit = readNumberParam(searchParams?.get("limit"), DEFAULT_LIMIT, MAX_LIMIT);
-  const requestedPage = readNumberParam(searchParams?.get("page"), 1, Number.MAX_SAFE_INTEGER);
+  const searchParams = useLocationSearch();
+  const limit = readNumberParam(searchParams.get("limit"), DEFAULT_LIMIT, MAX_LIMIT);
+  const requestedPage = readNumberParam(searchParams.get("page"), 1, Number.MAX_SAFE_INTEGER);
 
   const state = useProjectVersions(versions);
   const buildMenu = useVersionMenu(projectSlug);
