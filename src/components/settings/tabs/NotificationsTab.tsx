@@ -10,7 +10,7 @@ import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import { updateNotificationPrefs } from "@/lib/http/viewerApi";
-import { NOTIFICATION_TYPES, normalizePrefs } from "@modparks/core/notifications/types";
+import { NOTIFICATION_TYPES, normalizePrefs, type NotificationType } from "@modparks/core/notifications/types";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
 import { useDirtyForm } from "@/lib/hooks/useDirtyForm";
 import StickySaveBar from "@/components/ui/StickySaveBar";
@@ -81,10 +81,10 @@ export default function NotificationsTab({ initialPrefs, initialWebhookUrl }: Pr
     }
   };
 
-  const toggle = (type: string) =>
+  const toggle = (type: NotificationType) =>
     form.setField("prefs", (prev) => ({
       ...prev,
-      [type]: !(prev as any)[type],
+      [type]: !prev[type],
     }));
 
   return (

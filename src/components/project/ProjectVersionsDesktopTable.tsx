@@ -110,7 +110,7 @@ export default function ProjectVersionsDesktopTable({ versions, projectSlug, ord
                   <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap", alignItems: "center" }}>
                     {version.parsedLoaders.map((l) => {
                       const info = getLoaderInfo(l);
-                      return <Chip key={l} label={info.name} size="small" color={info.color as any} icon={info.icon} sx={{ height: 22 }} />;
+                      return <Chip key={l} label={info.name} size="small" color={info.color} icon={info.icon} sx={{ height: 22 }} />;
                     })}
                     {version.parsedMcVersions.map((mc) => (
                       <Chip key={mc} label={mc} size="small" variant="outlined" sx={{ height: 22, borderColor: "divider", color: "text.secondary" }} />

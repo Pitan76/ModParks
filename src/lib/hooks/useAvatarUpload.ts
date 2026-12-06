@@ -1,3 +1,4 @@
+import { errorMessageOf } from "@/lib/errors/staleAction";
 import { useRef, useState } from "react";
 import { resizeImageFile } from "@/lib/utils/image";
 import { uploadFileToR2 } from "@/lib/utils/upload";
@@ -32,8 +33,8 @@ export function useAvatarUpload({ onUploaded, onError, errorMessages }: UseAvata
         uploadError: errorMessages?.upload,
       });
       onUploaded(publicUrl);
-    } catch (err: any) {
-      onError(err.message);
+    } catch (err) {
+      onError(errorMessageOf(err));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

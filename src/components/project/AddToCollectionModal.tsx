@@ -180,7 +180,7 @@ const AddToCollectionModal = ({ open, onClose, projectId, userId }: AddToCollect
             <FormSelect
               label={tProject("form.status")}
               value={newCollectionVisibility}
-              onChange={(e) => setNewCollectionVisibility(e.target.value as any)}
+              onChange={(e) => setNewCollectionVisibility(e.target.value as typeof newCollectionVisibility)}
               disabled={isPending}
               options={[
                 { value: "public", label: tCommon("visibility.public") },

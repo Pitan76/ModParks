@@ -57,7 +57,7 @@ export async function GET(
 
 
     // R2オブジェクトの body は ReadableStream なのでそのまま返せる
-    return new NextResponse(object.body as any, {
+    return new NextResponse(object.body, {
       headers,
     });
   } catch (err) {

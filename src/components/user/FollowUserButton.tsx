@@ -98,7 +98,7 @@ export default function FollowUserButton({ targetUsername, targetUserId, initial
     setDialogLoading(true);
     try {
       const users = await getFollowList(targetUsername, type);
-      setDialogUsers(users as any);
+      setDialogUsers(users);
     } catch (e) {
       console.error(e);
     } finally {
@@ -180,7 +180,7 @@ export default function FollowUserButton({ targetUsername, targetUserId, initial
               {dialogUsers.map((u) => (
                 <ListItem 
                   key={u.id} 
-                  component={RoutingLink as any} 
+                  component={RoutingLink} 
                   href={`/profile/${u.username}`} 
                   onClick={() => setDialogOpen(null)}
                   sx={{ color: "inherit", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } }}

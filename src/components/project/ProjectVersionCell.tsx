@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessageOf } from "@/lib/errors/staleAction";
 import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -39,8 +40,8 @@ export const ProjectVersionCell = ({
       } else {
         refresh();
       }
-    } catch (e: any) {
-      setError(e.message || "Import failed");
+    } catch (e) {
+      setError(errorMessageOf(e) || "Import failed");
     } finally {
       setImporting(false);
     }

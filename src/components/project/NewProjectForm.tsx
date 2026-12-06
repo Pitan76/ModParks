@@ -194,7 +194,7 @@ const NewProjectForm = ({
             <ActionRow align="center" wrap>
               <FormControl size="small" sx={{ flex: "1 1 120px" }}>
                 <InputLabel>{t("create.import.platform")}</InputLabel>
-                <Select value={importPlatform} label={t("create.import.platform")} onChange={(e) => setImportPlatform(e.target.value as any)}>
+                <Select value={importPlatform} label={t("create.import.platform")} onChange={(e) => setImportPlatform(e.target.value)}>
                   <MenuItem value="modrinth">Modrinth</MenuItem>
                   <MenuItem value="curseforge">CurseForge</MenuItem>
                 </Select>

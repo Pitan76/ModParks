@@ -16,7 +16,7 @@ const ProjectTagBadge = ({ tag, size = "small", variant = "filled", onClick, cli
 
   const getTagLabel = (tagStr: string) => {
     const key = tagStr.toLowerCase().replace(/[^a-z0-9_]/g, '_');
-    return tTags.has(key as any) ? tTags(key as any) : tagStr;
+    return tTags.has(key) ? tTags(key) : tagStr;
   };
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessageOf, isStaleServerActionError } from "@/lib/errors/staleAction";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Select from "@mui/material/Select";
@@ -88,13 +89,14 @@ export default function ProjectEditForm({ project, availableTags = [] }: Project
       setToast({ message: tManage("syncSuccess"), severity: "success" });
       // Server Action のときは暗黙に画面が取り直されていた。ダウンロード数の表示を更新するため
       refresh();
-    } catch (e: any) {
-      if (e.message?.includes("Failed to find Server Action") || e.message?.includes("UnrecognizedActionError")) {
+    } catch (e) {
+      const message = errorMessageOf(e);
+      if (isStaleServerActionError(e)) {
         setToast({ message: tError("common.reloading"), severity: "info" });
         setTimeout(() => window.location.reload(), 1500);
-      } else if (e.message?.includes("CF_API_KEY_MISSING")) {
+      } else if (message.includes("CF_API_KEY_MISSING")) {
         setToast({ message: tManage("apiKeyMissing"), severity: "error" });
-      } else if (e.message?.includes("CF_SLUG_NOT_FOUND")) {
+      } else if (message.includes("CF_SLUG_NOT_FOUND")) {
         setToast({ message: tError("project.cfSlugNotFound"), severity: "error" });
       } else {
         setToast({ message: tManage("syncError"), severity: "error" });
@@ -165,7 +167,7 @@ export default function ProjectEditForm({ project, availableTags = [] }: Project
               説明は別タブの ProjectDescriptionForm が持つのでここには出さない */}
           <ProjectFormFields
             error={error}
-            project={{ ...project, name: project.title, description: project.body } as any}
+            project={{ ...project, name: project.title, description: project.body }}
             availableTags={availableTags}
             withDescription={false}
             onChange={() => setDirty(true)}
