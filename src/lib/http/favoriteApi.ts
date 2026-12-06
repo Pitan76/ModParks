@@ -11,7 +11,8 @@ const COOKIE_NAME = "favorites";
 const MAX_COOKIE_FAVORITES = 50;
 const COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 365;
 
-function readCookieFavorites(): string[] {
+/** 未ログインのお気に入り（ページの表示で、お気に入り済みかを判定するのにも使う） */
+export function readCookieFavorites(): string[] {
   const raw = document.cookie.split("; ").find((part) => part.startsWith(`${COOKIE_NAME}=`))?.slice(COOKIE_NAME.length + 1);
   if (!raw) return [];
   try {

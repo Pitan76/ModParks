@@ -5,24 +5,18 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
+import { ProjectViewerProvider, EditorOnly, HiddenFromOwner } from "@/components/project/viewer/ProjectViewer";
+import { ViewerProjectHeader, ViewerProjectTabs, ViewerProjectComments, ViewerProjectInfoBox, ViewerTranslatedDescription } from "@/components/project/viewer/ProjectViewerParts";
 import { getDatabase } from "@/lib/db";
-import { after } from "next/server";
 import { getProjectBySlug } from "@/lib/actions/projectQuery";
 import { loadProjectDetailPageData } from "@/lib/queries/projectDetailPage";
 import { buildProjectDetailMetadata } from "@/lib/seo/projectDetailMetadata";
-import ProjectDetailHeader from "@/components/project/ProjectDetailHeader";
 import ProjectMediaCarousel from "@/components/project/ProjectMediaCarousel";
-import ProjectInfoBox from "@/components/project/ProjectInfoBox";
 import ProjectVersionsTable from "@/components/project/ProjectVersionsTable";
-import ProjectTabsManager from "@/components/project/ProjectTabsManager";
 import ProjectMediaTab from "@/components/project/ProjectMediaTab";
 import ProjectDependencies from "@/components/project/ProjectDependencies";
-import ProjectComments from "@/components/project/ProjectComments";
 import ProjectRecipes from "@/components/project/ProjectRecipes";
 import LinkButton from "@/components/ui/LinkButton";
-import { recordProjectView } from "@/lib/services/rewardMetrics";
-import { resolveClientIp } from "@/lib/rate-limit";
-import TranslatedDescription from "@/components/project/TranslatedDescription";
 import { resolveDisplayContent } from "@modparks/core/translation/display";
 import { toPlainDescription } from "@modparks/core/utils/plainText";
 import AdSlot from "@/components/ads/AdSlot";
@@ -49,45 +43,21 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const [project, session] = await Promise.all([
-    getProjectBySlug(slug),
-    auth(),
-  ]);
-
+  const project = await getProjectBySlug(slug);
   if (!project) notFound();
   
   if (project.redirectSlug) {
     redirect({ href: `/projects/${project.redirectSlug}`, locale: locale });
   }
 
-  const isOwner = session?.user?.id === project.authorId;
-
-  // private や draft の場合は作者以外には 404 を返す
-  if (!isOwner && (project.visibility === "private" || project.visibility === "draft")) {
-    notFound();
+  // private や draft の場合は作者以外には 404 を返す。公開ページはセッションを読まない（誰が見ても同じ HTML にするため）
+  if (project.visibility === "private" || project.visibility === "draft") {
+    const session = await auth();
+    if (session?.user?.id !== project.authorId) notFound();
   }
 
   const db = await getDatabase();
-  const {
-    favoritesCount,
-    isFavorited,
-    dependencies,
-    dependents,
-    isSubscribed,
-    media,
-    featuredMedia,
-    membership,
-    settingsRecord,
-  } = await loadProjectDetailPageData(db, project, session);
-
-  // 還元の配分スコアに使う閲覧数。公開プロジェクトのみ、関係者を除いて数える
-  if (project.visibility === "public") {
-    // IP はレンダリング中に解決する。after() の中では headers() を読めない
-    const clientIp = await resolveClientIp();
-    after(() => recordProjectView(db, project.id, isOwner || !!membership, clientIp));
-  }
-
-  if (!project) notFound();
+  const { favoritesCount, dependencies, dependents, media, featuredMedia } = await loadProjectDetailPageData(db, project);
 
   // 表示ロケールの訳文があれば差し替える。cached はここでは原文のまま返り、
   // 閲覧者の操作でクライアント側に差し込まれる（§9 の索引方針）
@@ -98,8 +68,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   // タイトルは訳さないので原文のまま。本文だけ表示側で切り替える
   const p = project;
   const t = await getTranslations("Project");
-
-  const canEdit = isOwner;
 
   // ダウンロード数の合算 (ローカル + 外部) はデータベースの totalDownloads を利用する
 
@@ -123,6 +91,8 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
     : null;
 
   return (
+    // 還元の配分スコアに使う閲覧数は、公開プロジェクトのみブラウザから記録する（関係者は API 側で除く）
+    <ProjectViewerProvider projectId={p.id} recordView={p.visibility === "public"}>
     <Container maxWidth="lg" sx={{ pt: 1, pb: 3, px: { xs: 2, sm: 3 }, containerType: "inline-size" }}>
       {structuredData && <JsonLd data={structuredData} />}
       {/* 左のナビゲーションサイドバーの開閉で使える幅が変わるため、
@@ -141,20 +111,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         {/* ---- 左カラム: プロジェクト情報 ---- */}
         <Box sx={{ minWidth: 0, maxWidth: "100%" }}>
           
-          <ProjectDetailHeader 
-            project={p} 
-            canEdit={canEdit} 
-            isLoggedIn={!!session?.user}
-            currentUserId={session?.user?.id}
-            isFavorited={isFavorited}
-            favoritesCount={favoritesCount}
-            isSubscribed={isSubscribed}
-          />
+          <ViewerProjectHeader project={p} favoritesCount={favoritesCount} />
 
           <ProjectMediaCarousel items={featuredMedia.map((m) => ({ id: m.id, url: m.url, caption: m.caption }))} />
 
-          <ProjectTabsManager
-            canEdit={canEdit}
+          <ViewerProjectTabs
             manageHref={`/projects/${p.slug}/edit`}
             issueTrackerUrl={p.issueTrackerUrl}
             recipesEnabled={p.recipesEnabled}
@@ -170,7 +131,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
             }
             descriptionContent={
               <Box>
-                <TranslatedDescription
+                <ViewerTranslatedDescription
                   postId={p.id}
                   locale={locale}
                   original={{ body: p.body, format: p.bodyFormat }}
@@ -180,7 +141,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                   state={display.state}
                   stale={display.stale}
                   canTranslate={display.canTranslate}
-                  isLoggedIn={!!session?.user?.id}
                 />
               </Box>
             }
@@ -190,7 +150,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>
                     {t("versions")}
                   </Typography>
-                  {canEdit && (
+                  <EditorOnly>
                     <LinkButton
                       variant="contained"
                       startIcon={<AddIcon />}
@@ -199,7 +159,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                     >
                       {t("header.addVersion")}
                     </LinkButton>
-                  )}
+                  </EditorOnly>
                 </Box>
 
                 {p.versions.length > 0 ? (
@@ -215,12 +175,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           />
 
           {p.commentsEnabled && (
-            <ProjectComments 
-              projectSlug={p.slug} 
-              isLoggedIn={!!session?.user} 
-              currentUserId={session?.user?.id} 
-              defaultCommentBodyFormat={settingsRecord?.defaultCommentBodyFormat || "markdown"}
-            />
+            <ViewerProjectComments projectSlug={p.slug} />
           )}
         </Box>
 
@@ -236,17 +191,18 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               },
             }}
           >
-            <ProjectInfoBox project={p} isAuthenticated={!!session?.user} />
+            <ViewerProjectInfoBox project={p} />
             {/* 作者本人には自分のページの広告を出さない（自己クリックによる
                 無効トラフィック扱いを避けるため） */}
-            {!isOwner && (
+            <HiddenFromOwner>
               <Box sx={{ mt: 3, display: { xs: "none", sm: "block" } }}>
                 <AdSlot slot="project-sidebar" minHeight={250} />
               </Box>
-            )}
+            </HiddenFromOwner>
           </Box>
         </Box>
       </Box>
     </Container>
+    </ProjectViewerProvider>
   );
 }
