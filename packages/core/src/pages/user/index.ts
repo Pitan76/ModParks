@@ -1,4 +1,6 @@
 import * as forms from "./forms";
+import { dashboardPage } from "./dashboard";
+import * as manage from "./manage";
 
 /** ページ名と表示データの対応。/api/app/pages/:page の :page になる */
 export const USER_PAGES = {
@@ -7,6 +9,9 @@ export const USER_PAGES = {
   importProjects: forms.importProjectsPage,
   newIdea: forms.newIdeaPage,
   newVersion: forms.newVersionPage,
+  dashboard: dashboardPage,
+  manageProjects: manage.manageProjectsPage,
+  manageIdeas: manage.manageIdeasPage,
 };
 
 export type UserPageName = keyof typeof USER_PAGES;

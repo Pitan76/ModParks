@@ -11,7 +11,8 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import ReplyIcon from "@mui/icons-material/Reply";
 import { useTranslations } from "next-intl";
 import { updateIdeaComment, deleteIdeaComment, createIdeaComment } from "@/lib/http/ideaApi";
-import { Link, useRouter } from "@/lib/i18n/routing";
+import { Link } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import TranslatableCommentBody from "@/components/comment/TranslatableCommentBody";
 import CommentForm from "@/components/ui/CommentForm";
 import ReportDialog from "@/components/project/ReportDialog";
@@ -39,7 +40,7 @@ interface IdeaCommentItemProps extends IdeaCommentData {
 export default function IdeaCommentItem(props: IdeaCommentItemProps) {
   const { id, content, contentFormat, createdAt, updatedAt, authorName, authorAvatar, authorUsername, canEdit, canDelete, ideaId, isLoggedIn, replies = [] } = props;
   const t = useTranslations("Comment");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [editing, setEditing] = useState(false);
   const [replying, setReplying] = useState(false);
   const [pending, setPending] = useState(false);
@@ -59,7 +60,7 @@ export default function IdeaCommentItem(props: IdeaCommentItemProps) {
       return false;
     }
     setEditing(false);
-    router.refresh();
+    refresh();
   };
 
   const handleDelete = async () => {
@@ -67,7 +68,7 @@ export default function IdeaCommentItem(props: IdeaCommentItemProps) {
     setPending(true);
     const result = await deleteIdeaComment(id);
     if (result?.error) { setPending(false); return; }
-    router.refresh();
+    refresh();
   };
 
   return (
@@ -140,7 +141,7 @@ export default function IdeaCommentItem(props: IdeaCommentItemProps) {
                 fd.set("parentId", id);
                 await createIdeaComment(ideaId, fd);
                 setReplying(false);
-                router.refresh();
+                refresh();
               }}
               onCancel={() => setReplying(false)}
               size="small"

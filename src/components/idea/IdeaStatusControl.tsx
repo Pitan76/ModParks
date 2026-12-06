@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import FormControl from "@mui/material/FormControl";
@@ -16,7 +16,7 @@ interface IdeaStatusControlProps {
 }
 
 export default function IdeaStatusControl({ ideaId, initialStatus }: IdeaStatusControlProps) {
-  const router = useRouter();
+  const refresh = useRefreshData();
   const tIdea = useTranslations("Idea");
   const [pending, setPending] = useState(false);
 
@@ -27,7 +27,7 @@ export default function IdeaStatusControl({ ideaId, initialStatus }: IdeaStatusC
     setPending(true);
     const result = await updateIdeaStatus(ideaId, newStatus);
     if (!result?.error) {
-      router.refresh();
+      refresh();
     }
     setPending(false);
   };

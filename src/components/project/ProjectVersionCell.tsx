@@ -7,7 +7,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Typography from "@mui/material/Typography";
 import DownloadIcon from "@mui/icons-material/Download";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { importGithubRelease } from "@/lib/http/versionApi";
 
 type ProjectVersionCellProps = {
@@ -23,7 +23,7 @@ export const ProjectVersionCell = ({
   latestVersionNumber,
 }: ProjectVersionCellProps) => {
   const t = useTranslations("Project.batch");
-  const router = useRouter();
+  const refresh = useRefreshData();
   
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export const ProjectVersionCell = ({
       if ("error" in res && res.error) {
         setError(res.error);
       } else {
-        router.refresh();
+        refresh();
       }
     } catch (e: any) {
       setError(e.message || "Import failed");

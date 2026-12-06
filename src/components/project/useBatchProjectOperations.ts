@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { batchUpdateProjectStatus, batchDeleteProjects } from "@/lib/http/projectBatchApi";
 import { batchModifyProjectMcVersions, type BatchMcVersionResult } from "@/lib/http/projectBatchApi";
 import { batchUpdateProjectSettings, type BatchProjectSettingsUpdates } from "@/lib/http/projectBatchApi";
@@ -24,7 +24,7 @@ type ProjectForManagement = {
  * 状態とハンドラをまとめたフック。表示（BatchProjectOperationsClient）から手順を切り離す。
  */
 export function useBatchProjectOperations(projects: ProjectForManagement[]) {
-  const router = useRouter();
+  const refresh = useRefreshData();
   const t = useTranslations("Project.batch");
   const tCommon = useTranslations("Common");
 
@@ -55,7 +55,7 @@ export function useBatchProjectOperations(projects: ProjectForManagement[]) {
     try {
       await batchUpdateProjectStatus(Array.from(selected), status);
       setSelected(new Set());
-      router.refresh();
+      refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("statusUpdateError"));
     } finally {
@@ -72,7 +72,7 @@ export function useBatchProjectOperations(projects: ProjectForManagement[]) {
       await batchDeleteProjects(Array.from(selected));
       setSelected(new Set());
       setDeleteDialogOpen(false);
-      router.refresh();
+      refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("deleteError"));
     } finally {
@@ -99,7 +99,7 @@ export function useBatchProjectOperations(projects: ProjectForManagement[]) {
       }
       setMcVersionResult(res.data);
       setSelected(new Set());
-      router.refresh();
+      refresh();
       return true;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("statusUpdateError"));
@@ -120,7 +120,7 @@ export function useBatchProjectOperations(projects: ProjectForManagement[]) {
         return false;
       }
       setSelected(new Set());
-      router.refresh();
+      refresh();
       return true;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("statusUpdateError"));

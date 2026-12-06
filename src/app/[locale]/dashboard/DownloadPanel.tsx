@@ -11,7 +11,7 @@ import TrendChart from "@/components/charts/TrendChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import RankedBarChart from "@/components/charts/RankedBarChart";
 import { bucketize, bucketLabel, sumSeries, GRANULARITIES, type Granularity } from "@/components/charts/metricBuckets";
-import type { DailyMetricPoint, ProjectSeries } from "@/lib/queries/dashboardMetrics";
+import type { DailyMetricPoint, ProjectSeries } from "@modparks/core/queries/dashboardMetrics";
 
 type Props = {
   trend: DailyMetricPoint[];

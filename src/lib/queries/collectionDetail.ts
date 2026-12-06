@@ -2,7 +2,7 @@ import { getDatabase } from "@/lib/db";
 import { collections, collectionItems, posts, projects, users, userProfiles, projectTags } from "@modparks/core/db/schema";
 import { eq, desc, inArray, getTableColumns } from "drizzle-orm";
 import { toProjectPost } from "@modparks/core/queries/postRow";
-import { translatedBodyPreview, translatedTitle } from "@/lib/queries/translatedColumns";
+import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/translatedColumns";
 
 /**
  * コレクションの詳細。非公開なら所有者にだけ返す。

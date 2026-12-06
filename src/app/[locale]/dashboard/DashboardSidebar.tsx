@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
@@ -8,7 +10,9 @@ import Typography from "@mui/material/Typography";
 import CommentIcon from "@mui/icons-material/Comment";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import type { DashboardData } from "./dashboardData";
+import type { UserPageData } from "@modparks/core/pages/user";
+
+type DashboardData = UserPageData<"dashboard">;
 import { Link } from "@/lib/i18n/routing";
 
 type Props = {
@@ -17,8 +21,8 @@ type Props = {
   topFavorites: DashboardData["topFavorites"];
 };
 
-export default async function DashboardSidebar({ locale, latestComments, topFavorites }: Props) {
-  const t = await getTranslations("Dashboard");
+export default function DashboardSidebar({ locale, latestComments, topFavorites }: Props) {
+  const t = useTranslations("Dashboard");
 
   return (
     <Grid size={{ xs: 12, lg: 4 }}>

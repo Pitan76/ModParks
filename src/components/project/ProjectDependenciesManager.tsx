@@ -31,7 +31,7 @@ import type { DependencyType } from "@modparks/core/dependencies/types";
 import type { DependencyProjectSummary } from "@modparks/core/dependencies/entryTypes";
 import { isActionError, type ActionResult } from "@modparks/core/actionResult";
 import { isStaleServerActionError } from "@/lib/errors/staleAction";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 
 type PlatformOption = { slug: string; name: string };
@@ -63,7 +63,7 @@ const ProjectDependenciesManager = ({ projectId, dependencies, availablePlatform
   const [depLoaders, setDepLoaders] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ message: string; severity: "success" | "error" } | null>(null);
-  const router = useRouter();
+  const refresh = useRefreshData();
   const t = useTranslations("Project.dependencies");
   const tError = useTranslations("ServerErrors");
 
@@ -108,7 +108,7 @@ const ProjectDependenciesManager = ({ projectId, dependencies, availablePlatform
       setExtName("");
       setExtUrl("");
       setDepLoaders([]);
-      router.refresh();
+      refresh();
     }
     setLoading(false);
   };
@@ -116,7 +116,7 @@ const ProjectDependenciesManager = ({ projectId, dependencies, availablePlatform
   const handleRemove = async (depId: string) => {
     setLoading(true);
     if (await runAction(() => removeProjectDependency(depId), t("removeSuccess"))) {
-      router.refresh();
+      refresh();
     }
     setLoading(false);
   };

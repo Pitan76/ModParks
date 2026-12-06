@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
@@ -15,7 +17,9 @@ import FolderIcon from "@mui/icons-material/Folder";
 import LightbulbIcon from "@mui/icons-material/Lightbulb";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import LinkButton from "@/components/ui/LinkButton";
-import type { DashboardData } from "./dashboardData";
+import type { UserPageData } from "@modparks/core/pages/user";
+
+type DashboardData = UserPageData<"dashboard">;
 import { getProjectStatusColor, getIdeaStatusColor } from "./statusColors";
 import { tableContainerSx, tableHeadSx, tableRootSx } from "@/components/ui/tableStyles";
 import { Link } from "@/lib/i18n/routing";
@@ -53,10 +57,10 @@ type Props = {
   myIdeas: DashboardData["myIdeas"];
 };
 
-export default async function DashboardMain({ locale, recentProjects, myIdeas }: Props) {
-  const t = await getTranslations("Dashboard");
-  const tNav = await getTranslations("Nav");
-  const tCommon = await getTranslations("Common");
+export default function DashboardMain({ locale, recentProjects, myIdeas }: Props) {
+  const t = useTranslations("Dashboard");
+  const tNav = useTranslations("Nav");
+  const tCommon = useTranslations("Common");
 
   return (
     <Grid size={{ xs: 12, lg: 8 }}>

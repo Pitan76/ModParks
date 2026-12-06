@@ -3,11 +3,11 @@ import { users, userProfiles, userSettings, userFollows, developerSubscriptions,
 import { eq, and, sql, inArray, desc, getTableColumns } from "drizzle-orm";
 import { getProjectsWithCount, getUserProjectStats } from "@/lib/actions/projectQuery";
 import { toProjectCardData } from "@/lib/queries/projectCardData";
-import { getFavoriteProjects } from "@/lib/queries/favorites";
-import { translatedBodyPreview, translatedTitle } from "@/lib/queries/translatedColumns";
+import { getFavoriteProjects } from "@modparks/core/queries/favorites";
+import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/translatedColumns";
 import { listUserCollections } from "@modparks/core/queries/collections";
 import { getDatabase } from "@/lib/db";
-import { mapProjectRow } from "@/lib/queries/projectRow";
+import { mapProjectRow } from "@modparks/core/queries/projectRow";
 
 export async function getProfileMeta(username: string) {
   const d1 = await getD1();
@@ -262,7 +262,7 @@ export async function getProfileContent(user: ProfileUser, viewerId: string | un
 
   const [{ data: allProjects, totalCount }, favoritedProjects, userCollections, stats, pinnedItems, authorIdeas, totalIdeaCount] = await Promise.all([
     getProjectsWithCount({ authorId: user.id, limit, offset, sort: sort as any, locale }),
-    getFavoriteProjects(user.id, locale),
+    getFavoriteProjects(await getDatabase(), user.id, locale),
     // viewerId はページがセッションから取った値。クライアントの入力ではない
     getDatabase().then((db) => listUserCollections(db, user.id, viewerId)),
     getUserProjectStats(user.id),

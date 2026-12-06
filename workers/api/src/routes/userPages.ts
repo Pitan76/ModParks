@@ -14,7 +14,7 @@ async function getPage(c: Ctx) {
   if (auth instanceof Response) return auth;
 
   const data = await USER_PAGES[name]({
-    db: auth.db, userId: auth.userId, query: new URL(c.req.url).searchParams,
+    db: auth.db, userId: auth.userId, query: new URL(c.req.url).searchParams, settingsKv: c.env.SETTINGS_KV,
     curseforgeConsoleKeySet: !!c.env.CURSEFORGE_FOR_STUDIOS_API_KEY,
   });
   return c.json(data, 200, { "Cache-Control": "private, no-store" });

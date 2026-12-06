@@ -1,15 +1,14 @@
-import { getDatabase } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { favorites, posts, projects, users, userProfiles } from "@modparks/core/db/schema";
 import { eq, desc, sql, getTableColumns } from "drizzle-orm";
-import { mapProjectRow } from "@/lib/queries/projectRow";
-import { translatedBodyPreview, translatedTitle } from "@/lib/queries/translatedColumns";
+import { mapProjectRow } from "@modparks/core/queries/projectRow";
+import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/translatedColumns";
 
 /**
  * 利用者がお気に入りに入れたプロジェクト（プロフィール・ダッシュボードの描画用）。
  * 以前は "use server" のファイルにあり、任意の userId で外から呼べたため、通常のモジュールへ移した。
  */
-export async function getFavoriteProjects(userId: string, locale?: string) {
-  const db = await getDatabase();
+export async function getFavoriteProjects(db: Database, userId: string, locale?: string) {
   const { body, ...restPosts } = getTableColumns(posts);
 
   // favorites には Idea も含まれるため、projects との inner join で Project だけに絞る

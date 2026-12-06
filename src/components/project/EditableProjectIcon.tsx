@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 import { resizeImageFile } from "@/lib/utils/image";
 import { uploadFileToR2 } from "@/lib/utils/upload";
 import { updateProjectIcon } from "@/lib/http/projectApi";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import { imageUrl } from "@/lib/utils/imageUrl";
 
@@ -31,7 +31,7 @@ const EditableProjectIcon = ({ projectId, projectSlug, projectName, initialIconU
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const router = useRouter();
+  const refresh = useRefreshData();
   const t = useTranslations("Project");
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -52,7 +52,7 @@ const EditableProjectIcon = ({ projectId, projectSlug, projectName, initialIconU
 
       startTransition(async () => {
         await updateProjectIcon(projectId, publicUrl);
-        router.refresh();
+        refresh();
       });
 
     } catch (err: unknown) {

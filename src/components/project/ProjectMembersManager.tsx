@@ -18,7 +18,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import ActionRow from "@/components/ui/ActionRow";
 import { addProjectMember, removeProjectMember } from "@/lib/http/projectApi";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 
 type ProjectMember = {
@@ -43,7 +43,7 @@ export type ProjectMembersManagerProps = {
 const ProjectMembersManager = ({ projectId, members, isOwner, currentUserId }: ProjectMembersManagerProps) => {
   const [username, setUsername] = useState("");
   const [isPending, startTransition] = useTransition();
-  const router = useRouter();
+  const refresh = useRefreshData();
   const tProject = useTranslations("Project");
   const tCommon = useTranslations("Common");
 
@@ -57,7 +57,7 @@ const ProjectMembersManager = ({ projectId, members, isOwner, currentUserId }: P
           alert(res.error);
         } else {
           setUsername("");
-          router.refresh();
+          refresh();
         }
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "Failed to add member";
@@ -72,7 +72,7 @@ const ProjectMembersManager = ({ projectId, members, isOwner, currentUserId }: P
     startTransition(async () => {
       try {
         await removeProjectMember(projectId, userId);
-        router.refresh();
+        refresh();
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "Failed to remove member";
         alert(message);

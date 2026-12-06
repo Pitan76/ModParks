@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import {
   batchUpdateIdeaStatus,
   batchUpdateIdeaResolution,
@@ -24,7 +24,7 @@ type IdeaForManagement = {
  * 状態とハンドラをまとめたフック。表示（BatchIdeaOperationsClient）から手順を切り離す。
  */
 export function useBatchIdeaOperations(ideas: IdeaForManagement[]) {
-  const router = useRouter();
+  const refresh = useRefreshData();
   const t = useTranslations("Idea.batch");
   const tIdea = useTranslations("Idea");
 
@@ -53,7 +53,7 @@ export function useBatchIdeaOperations(ideas: IdeaForManagement[]) {
     try {
       await mutate(Array.from(selected));
       setSelected(new Set());
-      router.refresh();
+      refresh();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t(errorKey));
     } finally {
@@ -90,7 +90,7 @@ export function useBatchIdeaOperations(ideas: IdeaForManagement[]) {
         return false;
       }
       setSelected(new Set());
-      router.refresh();
+      refresh();
       return true;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("statusUpdateError"));

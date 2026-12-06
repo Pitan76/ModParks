@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -76,8 +78,8 @@ type Props = {
   comments: number;
 };
 
-export default async function StatsGrid({ totalProjects, totalDownloads, favorites, comments }: Props) {
-  const t = await getTranslations("Dashboard");
+export default function StatsGrid({ totalProjects, totalDownloads, favorites, comments }: Props) {
+  const t = useTranslations("Dashboard");
   const cards = [
     { title: t("stats.projects"), value: totalProjects, icon: <FolderIcon />, gradient: "linear-gradient(135deg, #1976d2 0%, #0d47a1 100%)" },
     { title: t("stats.downloads"), value: totalDownloads, icon: <DownloadIcon />, gradient: "linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%)" },

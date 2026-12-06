@@ -1,37 +1,31 @@
+"use client";
+
 import Grid from "@mui/material/Grid";
-import { getDatabase } from "@/lib/db";
-import { getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import ChartCard from "@/components/charts/ChartCard";
 import GroupedBarChart from "@/components/charts/GroupedBarChart";
-import { getAppSettings } from "@/lib/config/readSettings";
-import { getDownloadTrend, getProjectDownloadSeries, getRewardTrend } from "@/lib/queries/dashboardMetrics";
+import { OTHER_PROJECTS_SERIES } from "@modparks/core/pages/user/series";
+import type { UserPageData } from "@modparks/core/pages/user";
 import DownloadPanel from "./DownloadPanel";
 
-/** 粒度の切替をクライアントで完結させるため、最長期間ぶんをまとめて取る */
-const TREND_DAYS = 365;
-const REWARD_MONTHS = 12;
+type Charts = UserPageData<"dashboard">["charts"];
 
 /** ダウンロード・閲覧・リワードの推移をグラフで見せるダッシュボードのセクション */
-export default async function DashboardCharts({ userId, locale }: { userId: string; locale: string }) {
-  const db = await getDatabase();
-  const t = await getTranslations("Dashboard.charts");
-  const [trend, projectSeries, rewards, settings] = await Promise.all([
-    getDownloadTrend(db, userId, TREND_DAYS),
-    getProjectDownloadSeries(db, userId, TREND_DAYS, 5, t("otherProjects")),
-    getRewardTrend(db, userId, REWARD_MONTHS),
-    getAppSettings(),
-  ]);
-
+export default function DashboardCharts({ charts }: { charts: Charts }) {
+  const t = useTranslations("Dashboard.charts");
+  const locale = useLocale();
+  const { trend, projectSeries, rewards, rewardMonths, creatorRewardEnabled } = charts;
+  // 上位以外をまとめた系列は API が印だけ返すので、ここで表示言語の文言にする
+  const names = projectSeries.names.map((n) => (n === OTHER_PROJECTS_SERIES ? t("otherProjects") : n));
   const monthFormat = new Intl.DateTimeFormat(locale, { year: "2-digit", month: "short", timeZone: "UTC" });
 
   return (
     <>
-      <DownloadPanel trend={trend} projectSeries={projectSeries} />
-
-      {settings.creatorRewardEnabled && (
+      <DownloadPanel trend={trend} projectSeries={{ ...projectSeries, names }} />
+      {creatorRewardEnabled && (
         <Grid container spacing={{ xs: 3, md: 4 }} sx={{ mb: { xs: 3, md: 4 } }}>
           <Grid size={12}>
-            <ChartCard title={t("rewardTrend", { months: REWARD_MONTHS })}>
+            <ChartCard title={t("rewardTrend", { months: rewardMonths })}>
               <GroupedBarChart
                 labels={rewards.map((r) => monthFormat.format(new Date(`${r.period}-01T00:00:00Z`)))}
                 series={[

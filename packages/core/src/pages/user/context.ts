@@ -9,6 +9,7 @@ export type UserPageContext = {
   userId: string;
   /** ページの URL のクエリと、パスに含まれる値（slug など） */
   query: URLSearchParams;
+  settingsKv: KVNamespace;
   /** 運営の CurseForge コンソールキーが設定済みか（単体 URL からのインポートに使う） */
   curseforgeConsoleKeySet: boolean;
 };
