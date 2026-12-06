@@ -12,7 +12,8 @@ import AdSlot from "@/components/ads/AdSlot";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/seo/schema";
 
-import { getProjects } from "@/lib/actions/projectQuery";
+import { getProjects } from "@modparks/core/queries/projectQuery";
+import { getDatabase } from "@/lib/db";
 import { toProjectCardData } from "@/lib/queries/projectCardData";
 
 type TopPageProps = {
@@ -27,9 +28,10 @@ const TopPage = async ({ params }: TopPageProps) => {
   const tc = await getTranslations("Common");
   const tm = await getTranslations("Metadata");
 
+  const db = await getDatabase();
   const [newResult, updatedResult] = await Promise.all([
-    getProjects({ sort: "newest", limit: 6, locale }),
-    getProjects({ sort: "updated", limit: 6, locale }),
+    getProjects(db, { sort: "newest", limit: 6, locale }),
+    getProjects(db, { sort: "updated", limit: 6, locale }),
   ]);
 
   // クエリは全列を返すため、カードが読む列だけに絞ってから渡す

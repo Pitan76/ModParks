@@ -155,36 +155,15 @@ describe("GET /api/app/collections", () => {
   });
 });
 
-describe("コレクションの Server Action", () => {
-  it("非公開コレクションを読める関数が 'use server' から export されていない", async () => {
-    // import すると next-auth 経由で Next の実行環境が要るので、ソースを静的に読む
+describe("Server Action", () => {
+  // 静的書き出しには Server Action を受けるサーバーが無い。以前は非公開コレクションやバックアップの中身を
+  // 読める関数が "use server" から外へ出ていないかを見ていたが、宣言そのものが無いことを確かめれば足りる
+  it("src に \"use server\" の宣言が無い", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
-    const dir = new URL("../src/lib/actions/", import.meta.url);
-    const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
-
+    const dir = new URL("../src/", import.meta.url);
+    const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f));
     for (const file of files) {
-      const src = readFileSync(new URL(file, dir), "utf8");
-      if (!src.includes('"use server"')) continue;
-      for (const name of ["getUserCollections", "getUserCollectionsWithProjectStatus", "getCollectionById"]) {
-        // 「(」まで含めて探す。getUserCollections が getUserCollectionsWithProjectStatus の
-        // 先頭一致で引っかからないように
-        expect(src, file).not.toContain(`function ${name}(`);
-      }
-    }
-  });
-});
-
-describe("バックアップの読み出し", () => {
-  it("中身を返す loadBackupFromR2 を 'use server' のファイルから export していない", async () => {
-    const { readdirSync, readFileSync } = await import("node:fs");
-    const dir = new URL("../src/lib/actions/", import.meta.url);
-    const files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".ts"));
-
-    // "use server" のファイルにあると、外部から任意の key で呼んでバックアップの中身を読めてしまう
-    for (const file of files) {
-      const src = readFileSync(new URL(file, dir), "utf8");
-      if (!src.includes('"use server"')) continue;
-      expect(src, file).not.toMatch(/export (const|async function) loadBackupFromR2/);
+      expect(readFileSync(new URL(file, dir), "utf8"), file).not.toMatch(/^\s*["']use server["'];?\s*$/m);
     }
   });
 });

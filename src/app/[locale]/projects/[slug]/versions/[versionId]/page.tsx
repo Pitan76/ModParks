@@ -1,7 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getDatabase } from "@/lib/db";
-import { getProjectBySlug } from "@/lib/actions/projectQuery";
+import { getProjectBySlug } from "@modparks/core/queries/projectQuery";
 import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
 import { getVersionById, loadVersionDetail } from "@modparks/core/pages/public/versionDetail";
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
@@ -24,7 +24,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: VersionDetailPageProps) {
   const { locale, slug, versionId } = await params;
-  const [project, version] = await Promise.all([getProjectBySlug(slug), getDatabase().then((db) => getVersionById(db, versionId))]);
+  const db = await getDatabase();
+  const [project, version] = await Promise.all([getProjectBySlug(db, slug), getVersionById(db, versionId)]);
 
   // 下書き・非公開は誰が見てもメタ情報を出さない（本文は作者にだけ出す）
   if (!project || !version || !isListedVisibility(project.visibility)) {

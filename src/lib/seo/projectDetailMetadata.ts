@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { Database } from "@modparks/core/db/client";
-import { getProjectBySlug } from "@/lib/actions/projectQuery";
+import { getProjectBySlug } from "@modparks/core/queries/projectQuery";
 import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
 import { findMetadataTranslation, listIndexableLocales } from "@modparks/core/translation/metadata";
 import { toPlainDescription } from "@modparks/core/utils/plainText";
@@ -12,7 +12,7 @@ import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
  * ページコンポーネントから切り出し、OGP/SEO 用の組み立てだけに責務を絞る。
  */
 export async function buildProjectDetailMetadata(db: Database, { locale, slug }: { locale: string; slug: string }) {
-  const project = await getProjectBySlug(slug);
+  const project = await getProjectBySlug(db, slug);
 
   // 下書き・非公開は誰が見てもメタ情報を出さない（本文は編集できる人にだけブラウザが API から出す）
   if (!project || !isListedVisibility(project.visibility)) return { title: "Not Found", robots: { index: false, follow: false } };

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/db";
-import { getProjectBySlug } from "@/lib/actions/projectQuery";
+import { getProjectBySlug } from "@modparks/core/queries/projectQuery";
 import { isListedVisibility, loadProjectDetail } from "@modparks/core/pages/public/projectDetail";
 import { buildProjectDetailMetadata } from "@/lib/seo/projectDetailMetadata";
 import ProjectRecipes from "@/components/project/ProjectRecipes";
@@ -40,14 +40,14 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   setRequestLocale(locale);
   if (slug === SHELL_SLUG) return <ProjectDetailShell />;
 
-  const project = await getProjectBySlug(slug);
+  const db = await getDatabase();
+  const project = await getProjectBySlug(db, slug);
   if (!project) notFound();
   if (project.redirectSlug) redirect({ href: `/projects/${project.redirectSlug}`, locale: locale });
 
   // 下書き・非公開は HTML に焼き込まず、ブラウザが API から取る（編集できる人かどうかは API が判定する）
   if (!isListedVisibility(project.visibility)) return <ProjectDetailShell />;
 
-  const db = await getDatabase();
   const data = await loadProjectDetail(db, project, locale);
   const p = project;
   const t = await getTranslations("Project");
