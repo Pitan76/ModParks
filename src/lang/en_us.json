@@ -2289,6 +2289,7 @@
     "reportAbuse": "Report an infringement"
   },
   "List": {
+    "notFound": "List not found.",
     "editList": "Edit List",
     "deleteConfirm": "Are you sure you want to delete this list? This action cannot be undone.",
     "saveToList": "Save to List",

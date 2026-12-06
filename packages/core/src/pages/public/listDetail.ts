@@ -1,6 +1,6 @@
-import { getDatabase } from "@/lib/db";
-import { collections, collectionItems, posts, projects, users, userProfiles, projectTags } from "@modparks/core/db/schema";
-import { eq, desc, inArray, getTableColumns } from "drizzle-orm";
+import type { Database } from "@modparks/core/db/client";
+import { collections, collectionFollows, collectionItems, posts, projects, users, userProfiles, projectTags } from "@modparks/core/db/schema";
+import { eq, desc, inArray, getTableColumns, sql } from "drizzle-orm";
 import { toProjectPost } from "@modparks/core/queries/postRow";
 import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/translatedColumns";
 
@@ -12,8 +12,7 @@ import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/t
  * 読めてしまっていた。通常のモジュールへ移し、サーバ内部からしか呼べないようにした。
  * 呼び出し側は viewerId にセッションで確かめた ID だけを渡すこと。
  */
-export async function getCollectionById(id: string, viewerId?: string, locale?: string) {
-  const db = await getDatabase();
+export async function getCollectionById(db: Database, id: string, viewerId?: string, locale?: string) {
 
   const collectionRow = await db.select({
     collection: collections,
@@ -80,4 +79,30 @@ export async function getCollectionById(id: string, viewerId?: string, locale?: 
       addedAt: item.addedAt,
     })),
   };
+}
+
+/** リスト詳細ページの本文。フォロワー数はビルド時の値を出し、閲覧者ごとの値はブラウザが API から取る */
+export async function loadListDetail(db: Database, id: string, viewerId: string | undefined, locale: string) {
+  const collection = await getCollectionById(db, id, viewerId, locale);
+  if (!collection) return null;
+  const followers = await db.select({ count: sql<number>`count(*)` }).from(collectionFollows).where(eq(collectionFollows.collectionId, collection.id)).get();
+  return { collection, followersCount: followers?.count || 0 };
+}
+
+export type ListDetailData = NonNullable<Awaited<ReturnType<typeof loadListDetail>>>;
+export type ListDetailResult = { status: "ok"; data: ListDetailData } | { status: "notFound" };
+
+/**
+ * HTML の無いリストのページ（非公開・ビルド後の新規）をブラウザで出すための本文。
+ * 非公開は所有者にだけ返す（getCollectionById が判定する）。
+ */
+export async function listDetailPage(db: Database, id: string, userId: string | null, locale: string): Promise<ListDetailResult> {
+  const data = await loadListDetail(db, id, userId ?? undefined, locale);
+  return data ? { status: "ok", data } : { status: "notFound" };
+}
+
+/** ビルド時に、HTML を作らず空の画面にするリスト（非公開）かを見分ける。無ければ null */
+export async function getCollectionVisibility(db: Database, id: string) {
+  const row = await db.select({ visibility: collections.visibility }).from(collections).where(eq(collections.id, id)).get();
+  return row?.visibility ?? null;
 }

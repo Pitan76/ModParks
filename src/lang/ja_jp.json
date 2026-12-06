@@ -2290,6 +2290,7 @@
     "reportAbuse": "権利侵害の申出"
   },
   "List": {
+    "notFound": "リストが見つかりません。",
     "editList": "リストを編集",
     "deleteConfirm": "本当にこのリストを削除しますか？この操作は元に戻せません。",
     "saveToList": "リストに保存",
