@@ -14,12 +14,19 @@ import { breadcrumbSchema, projectSchema } from "@/lib/seo/schema";
 import { redirect } from "@/lib/i18n/routing";
 import ProjectDetailView from "./ProjectDetailView";
 import ProjectDetailShell from "./ProjectDetailShell";
+import { listedProjectSlugs } from "@modparks/core/pages/public/staticPaths";
 
 /** HTML の無い詳細ページ用の空の画面を書き出すパス。Worker は未生成の /projects/* をここへ振り分ける */
 const SHELL_SLUG = "_";
 
 interface ProjectDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
+}
+
+/** 公開・限定公開のプロジェクトと、HTML の無いページ用の空の画面 */
+export async function generateStaticParams() {
+  const slugs = await listedProjectSlugs(await getDatabase());
+  return [...slugs, SHELL_SLUG].map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: ProjectDetailPageProps) {

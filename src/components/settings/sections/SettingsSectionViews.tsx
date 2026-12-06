@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations } from "next-intl";
 import SectionData from "./SectionData";
 import {
@@ -57,7 +57,7 @@ export function SecuritySettingsView() {
 /** ?error= は他の画面から戻されたときの理由。既知のものだけ文言に置き換える */
 export function AccountSettingsView() {
   const t = useTranslations("Settings");
-  const rawError = useSearchParams().get("error") ?? undefined;
+  const rawError = useLocationSearch().get("error") ?? undefined;
   const error = rawError === "admin_password_required" ? t("errors.adminPasswordRequired") : rawError;
   return (
     <SectionData section="account" title={t("account.title")}>

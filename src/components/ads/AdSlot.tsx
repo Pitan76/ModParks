@@ -1,9 +1,11 @@
+"use client";
+
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
+import { useSession } from "next-auth/react";
 import { getAdsMode, getAdsenseClient, getAdSlotId, type AdSlotName } from "@/lib/config/ads";
 import AdSenseUnit from "./AdSenseUnit";
-import { isAdFreeViewer } from "@/lib/ads/adsServer";
 
 interface AdSlotProps {
   /** 広告枠の識別子。`AD_SLOT_IDS` に登録済みのものだけ指定できる */
@@ -28,19 +30,22 @@ interface AdSlotProps {
 /**
  * 広告枠を表示するコンポーネント。
  * モードに応じて、非表示 / 位置プレビュー / 実配信 を切り替える。
+ * プレミアムかの判定はブラウザで行う（HTML は静的に書き出し、ログイン状態に依存させないため）。
  */
-export default async function AdSlot({
+export default function AdSlot({
   slot,
   minHeight = 90,
   hideOnMobile = true,
   format = "auto",
   maxHeight,
 }: AdSlotProps) {
+  const t = useTranslations("Ads");
+  const { data: session } = useSession();
   const mode = getAdsMode();
   if (mode === "off") return null;
 
   // プレミアムは広告非表示。プレビュー枠も出さない（実際の見え方に合わせる）
-  if (await isAdFreeViewer()) return null;
+  if (session?.user?.isPremium) return null;
 
   const client = getAdsenseClient();
   const slotId = getAdSlotId(slot);
@@ -59,8 +64,6 @@ export default async function AdSlot({
       />
     );
   }
-
-  const t = await getTranslations("Ads");
 
   return (
     <Box

@@ -1,10 +1,9 @@
-import { getDb, getD1 } from "@/lib/db";
+import { getDatabase } from "@/lib/db";
 import { users, userProfiles } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
 
 export async function getProfileMeta(username: string) {
-  const d1 = await getD1();
-  const db = getDb(d1);
+  const db = await getDatabase();
   return db
     .select({
       username: userProfiles.username,

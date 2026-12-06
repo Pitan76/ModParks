@@ -4,7 +4,6 @@ import { getDatabase } from "@/lib/db";
 import type { Database } from "@/lib/db";
 import type { Session } from "next-auth";
 import { isAdminUser } from "@modparks/core/auth/roles";
-import { redirect } from "@/lib/i18n/routing";
 
 /**
  * 認証済みセッションとDBインスタンスを一括で取得するヘルパー。
@@ -89,14 +88,3 @@ export async function assertProjectAccess(db: Database, project: { id: string; a
   return true;
 }
 
-/**
- * ログイン・新規登録などゲスト専用画面のガード。
- * 認証チェックは middleware ではなくページ/レイアウト側で行う方針のため、
- * 各ゲスト専用ルートの layout から呼び出します。
- */
-export async function redirectIfAuthenticated(locale: string) {
-  const session = await auth();
-  if (session?.user?.id) {
-    redirect({ href: "/projects", locale });
-  }
-}

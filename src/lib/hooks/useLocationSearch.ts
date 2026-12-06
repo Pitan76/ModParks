@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener("popstate", onChange);
@@ -15,5 +15,6 @@ const subscribe = (onChange: () => void) => {
  */
 export function useLocationSearch(): URLSearchParams {
   const search = useSyncExternalStore(subscribe, () => window.location.search, () => "");
-  return new URLSearchParams(search);
+  // 文字列が同じ間は同じオブジェクトを返す（依存配列に入れても再実行が続かないように）
+  return useMemo(() => new URLSearchParams(search), [search]);
 }

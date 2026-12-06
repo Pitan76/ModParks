@@ -1,5 +1,8 @@
 import { MetadataRoute } from "next";
 
+/** 静的書き出しでビルド時に一度だけ生成する */
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "ModParks",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { parseCsvParam, type DownloadPreference } from "@modparks/core/utils/downloadUrl";
 
 /**
@@ -12,7 +12,7 @@ import { parseCsvParam, type DownloadPreference } from "@modparks/core/utils/dow
  * カード上のダウンロードボタンから共通で使う想定。
  */
 export const useDownloadPreference = (): DownloadPreference => {
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const loaders = searchParams?.get("loaders") ?? null;
   const mcVersions = searchParams?.get("mcVersions") ?? null;
 

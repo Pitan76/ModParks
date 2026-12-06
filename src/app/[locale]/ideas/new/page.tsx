@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import NewIdeaView from "./NewIdeaView";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -8,7 +8,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t("postIdeaTitle") };
 }
 
-export default function Page() {
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  // 静的書き出しでは要求ヘッダから言語を読めないため、URL の言語を明示する
+  setRequestLocale((await params).locale);
   return (
     <Suspense>
       <NewIdeaView />

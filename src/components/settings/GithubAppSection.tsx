@@ -8,7 +8,7 @@
  * それを一度だけ表示して URL からは落とす。
  */
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useRouter } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
@@ -38,7 +38,7 @@ function isFlashKey(value: string | null): value is FlashKey {
 export default function GithubAppSection({ installedAccounts, installUrl }: GithubAppSectionProps) {
   const t = useTranslations("Settings");
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const [flash, setFlash] = useState<FlashKey | null>(null);
 
   const flashParam = searchParams?.get("githubApp") ?? null;

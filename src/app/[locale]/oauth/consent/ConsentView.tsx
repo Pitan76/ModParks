@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { ConsentFormLazy } from "@/components/oauth/ConsentLazy";
@@ -10,7 +10,7 @@ import UserPageData from "@/components/pages/UserPageData";
 /** 表示データはブラウザが API から取る（ページは静的に書き出す）。承認時には要求を検証し直す */
 export default function ConsentView() {
   const t = useTranslations("OAuth");
-  const rawQuery = useSearchParams().toString();
+  const rawQuery = useLocationSearch().toString();
   const user = useSession().data?.user;
   const accountName = user?.displayName ?? user?.username ?? user?.name ?? user?.email ?? "";
   return (

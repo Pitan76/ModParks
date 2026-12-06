@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Alert from "@mui/material/Alert";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations } from "next-intl";
 import { useAppData } from "@/lib/http/useAppData";
 import { RefreshDataProvider } from "@/lib/http/refreshData";
@@ -20,7 +20,7 @@ export default function ApiPageData<T>({ path, params, children }: {
   children: (data: T) => ReactNode;
 }) {
   const t = useTranslations("Common");
-  const search = new URLSearchParams(useSearchParams().toString());
+  const search = new URLSearchParams(useLocationSearch().toString());
   for (const [k, v] of Object.entries(params ?? {})) search.set(k, v);
   const query = search.toString();
   const [version, setVersion] = useState(0);

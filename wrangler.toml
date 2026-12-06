@@ -2,9 +2,11 @@ name = "modparks"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 
-# カスタムワーカースクリプト (Cron 対応のため OpenNext の worker をラップ)
+# 本体の Worker。静的に書き出した HTML の配信と 10 分ごとの Cron を受け持つ
 main = "worker-wrapper.js"
-assets = { directory = ".open-next/assets", binding = "ASSETS" }
+# next build（output: "export"）の書き出し先。HTML は worker/static-serve.js が URL から選んで返す。
+# Next の配布物（/_next/static）とアイコンはファイルをそのまま返し、Worker を動かさない（無料枠の要求数を使わないため）
+assets = { directory = "out", binding = "ASSETS", run_worker_first = ["/*", "!/_next/static/*", "!/icons/*"] }
 
 [triggers]
 # 式は worker-wrapper.js の scheduled() が見る定数と一致させること

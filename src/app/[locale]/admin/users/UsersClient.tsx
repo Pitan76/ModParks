@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
 import { useRefreshData } from "@/lib/http/refreshData";
 import Table from "@mui/material/Table";
@@ -77,7 +77,7 @@ export default function UsersClient({ users, tabIndex, activeCount, deletedCount
   const router = useRouter();
   const refresh = useRefreshData();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const [mergeSource, setMergeSource] = useState<User | null>(null);
 
   const handleTabChange = (newTab: number) => {

@@ -11,7 +11,7 @@ import Collapse from "@mui/material/Collapse";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import { usePathname } from "@/lib/i18n/routing";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations } from "next-intl";
 import { useContextMenuHandler, useCommonItems, useContextMenuContext } from "@/components/ui/ContextMenu";
 import { useState, useEffect } from "react";
@@ -41,7 +41,7 @@ const selectedItemSx = {
  */
 const SidebarNavList = ({ navItems, onNavigate, children }: SidebarNavListProps) => {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const isMyProjects = searchParams?.get("author") === "me";
   const tMenu = useTranslations("ContextMenu");
   const openMenu = useContextMenuHandler();

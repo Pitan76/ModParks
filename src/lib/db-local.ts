@@ -26,7 +26,14 @@ const findLocalSqlitePath = async (): Promise<string | null> => {
 export const createLocalSqliteDb = async () => {
   const sqlitePath = await findLocalSqlitePath();
   if (!sqlitePath) return null;
+  return openSqliteDb(sqlitePath);
+};
 
+/**
+ * 指定した SQLite ファイルを Drizzle で開く。開発時のローカル D1 と、ビルド時の本番の写し（db-build.ts）が使う。
+ * @param sqlitePath SQLite ファイルの絶対パス
+ */
+export const openSqliteDb = async (sqlitePath: string) => {
   // @ts-expect-error - node:sqlite は Node 22+ で利用可能だが型定義が無い環境がある
   const { DatabaseSync } = await import("node:sqlite");
   const sqlite = new DatabaseSync(sqlitePath);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations } from "next-intl";
 import { signOut } from "next-auth/react";
 import Dialog from "@mui/material/Dialog";
@@ -79,7 +79,7 @@ const handle = (u: { username: string | null } | null | undefined) => (u?.userna
 export default function LinkConflictDialog() {
   const t = useTranslations("Settings.accountMerge.link");
   const tMerge = useTranslations("Settings.accountMerge");
-  const token = useSearchParams().get(PARAM);
+  const token = useLocationSearch().get(PARAM);
   const { choice, preview, error, pending, close, handleChoice, handleMerge } = useLinkConflictMerge(token);
 
   if (!token) return null;

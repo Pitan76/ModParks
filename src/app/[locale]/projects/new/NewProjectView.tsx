@@ -1,12 +1,12 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import NewProjectForm from "@/components/project/NewProjectForm";
 import UserPageData from "@/components/pages/UserPageData";
 
 /** 表示データはブラウザが API から取る（ページは静的に書き出す）。?ideaId はアイデアから作るときの元 */
 export default function NewProjectView() {
-  const ideaId = useSearchParams().get("ideaId") ?? undefined;
+  const ideaId = useLocationSearch().get("ideaId") ?? undefined;
   return (
     <UserPageData page="newProject">
       {(d) => (

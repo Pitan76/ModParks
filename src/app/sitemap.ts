@@ -5,8 +5,8 @@ import { getDatabase } from '@/lib/db';
 import { posts, postTranslations, userProfiles, users } from '@modparks/core/db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 
-// ビルド時は D1 バインディングが無くテーブルを引けないため、リクエスト時に生成する。
-export const dynamic = 'force-dynamic';
+// 静的書き出しのビルド時に本番 D1 を読んで生成する（src/lib/db-build.ts）。更新は再ビルドで反映する。
+export const dynamic = 'force-static';
 
 // URL は既定ロケール(日本語)の接頭辞なし版を載せ、他言語は alternates.languages で並記する。
 const STATIC_ROUTES = [

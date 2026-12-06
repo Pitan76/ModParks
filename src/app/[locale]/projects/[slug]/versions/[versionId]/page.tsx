@@ -7,12 +7,19 @@ import { getVersionById, loadVersionDetail } from "@modparks/core/pages/public/v
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
 import VersionDetailView from "./VersionDetailView";
 import VersionDetailShell from "./VersionDetailShell";
+import { listedVersionPaths } from "@modparks/core/pages/public/staticPaths";
 
 /** HTML の無いバージョンのページ用の空の画面を書き出すパス。Worker は未生成のバージョンのパスをここへ振り分ける */
 const SHELL_ID = "_";
 
 interface VersionDetailPageProps {
   params: Promise<{ locale: string; slug: string; versionId: string }>;
+}
+
+/** 公開・限定公開のプロジェクトのバージョンと、HTML の無いページ用の空の画面（/projects/_/versions/_） */
+export async function generateStaticParams() {
+  const paths = await listedVersionPaths(await getDatabase());
+  return [...paths, { slug: SHELL_ID, versionId: SHELL_ID }];
 }
 
 export async function generateMetadata({ params }: VersionDetailPageProps) {

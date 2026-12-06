@@ -4,12 +4,19 @@ import { getDatabase } from "@/lib/db";
 import { loadListDetail, getCollectionVisibility } from "@modparks/core/pages/public/listDetail";
 import ListDetailView from "./ListDetailView";
 import ListDetailShell from "./ListDetailShell";
+import { listedCollectionIds } from "@modparks/core/pages/public/staticPaths";
 
 /** HTML の無いリストのページ用の空の画面を書き出すパス。Worker は未生成の /lists/* をここへ振り分ける */
 const SHELL_ID = "_";
 
 interface ListDetailPageProps {
   params: Promise<{ locale: string; id: string }>;
+}
+
+/** 公開・限定公開のリストと、HTML の無いページ用の空の画面 */
+export async function generateStaticParams() {
+  const ids = await listedCollectionIds(await getDatabase());
+  return [...ids, SHELL_ID].map((id) => ({ id }));
 }
 
 export default async function ListDetailPage({ params }: ListDetailPageProps) {

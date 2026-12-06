@@ -7,9 +7,16 @@ import { loadIdeaDetail } from "@modparks/core/pages/public/ideaDetail";
 import { getIdeaMeta } from "./ideaMeta";
 import { COMMENTS_PAGE_SIZE } from "@modparks/core/pages/public/ideaDetailParams";
 import IdeaDetailClient from "./IdeaDetailClient";
+import { listedIdeaSlugs } from "@modparks/core/pages/public/staticPaths";
 
 /** HTML の無いアイデアのページ用の空の画面を書き出すパス。Worker は未生成の /ideas/* をここへ振り分ける */
 const SHELL_ID = "_";
+
+/** 公開・限定公開のアイデアと、HTML の無いページ用の空の画面 */
+export async function generateStaticParams() {
+  const ids = await listedIdeaSlugs(await getDatabase());
+  return [...ids, SHELL_ID].map((id) => ({ id }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { id, locale } = await params;

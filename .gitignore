@@ -54,3 +54,5 @@ remote_data.sql
 backup_before_*.sql
 
 /.git-rewrite/
+# 静的書き出しのビルドが読む本番 D1 の写し（scripts/snapshot-d1.mjs）
+/.build/

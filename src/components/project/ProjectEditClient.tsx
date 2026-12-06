@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { usePathname } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";
 import TabbedPanel from "@/components/ui/TabbedPanel";
@@ -55,7 +55,7 @@ const ProjectEditClient = ({
   locale
 }: ProjectEditClientProps) => {
   const tProject = useTranslations("Project");
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const pathname = usePathname();
 
   const tabQuery = searchParams?.get("tab");

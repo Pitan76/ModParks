@@ -4,7 +4,7 @@ import Script from "next/script";
 const GA_ID = "G-5N4ZEX76T6";
 
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, AppLocale } from "@/lib/i18n/routing";
 import { pickRootMessages } from "@/lib/i18n/clientMessages";
@@ -122,6 +122,8 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
 
   // ここで auth() を呼ぶと配下の全ルートが動的描画になり、共有キャッシュにも載せられない。
   // ログイン状態の反映は SessionBootstrap がクライアント側で行う。
+  // 静的書き出しでは要求ヘッダから言語を読めないため、URL の言語を明示する（配下のクライアントページも含めて）
+  setRequestLocale(locale);
   const messages = await getMessages();
 
   return (

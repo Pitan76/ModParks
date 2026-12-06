@@ -8,12 +8,19 @@ import { profilePage } from "@modparks/core/pages/public/profilePage";
 import { parseProfilePageQuery } from "@modparks/core/pages/public/profilePageQuery";
 import { getProfileMeta } from "./profileMeta";
 import ProfileDetailClient from "./ProfileDetailClient";
+import { activeUsernames } from "@modparks/core/pages/public/staticPaths";
 
 /** ビルド後に登録したユーザー用の空の画面を書き出すパス。Worker は未生成の /profile/* をここへ振り分ける */
 const SHELL_USERNAME = "_";
 
 interface PublicProfileProps {
   params: Promise<{ locale: string; username: string }>;
+}
+
+/** 退会していないユーザーと、ビルド後に登録したユーザー用の空の画面 */
+export async function generateStaticParams() {
+  const usernames = await activeUsernames(await getDatabase());
+  return [...usernames, SHELL_USERNAME].map((username) => ({ username }));
 }
 
 export async function generateMetadata({ params }: PublicProfileProps) {

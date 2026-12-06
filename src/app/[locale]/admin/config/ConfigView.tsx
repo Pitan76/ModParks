@@ -13,7 +13,6 @@ import SecretsPanel from "./SecretsPanel";
 // 【一時的】VAPID 鍵の回収用。回収後は SECRET_REVEAL_ENABLED を false にする
 import SecretRevealPanel from "./SecretRevealPanel";
 // 【移行用】メイン Worker のシークレットを modparks-api へ写す。移行後に削除する
-import SecretCopyPanel from "./SecretCopyPanel";
 import DdosPanel from "./DdosPanel";
 
 /** 表示データはブラウザが API から取る（ページは静的に書き出す） */
@@ -30,7 +29,6 @@ export default function ConfigView() {
             secrets={
               <>
                 <SecretsPanel initialSecrets={d.secrets} loadError={d.secretsError ?? undefined} />
-                <SecretCopyPanel />
                 {d.secretRevealEnabled && <SecretRevealPanel />}
               </>
             }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
 import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
@@ -32,7 +32,7 @@ export type ProjectVersion = {
 type ImportMsg = { text: string; severity: "success" | "error" } | null;
 
 export function useVersionsManager(projectSlug: string, initialVersions: ProjectVersion[]) {
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const router = useRouter();
   const refresh = useRefreshData();
   const pathname = usePathname();
