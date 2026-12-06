@@ -7,6 +7,7 @@ import { getListViewer } from "@modparks/core/viewer/listViewer";
 import { getProfileViewer } from "@modparks/core/viewer/profileViewer";
 import { getProfileOwnerExtras } from "@modparks/core/profile/ownerExtras";
 import { listProjectCards } from "@modparks/core/queries/projectList";
+import { listIdeaCards } from "@modparks/core/queries/ideaList";
 import { requireSession } from "../requireSession";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
@@ -67,6 +68,12 @@ async function getProjectList(c: Ctx) {
   return c.json(await listProjectCards(db, query, userId, query.get("locale") ?? undefined), 200, { "Cache-Control": "private, no-store" });
 }
 
+/** GET /api/app/lists/ideas — アイデア一覧。扱いは /api/app/lists/projects と同じ */
+async function getIdeaList(c: Ctx) {
+  const { db, userId } = await viewerOf(c);
+  return c.json(await listIdeaCards(db, new URL(c.req.url).searchParams, userId), 200, { "Cache-Control": "private, no-store" });
+}
+
 export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/projects/:id", getViewer);
   app.post("/api/app/projects/:id/view", postView);
@@ -75,7 +82,9 @@ export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/profiles/:id", viewerRoute(getProfileViewer));
   app.get("/api/app/profile/owner-extras", getOwnerExtras);
   app.get("/api/app/lists/projects", getProjectList);
+  app.get("/api/app/lists/ideas", getIdeaList);
   app.all("/api/app/lists/projects", (c: Context) => c.body(null, 405));
+  app.all("/api/app/lists/ideas", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/profiles/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/profile/owner-extras", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/ideas/:id", (c: Context) => c.body(null, 405));
