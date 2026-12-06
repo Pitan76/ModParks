@@ -49,6 +49,7 @@
     "node_modules",
     ".next",
     "modparks-recipe",
+    "memo",
     "mp-recipe",
     "workers"
   ]
