@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { resolveStaticRoute, shellPathOf } from "../worker/static-route.js";
+
+const resolve = (path: string, cookieLocale = "ja") => resolveStaticRoute(new URL(`https://example.test${path}`), cookieLocale);
+
+describe("resolveStaticRoute", () => {
+  it("既定言語の公開ページは接頭辞なしの URL で /ja のファイルを返す", () => {
+    expect(resolve("/projects/sample-mod")).toEqual({ asset: "/ja/projects/sample-mod", shell: "/ja/projects/_", locale: "ja" });
+    expect(resolve("/")).toEqual({ asset: "/ja", shell: null, locale: "ja" });
+  });
+
+  it("英語の公開ページは /en のファイルを返す（Cookie は見ない）", () => {
+    expect(resolve("/en/ideas/sample-idea", "ja")).toEqual({ asset: "/en/ideas/sample-idea", shell: "/en/ideas/_", locale: "en" });
+  });
+
+  it("/ja/... は接頭辞なしへ 301。クエリは保つ", () => {
+    expect(resolve("/ja/projects?page=2")).toEqual({ redirect: { location: "/projects?page=2", status: 301 }, locale: "ja" });
+  });
+
+  it("非公開の画面は接頭辞なしで、Cookie の言語のファイルを返す", () => {
+    expect(resolve("/settings/account", "en")).toEqual({ asset: "/en/settings/account", shell: null, locale: "en" });
+    expect(resolve("/admin/trust/u1", "ja")).toEqual({ asset: "/ja/admin/trust/u1", shell: "/ja/admin/trust/_", locale: "ja" });
+  });
+
+  it("非公開の画面の接頭辞つきは接頭辞なしへ 307 で寄せ、言語を Cookie に残す", () => {
+    expect(resolve("/en/dashboard")).toEqual({ redirect: { location: "/dashboard", status: 307 }, locale: "en" });
+  });
+
+  it("末尾のスラッシュは落とす", () => {
+    expect(resolve("/projects/sample-mod/")).toMatchObject({ asset: "/ja/projects/sample-mod" });
+  });
+});
+
+describe("shellPathOf", () => {
+  it.each([
+    ["/projects/a", "/projects/_"],
+    ["/projects/a/edit", "/projects/_/edit"],
+    ["/projects/a/versions/new", "/projects/_/versions/new"],
+    ["/projects/a/versions/v1", "/projects/_/versions/_"],
+    ["/lists/l1", "/lists/_"],
+    ["/profile/someone", "/profile/_"],
+  ])("%s は %s", (path, shell) => {
+    expect(shellPathOf(path)).toBe(shell);
+  });
+
+  it.each(["/", "/projects", "/settings/account", "/projects/a/b/c"])("%s は空の画面を持たない", (path) => {
+    expect(shellPathOf(path)).toBeNull();
+  });
+});
