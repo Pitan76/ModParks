@@ -24,7 +24,7 @@ import EditVersionDialog from "./EditVersionDialog";
 import VersionsManagerTable from "./VersionsManagerTable";
 import BatchAddMcVersionDialog from "./BatchAddMcVersionDialog";
 import { useVersionsManager, type ProjectVersion } from "./useVersionsManager";
-import type { VersionUploadContext } from "@/lib/queries/versionUploadContext";
+import type { VersionUploadContext } from "@modparks/core/projects/versionUploadContext";
 
 export type { ProjectVersion } from "./useVersionsManager";
 

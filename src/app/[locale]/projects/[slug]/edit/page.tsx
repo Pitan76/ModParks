@@ -16,7 +16,7 @@ import ProjectEditClient from "@/components/project/ProjectEditClient";
 import ProjectDependenciesManager from "@/components/project/ProjectDependenciesManager";
 import { getProjectMembers } from "@/lib/actions/member";
 import { getProjectDependencies } from "@modparks/core/queries/dependency";
-import { loadVersionUploadContext } from "@/lib/queries/versionUploadContext";
+import { loadVersionUploadContext } from "@modparks/core/projects/versionUploadContext";
 import { getAuthenticatedDb } from "@/lib/auth-helpers";
 import { versions, posts, versionIdeas } from "@modparks/core/db/schema";
 import { eq, desc } from "drizzle-orm";

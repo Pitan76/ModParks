@@ -5,14 +5,9 @@ import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import { useTranslations } from "next-intl";
+import type { PreviousVersionSettings } from "@modparks/core/projects/previousVersionSettings";
 
-/** 直前のバージョンから引き継げる設定値 */
-export type PreviousVersionSettings = {
-  versionNumber: string;
-  mcVersions: string[];
-  loaders: string[];
-  releaseChannel: string;
-};
+export type { PreviousVersionSettings };
 
 export type PreviousVersionSettingsBannerProps = {
   settings: PreviousVersionSettings;

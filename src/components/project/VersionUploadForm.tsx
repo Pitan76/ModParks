@@ -17,7 +17,7 @@ import { useTranslations } from "next-intl";
 import LoaderAutocomplete from "./LoaderAutocomplete";
 import McVersionAutocomplete from "./McVersionAutocomplete";
 import PreviousVersionSettingsBanner, { type PreviousVersionSettings } from "./PreviousVersionSettings";
-import type { VersionUploadContext } from "@/lib/queries/versionUploadContext";
+import type { VersionUploadContext } from "@modparks/core/projects/versionUploadContext";
 import DependencyDraftEditor from "./DependencyDraftEditor";
 import VersionFileInput from "./version/VersionFileInput";
 import { useVersionUpload } from "./version/useVersionUpload";

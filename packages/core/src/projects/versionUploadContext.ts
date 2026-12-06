@@ -1,8 +1,8 @@
 import { posts, ideas } from "@modparks/core/db/schema";
 import { inArray, eq } from "drizzle-orm";
-import { getAvailablePlatforms } from "@/lib/queries/masterData";
-import { getExternalSyncAvailability } from "@/lib/queries/externalSyncAvailability";
-import type { Database } from "@/lib/db";
+import { selectPlatforms } from "@modparks/core/queries/masterData";
+import { getExternalSyncAvailability } from "@modparks/core/projects/externalSyncAvailability";
+import type { Database } from "@modparks/core/db/client";
 
 /**
  * バージョン追加フォームが必要とする、どの入口でも同一であるべき前提データ。
@@ -38,7 +38,7 @@ export async function loadVersionUploadContext(
       .innerJoin(posts, eq(posts.id, ideas.id))
       .where(inArray(ideas.status, ["open", "in_progress"]))
       .all(),
-    getAvailablePlatforms(),
+    selectPlatforms(db),
     getExternalSyncAvailability(db, project, userId),
   ]);
 

@@ -2,7 +2,14 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { posts, versions } from "@modparks/core/db/schema";
 import { normalizeReleaseChannel } from "@modparks/core/releaseChannels";
-import type { PreviousVersionSettings } from "@/components/project/PreviousVersionSettings";
+
+/** 新バージョンのフォームへ流用する、直前のバージョンの設定 */
+export type PreviousVersionSettings = {
+  versionNumber: string;
+  mcVersions: string[];
+  loaders: string[];
+  releaseChannel: string;
+};
 
 function parseJsonArray(raw: string): string[] {
   try {
