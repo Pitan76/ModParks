@@ -78,6 +78,10 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/cron/usage"
 zone_name = "pitan76.net"
 
+[[routes]]
+pattern = "modparks.pitan76.net/api/cron/rebuild"
+zone_name = "pitan76.net"
+
 # GitHub の release Webhook。URL は GitHub 側に登録済みなので変えない
 [[routes]]
 pattern = "modparks.pitan76.net/api/webhooks/github"
@@ -109,9 +113,10 @@ pattern = "modparks.pitan76.net/api/download"
 zone_name = "pitan76.net"
 
 # Free の Cron Triggers はアカウント全体（他の Worker を含む）で 5 本まで。
-# 毎時 1 本だけを登録し、日次の処理は時刻で振り分ける（src/routes/cron.ts の DAILY_SLOTS）
+# 10 分ごとの 1 本だけを登録する。毎時の処理は 0 分に行い、日次の処理は時刻で振り分ける（src/routes/cron.ts の DAILY_SLOTS）。
+# それ以外の回は内容更新のビルドが要るかを確かめる
 [triggers]
-crons = ["0 * * * *"]
+crons = ["*/10 * * * *"]
 
 # メインと同じリソースを名前で参照する
 [[d1_databases]]
