@@ -9,7 +9,6 @@ import { notFound } from "next/navigation";
 import { routing, AppLocale } from "@/lib/i18n/routing";
 import { pickRootMessages } from "@/lib/i18n/clientMessages";
 import ThemeRegistry from "@/components/ThemeRegistry";
-import { cookies } from "next/headers";
 import SessionBootstrap from "@/components/auth/SessionBootstrap";
 import AppLayout from "@/components/layout/AppLayout";
 import PinProvider from "@/components/pin/PinProvider";
@@ -125,12 +124,11 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
   // ログイン状態の反映は SessionBootstrap がクライアント側で行う。
   const messages = await getMessages();
 
-  const cookieStore = await cookies();
-  const themeMode = (cookieStore.get("theme_mode")?.value as "light" | "dark") || "dark";
-
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
+        {/* HTML は Cookie を読めない（静的に書き出す）ため、描画前に保存した表示モードを反映して白黒の反転を抑える */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.style.colorScheme=/(?:^|; )theme_mode=light/.test(document.cookie)?"light":"dark";` }} />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -167,7 +165,7 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
       </head>
       <body>
         <PwaRegister />
-        <ThemeRegistry initialMode={themeMode}>
+        <ThemeRegistry>
           <SessionBootstrap>
             <NextIntlClientProvider messages={pickRootMessages(messages)}>
               <AdSenseLoader />

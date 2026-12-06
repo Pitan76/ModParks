@@ -26,8 +26,14 @@ export function useColorMode() {
 
 interface ThemeRegistryProps {
   children: React.ReactNode;
-  initialMode?: "light" | "dark";
 }
+
+type ColorMode = "light" | "dark";
+
+const noSubscribe = () => () => {};
+
+/** 保存した表示モード。書き出した HTML は Cookie を読めないため、HTML 生成時と hydration 時は既定の dark として扱う */
+const readSavedMode = (): ColorMode => (Cookies.get("theme_mode") === "light" ? "light" : "dark");
 
 function ThemeQueryChecker({ onThemeChange }: { onThemeChange: (theme: ThemeType) => void }) {
   const searchParams = useSearchParams();
@@ -39,8 +45,11 @@ function ThemeQueryChecker({ onThemeChange }: { onThemeChange: (theme: ThemeType
   return null;
 }
 
-export default function ThemeRegistry({ children, initialMode = "dark" }: ThemeRegistryProps) {
-  const [mode, setMode] = React.useState<"light" | "dark">(initialMode);
+export default function ThemeRegistry({ children }: ThemeRegistryProps) {
+  const savedMode = React.useSyncExternalStore(noSubscribe, readSavedMode, () => "dark" as const);
+  // 切り替えた後はその値を優先し、未操作なら保存値に従う
+  const [pickedMode, setPickedMode] = React.useState<ColorMode | null>(null);
+  const mode = pickedMode ?? savedMode;
   const [themeType, setThemeTypeState] = React.useState<ThemeType>(DEFAULT_THEME_TYPE);
   const pathname = usePathname();
   // 管理画面は作業効率を優先するため、Plain Theme の対象外とする
@@ -57,14 +66,12 @@ export default function ThemeRegistry({ children, initialMode = "dark" }: ThemeR
     () => ({
       mode,
       toggleColorMode: () => {
-        setMode((prevMode) => {
-          const nextMode = prevMode === "light" ? "dark" : "light";
-          Cookies.set("theme_mode", nextMode, { expires: 365, path: "/" });
-          return nextMode;
-        });
+        const nextMode = mode === "light" ? "dark" : "light";
+        setPickedMode(nextMode);
+        Cookies.set("theme_mode", nextMode, { expires: 365, path: "/" });
       },
-      setColorMode: (newMode: "light" | "dark") => {
-        setMode(newMode);
+      setColorMode: (newMode: ColorMode) => {
+        setPickedMode(newMode);
         Cookies.set("theme_mode", newMode, { expires: 365, path: "/" });
       },
       themeType,
