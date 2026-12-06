@@ -6,6 +6,7 @@ import { getIdeaViewer } from "@modparks/core/viewer/ideaViewer";
 import { getListViewer } from "@modparks/core/viewer/listViewer";
 import { getProfileViewer } from "@modparks/core/viewer/profileViewer";
 import { getProfileOwnerExtras } from "@modparks/core/profile/ownerExtras";
+import { listProjectCards } from "@modparks/core/queries/projectList";
 import { requireSession } from "../requireSession";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
@@ -56,6 +57,16 @@ async function getOwnerExtras(c: Ctx) {
   return c.json(await getProfileOwnerExtras(auth.db, auth.userId, c.req.query("locale")), 200, { "Cache-Control": "private, no-store" });
 }
 
+/**
+ * GET /api/app/lists/projects — プロジェクト一覧（検索・絞り込み・ページ送り）。ページはビルド時に条件なしの一覧を持ち、
+ * 条件付きの一覧と最新の一覧はブラウザがここから取る。author=me のためにセッションを読むので共有キャッシュはしない。
+ */
+async function getProjectList(c: Ctx) {
+  const { db, userId } = await viewerOf(c);
+  const query = new URL(c.req.url).searchParams;
+  return c.json(await listProjectCards(db, query, userId, query.get("locale") ?? undefined), 200, { "Cache-Control": "private, no-store" });
+}
+
 export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/projects/:id", getViewer);
   app.post("/api/app/projects/:id/view", postView);
@@ -63,6 +74,8 @@ export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/lists/:id", viewerRoute(getListViewer));
   app.get("/api/app/viewer/profiles/:id", viewerRoute(getProfileViewer));
   app.get("/api/app/profile/owner-extras", getOwnerExtras);
+  app.get("/api/app/lists/projects", getProjectList);
+  app.all("/api/app/lists/projects", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/profiles/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/profile/owner-extras", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/ideas/:id", (c: Context) => c.body(null, 405));

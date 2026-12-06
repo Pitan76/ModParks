@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";
 import Pagination from "@mui/material/Pagination";
@@ -24,14 +23,15 @@ interface PaginationControlsProps {
 export default function PaginationControls({ totalCount, currentPage, currentLimit, sx }: PaginationControlsProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const t = useTranslations("Common");
   const { isPlainTheme } = useColorMode();
 
   const totalPages = Math.max(1, Math.ceil(totalCount / currentLimit));
 
+  // クエリは操作したときだけ読む。描画中に useSearchParams を使うと、静的書き出しで
+  // この部品を含む範囲が HTML に出なくなる（一覧の初期表示が検索エンジンに届かない）
   const createQueryString = (name: string, value: string) => {
-    const params = new URLSearchParams(searchParams ? searchParams.toString() : "");
+    const params = new URLSearchParams(window.location.search);
     params.set(name, value);
     if (name === "limit") {
       params.set("page", "1"); // Reset to page 1 when limit changes
