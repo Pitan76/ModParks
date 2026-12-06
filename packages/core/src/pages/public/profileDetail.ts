@@ -1,36 +1,16 @@
-import { getDb, getD1 } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { parseProjectSort } from "@modparks/core/queries/projectListParams";
 import { users, userProfiles, userSettings, userFollows, developerSubscriptions, profilePins, posts, projects, ideas } from "@modparks/core/db/schema";
 import { eq, and, sql, inArray, desc, getTableColumns } from "drizzle-orm";
-import { getProjectsWithCount, getUserProjectStats } from "@/lib/actions/projectQuery";
-import { toProjectCardData } from "@/lib/queries/projectCardData";
+import { getProjectsWithCount, getUserProjectStats } from "@modparks/core/queries/projectQuery";
+import { pickProjectCardFields } from "@modparks/core/queries/projectCardFields";
 import { getFavoriteProjects } from "@modparks/core/queries/favorites";
 import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/translatedColumns";
 import { listUserCollections } from "@modparks/core/queries/collections";
-import { getDatabase } from "@/lib/db";
 import { mapProjectRow } from "@modparks/core/queries/projectRow";
 import { ideaSelection } from "@modparks/core/profile/ideaSelection";
 
-export async function getProfileMeta(username: string) {
-  const d1 = await getD1();
-  const db = getDb(d1);
-  return db
-    .select({
-      username: userProfiles.username,
-      displayName: userProfiles.displayName,
-      bio: userProfiles.bio,
-      avatarUrl: userProfiles.avatarUrl,
-      deletedAt: users.deletedAt,
-      deactivatedAt: users.deactivatedAt,
-      suspendedAt: users.suspendedAt,
-    })
-    .from(users)
-    .innerJoin(userProfiles, eq(users.id, userProfiles.userId))
-    .where(eq(userProfiles.username, username))
-    .get();
-}
-
-function fetchProfileUser(db: ReturnType<typeof getDb>, username: string) {
+function fetchProfileUser(db: Database, username: string) {
   return db
     .select({
       id: users.id,
@@ -56,11 +36,9 @@ export type ProfileUser = NonNullable<Awaited<ReturnType<typeof fetchProfileUser
 
 /** ユーザー本体を取得。旧ユーザー名で見つかった場合はリダイレクト先を返す。 */
 export async function resolveProfileUser(
+  db: Database,
   username: string
 ): Promise<{ user: ProfileUser } | { redirectTo: string } | null> {
-  const d1 = await getD1();
-  const db = getDb(d1);
-
   const user = await fetchProfileUser(db, username);
   if (user) return { user };
 
@@ -74,10 +52,7 @@ export async function resolveProfileUser(
   return null;
 }
 
-async function getFollowState(userId: string, viewerId: string | undefined, isOwner: boolean) {
-  const d1 = await getD1();
-  const db = getDb(d1);
-
+async function getFollowState(db: Database, userId: string, viewerId: string | undefined, isOwner: boolean) {
   const [followersData, followingData] = await Promise.all([
     db.select({ count: sql<number>`count(*)` }).from(userFollows).where(eq(userFollows.followingId, userId)).get(),
     db.select({ count: sql<number>`count(*)` }).from(userFollows).where(eq(userFollows.followerId, userId)).get(),
@@ -116,10 +91,7 @@ export type PinnedItem =
   | { kind: "idea"; idea: AuthorIdea };
 
 /** プロフィールにピン留めされたプロジェクト/アイデアを、ピンの並び順で解決する。 */
-async function getPinnedItems(userId: string, isOwner: boolean, locale: string): Promise<PinnedItem[]> {
-  const d1 = await getD1();
-  const db = getDb(d1);
-
+async function getPinnedItems(db: Database, userId: string, isOwner: boolean, locale: string): Promise<PinnedItem[]> {
   const pins = await db
     .select({ itemType: profilePins.itemType, itemId: profilePins.itemId })
     .from(profilePins)
@@ -198,10 +170,7 @@ async function getPinnedItems(userId: string, isOwner: boolean, locale: string):
 export type AuthorIdea = Awaited<ReturnType<typeof getAuthorIdeas>>[number];
 
 /** プロフィール主が投稿したアイデア一覧。公開のみ（本人が見る場合は下書き等も含む）。 */
-async function getAuthorIdeas(userId: string, isOwner: boolean, limit: number, offset: number) {
-  const d1 = await getD1();
-  const db = getDb(d1);
-
+async function getAuthorIdeas(db: Database, userId: string, isOwner: boolean, limit: number, offset: number) {
   return db
     .select(ideaSelection())
     .from(posts)
@@ -220,10 +189,7 @@ async function getAuthorIdeas(userId: string, isOwner: boolean, limit: number, o
 }
 
 /** getAuthorIdeas と同じ絞り込みで、該当件数のみを取得する */
-async function countAuthorIdeas(userId: string, isOwner: boolean): Promise<number> {
-  const d1 = await getD1();
-  const db = getDb(d1);
-
+async function countAuthorIdeas(db: Database, userId: string, isOwner: boolean): Promise<number> {
   const result = await db
     .select({ count: sql<number>`count(*)` })
     .from(posts)
@@ -241,29 +207,29 @@ async function countAuthorIdeas(userId: string, isOwner: boolean): Promise<numbe
 type ListArgs = { limit: number; offset: number; sort: string; ideasLimit: number; ideasOffset: number; locale: string };
 
 /** プロフィール表示に必要なフォロー状態・プロジェクト・お気に入り・コレクション・統計を集約する。 */
-export async function getProfileContent(user: ProfileUser, viewerId: string | undefined, isOwner: boolean, { limit, offset, sort, ideasLimit, ideasOffset, locale }: ListArgs) {
-  const followState = await getFollowState(user.id, viewerId, isOwner);
+export async function getProfileContent(db: Database, user: ProfileUser, viewerId: string | undefined, isOwner: boolean, { limit, offset, sort, ideasLimit, ideasOffset, locale }: ListArgs) {
+  const followState = await getFollowState(db, user.id, viewerId, isOwner);
 
   // 投稿アイデア表示は既定 ON。custom.showIdeasOnProfile が false のときのみ非表示。
   const showIdeas = ((user.custom as Record<string, unknown> | null)?.showIdeasOnProfile ?? true) !== false;
   const canSeeIdeas = showIdeas || isOwner;
 
   const [{ data: allProjects, totalCount }, favoritedProjects, userCollections, stats, pinnedItems, authorIdeas, totalIdeaCount] = await Promise.all([
-    getProjectsWithCount({ authorId: user.id, limit, offset, sort: parseProjectSort(sort), locale }),
-    getFavoriteProjects(await getDatabase(), user.id, locale),
+    getProjectsWithCount(db, { authorId: user.id, limit, offset, sort: parseProjectSort(sort), locale }),
+    getFavoriteProjects(db, user.id, locale),
     // viewerId はページがセッションから取った値。クライアントの入力ではない
-    getDatabase().then((db) => listUserCollections(db, user.id, viewerId)),
-    getUserProjectStats(user.id),
-    getPinnedItems(user.id, isOwner, locale),
+    listUserCollections(db, user.id, viewerId),
+    getUserProjectStats(db, user.id),
+    getPinnedItems(db, user.id, isOwner, locale),
     // 非表示設定でも本人は編集用に一覧を見られるようにする
-    canSeeIdeas ? getAuthorIdeas(user.id, isOwner, ideasLimit, ideasOffset) : Promise.resolve([] as AuthorIdea[]),
-    canSeeIdeas ? countAuthorIdeas(user.id, isOwner) : Promise.resolve(0),
+    canSeeIdeas ? getAuthorIdeas(db, user.id, isOwner, ideasLimit, ideasOffset) : Promise.resolve([] as AuthorIdea[]),
+    canSeeIdeas ? countAuthorIdeas(db, user.id, isOwner) : Promise.resolve(0),
   ]);
 
   // 絞り込みに visibility が要るため、判定を終えてからカード用の列だけに落とす
   const visibleProjects = allProjects
     .filter((p) => (isOwner ? true : p.visibility === "public"))
-    .map(toProjectCardData);
+    .map(pickProjectCardFields);
 
   return {
     ...followState,

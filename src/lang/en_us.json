@@ -728,6 +728,7 @@
     }
   },
   "Profile": {
+    "notFound": "User not found.",
     "ownerExtras": {
       "title": "Drafts and private items",
       "description": "Only you can see this section. Published items are listed above.",

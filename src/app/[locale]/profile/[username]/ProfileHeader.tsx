@@ -11,7 +11,7 @@ import { DownloadLabel } from "@/components/ui/ProjectInfoLabels";
 import ReportDialog from "@/components/project/ReportDialog";
 import ProfileLinks from "./ProfileLinks";
 import ProfileAvatar from "./ProfileAvatar";
-import type { ProfileUser } from "./profileData";
+import type { ProfileUser } from "@modparks/core/pages/public/profileDetail";
 
 type Stats = { totalDownloads: number; nativeDownloads: number; modrinthDownloads: number; curseforgeDownloads: number };
 

@@ -4,6 +4,8 @@ import { localeToFileMap } from "@modparks/core/i18n/locales";
 import { projectDetailPage } from "@modparks/core/pages/public/projectDetail";
 import { ideaDetailPage } from "@modparks/core/pages/public/ideaDetail";
 import { listDetailPage } from "@modparks/core/pages/public/listDetail";
+import { profilePage } from "@modparks/core/pages/public/profilePage";
+import { parseProfilePageQuery } from "@modparks/core/pages/public/profilePageQuery";
 import type { ApiWorkerEnv } from "../env";
 import { viewerOf } from "./pageViewer";
 
@@ -33,9 +35,11 @@ const PUBLIC_DETAILS: Record<string, DetailLoader> = {
     locale, commentsLimit: Math.min(Math.max(Number(query.get("commentsLimit")) || 20, 1), MAX_COMMENT_THREADS),
   }),
   lists: (db, id, userId, locale) => listDetailPage(db, id, userId, locale),
+  // 閲覧者で中身が変わらない（本人用の未公開分は owner-extras が返す）
+  profiles: (db, username, _userId, locale, query) => profilePage(db, username, locale, parseProfilePageQuery(query)),
 };
 
-/** GET /api/app/public/{projects,ideas,lists}/:id?locale= */
+/** GET /api/app/public/{projects,ideas,lists,profiles}/:id?locale= */
 export function registerPublicPagesApi(app: Hono<Env>) {
   for (const [kind, load] of Object.entries(PUBLIC_DETAILS)) {
     app.get(`/api/app/public/${kind}/:id`, detailRoute(load));

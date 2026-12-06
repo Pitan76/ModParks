@@ -8,7 +8,7 @@ import TwitterIcon from "@mui/icons-material/Twitter";
 import InstagramIcon from "@mui/icons-material/Instagram";
 import { parseLinks } from "@/lib/utils/links";
 import { toProxiedImageUrl } from "@/lib/utils/imageProxy";
-import type { ProfileUser } from "./profileData";
+import type { ProfileUser } from "@modparks/core/pages/public/profileDetail";
 
 function getLinkIcon(url: string) {
   try {

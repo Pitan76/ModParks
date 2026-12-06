@@ -117,6 +117,13 @@ describe("GET /api/app/public/lists/:id", () => {
   });
 });
 
+describe("GET /api/app/public/profiles/:username", () => {
+  it("対応外のロケールは DB に触れる前に 400", async () => {
+    const res = await call("GET", "/api/app/public/profiles/sample-user?locale=xx");
+    expect(res.status).toBe(400);
+  });
+});
+
 describe("GET /api/app/session", () => {
   it("セッションが無ければ 401", async () => {
     expect((await call("GET", "/api/app/session")).status).toBe(401);

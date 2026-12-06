@@ -1,17 +1,18 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import CardGrid from "@/components/ui/CardGrid";
 import PushPinIcon from "@mui/icons-material/PushPin";
 import ProjectCard from "@/components/project/ProjectCard";
 import IdeaCard from "@/components/idea/IdeaCard";
-import type { PinnedItem } from "./profileData";
+import type { PinnedItem } from "@modparks/core/pages/public/profileDetail";
 
 /** プロフィール上部のピン留め一覧。プロジェクトとアイデアを混在表示する。 */
-export default async function ProfilePinnedSection({ items }: { items: PinnedItem[] }) {
+export default function ProfilePinnedSection({ items }: { items: PinnedItem[] }) {
+  const t = useTranslations("Profile");
   if (items.length === 0) return null;
-
-  const t = await getTranslations("Profile");
 
   return (
     <Box sx={{ mb: { xs: 4, md: 6 } }}>

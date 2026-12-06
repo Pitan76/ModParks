@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { usePathname, useRouter } from "@/lib/i18n/routing";
 import FormSelect from "@/components/ui/form/FormSelect";
 import { useTranslations } from "next-intl";
@@ -8,13 +8,13 @@ import { useTranslations } from "next-intl";
 export default function ProfileSortSelect() {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const searchParams = useLocationSearch();
   const t = useTranslations("Search.sort");
   
-  const sort = searchParams?.get("sort") || "updated";
+  const sort = searchParams.get("sort") || "updated";
 
   const handleChange = (newSort: string) => {
-    const params = new URLSearchParams(searchParams?.toString() || "");
+    const params = new URLSearchParams(window.location.search);
     params.set("sort", newSort);
     router.push(`${pathname}?${params.toString()}`);
   };
