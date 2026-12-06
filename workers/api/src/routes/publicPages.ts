@@ -3,6 +3,7 @@ import type { Database } from "@modparks/core/db/client";
 import { localeToFileMap } from "@modparks/core/i18n/locales";
 import { projectDetailPage } from "@modparks/core/pages/public/projectDetail";
 import { ideaDetailPage } from "@modparks/core/pages/public/ideaDetail";
+import { COMMENTS_PAGE_SIZE } from "@modparks/core/pages/public/ideaDetailParams";
 import { versionDetailPage } from "@modparks/core/pages/public/versionDetail";
 import { listDetailPage } from "@modparks/core/pages/public/listDetail";
 import { profilePage } from "@modparks/core/pages/public/profilePage";
@@ -33,7 +34,7 @@ const detailRoute = (load: DetailLoader) => async (c: Ctx) => {
 const PUBLIC_DETAILS: Record<string, DetailLoader> = {
   projects: (db, slug, userId, locale) => projectDetailPage(db, slug, locale, userId),
   ideas: (db, id, userId, locale, query) => ideaDetailPage(db, id, userId, {
-    locale, commentsLimit: Math.min(Math.max(Number(query.get("commentsLimit")) || 20, 1), MAX_COMMENT_THREADS),
+    locale, commentsLimit: Math.min(Math.max(Number(query.get("commentsLimit")) || COMMENTS_PAGE_SIZE, 1), MAX_COMMENT_THREADS),
   }),
   versions: (db, versionId, userId, _locale, query) => versionDetailPage(db, query.get("slug") ?? "", versionId, userId),
   lists: (db, id, userId, locale) => listDetailPage(db, id, userId, locale),

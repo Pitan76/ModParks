@@ -5,8 +5,8 @@ import { getDatabase } from "@/lib/db";
 import { isListedVisibility } from "@modparks/core/pages/public/projectDetail";
 import { loadIdeaDetail } from "@modparks/core/pages/public/ideaDetail";
 import { getIdeaMeta } from "./ideaMeta";
-import IdeaDetailView from "./IdeaDetailView";
-import IdeaDetailShell from "./IdeaDetailShell";
+import { COMMENTS_PAGE_SIZE } from "@modparks/core/pages/public/ideaDetailParams";
+import IdeaDetailClient from "./IdeaDetailClient";
 
 /** HTML の無いアイデアのページ用の空の画面を書き出すパス。Worker は未生成の /ideas/* をここへ振り分ける */
 const SHELL_ID = "_";
@@ -34,24 +34,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-const COMMENTS_PAGE_SIZE = 20;
-
 interface IdeaDetailPageProps {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ commentsLimit?: string }>;
 }
 
-export default async function IdeaDetailPage({ params, searchParams }: IdeaDetailPageProps) {
+export default async function IdeaDetailPage({ params }: IdeaDetailPageProps) {
   const { id, locale } = await params;
-  const { commentsLimit: commentsLimitStr } = await searchParams;
   setRequestLocale(locale);
-  const commentsLimit = Math.max(parseInt(commentsLimitStr as string) || COMMENTS_PAGE_SIZE, COMMENTS_PAGE_SIZE);
-  if (id === SHELL_ID) return <IdeaDetailShell commentsLimit={commentsLimit} />;
+  if (id === SHELL_ID) return <IdeaDetailClient initial={null} />;
 
-  const data = await loadIdeaDetail(await getDatabase(), id, { commentsLimit, locale });
+  // HTML は既定のコメント件数で作る。「もっと見る」はブラウザが API から取り直す
+  const data = await loadIdeaDetail(await getDatabase(), id, { commentsLimit: COMMENTS_PAGE_SIZE, locale });
   if (!data) notFound();
   // 下書き・非公開は HTML に焼き込まず、ブラウザが API から取る（見てよい人かどうかは API が判定する）
-  if (!isListedVisibility(data.ideaData.visibility ?? "public")) return <IdeaDetailShell commentsLimit={commentsLimit} />;
-
-  return <IdeaDetailView data={data} id={id} locale={locale} commentsLimit={commentsLimit} />;
+  if (!isListedVisibility(data.ideaData.visibility ?? "public")) return <IdeaDetailClient initial={null} />;
+  return <IdeaDetailClient initial={data} />;
 }
