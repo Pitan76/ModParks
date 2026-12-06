@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import LinkButton from "@/components/ui/LinkButton";
-import HomeProjectList from "@/components/project/HomeProjectList";
+import FreshHomeProjectList from "@/components/project/FreshHomeProjectList";
 import HomeHero from "@/components/layout/HomeHero";
 import AdSlot from "@/components/ads/AdSlot";
 
@@ -86,7 +86,7 @@ const TopPage = async ({ params }: TopPageProps) => {
           </LinkButton>
         </Box>
 
-        <HomeProjectList projects={newProjects} />
+        <FreshHomeProjectList initial={newProjects} sort="newest" />
       </Container>
 
       {/* 広告差し込み予約 */}
@@ -111,7 +111,7 @@ const TopPage = async ({ params }: TopPageProps) => {
           </LinkButton>
         </Box>
 
-        <HomeProjectList projects={updatedProjects} />
+        <FreshHomeProjectList initial={updatedProjects} sort="updated" />
       </Container>
     </Box>
   );
