@@ -1,5 +1,4 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { getDb, type Database, type Env } from "@modparks/core/db/client";
+import { getDb, type Database } from "@modparks/core/db/client";
 import dns from "node:dns";
 import { getBuildDatabase, isBuildPhase } from "./db-build";
 
@@ -27,29 +26,17 @@ const globalForD1 = globalThis as unknown as {
 };
 
 /**
- * Cloudflare D1データベースのバインディングを動的に取得します。
- * 開発環境 (development) の場合は wrangler proxy を経由して D1 を取得し、
- * 本番環境では getCloudflareContext() から取得します。
+ * 開発用サーバーが読む D1 を wrangler の proxy から取得する。
+ * 本番は静的書き出しで Next のサーバーが無く、ビルド中は getBuildDatabase が写しを読むため、ここは開発専用。
  */
 export const getD1 = async (): Promise<D1Database> => {
-  // 開発環境かつ Node.js ランタイムの場合のみ Wrangler の Proxy を利用
-  if (
-    process.env.NODE_ENV === "development" &&
-    process.env.NEXT_RUNTIME === "nodejs"
-  ) {
-    if (!globalForD1.localD1Proxy) {
-      const { getCachedPlatformProxy } = await import("./proxy");
-      const proxy = await getCachedPlatformProxy();
-      globalForD1.localD1Proxy = proxy.env.DB;
-    }
-    return globalForD1.localD1Proxy;
+  if (process.env.NODE_ENV !== "development") throw new Error("getD1 is only available in development");
+  if (!globalForD1.localD1Proxy) {
+    const { getCachedPlatformProxy } = await import("./proxy");
+    const proxy = await getCachedPlatformProxy();
+    globalForD1.localD1Proxy = proxy.env.DB;
   }
-
-  // 本番環境（Cloudflare Workers）では getCloudflareContext() でバインディングを取得
-  const { env } = await getCloudflareContext({ async: true });
-  const db = (env as unknown as Env).DB;
-  if (!db) throw new Error("D1 binding not found in CloudflareContext");
-  return db;
+  return globalForD1.localD1Proxy;
 };
 
 // 同時リクエストで初期化が多重実行されないよう、値ではなくPromiseをキャッシュする
