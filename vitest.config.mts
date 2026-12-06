@@ -9,5 +9,7 @@ export default defineConfig({
   test: {
     include: ["src/lib/**/*.test.ts", "test/**/*.test.ts"],
     environment: "node",
+    // 既定の forks はファイルごとにプロセスを起こし、Windows では起動だけで数秒かかるため threads にする
+    pool: "threads",
   },
 });

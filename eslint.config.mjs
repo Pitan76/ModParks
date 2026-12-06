@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     ".wrangler/**",
     "mp-recipe/**",
+    "memo/**",
   ]),
   {
     // React Compiler 由来のこの 2 ルールは Next 16 の eslint-config-next が
