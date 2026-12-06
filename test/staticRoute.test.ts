@@ -26,6 +26,11 @@ describe("resolveStaticRoute", () => {
     expect(resolve("/en/dashboard")).toEqual({ redirect: { location: "/dashboard", status: 307 }, locale: "en" });
   });
 
+  it("入口だけのページ・旧 URL は 307 で転送する", () => {
+    expect(resolve("/settings")).toEqual({ redirect: { location: "/settings/profile", status: 307 }, locale: "ja" });
+    expect(resolve("/en/settings/api-keys")).toEqual({ redirect: { location: "/settings/developer", status: 307 }, locale: "en" });
+  });
+
   it("末尾のスラッシュは落とす", () => {
     expect(resolve("/projects/sample-mod/")).toMatchObject({ asset: "/ja/projects/sample-mod" });
   });

@@ -36,6 +36,15 @@ const SHELL_ROUTES = [
   [/^\/admin\/trust\/[^/]+$/, "/admin/trust/_"],
 ];
 
+/**
+ * 書き出した HTML では転送できないページ（旧 URL・入口だけのページ）の転送先。
+ * 以前はページの redirect() が 307 で返していたので同じ状態コードにする。
+ */
+const REDIRECTS = {
+  "/settings": "/settings/profile",
+  "/settings/api-keys": "/settings/developer",
+};
+
 /** `/en/foo` を { locale, pathname: "/foo" } に分解する。接頭辞が無ければ locale は null */
 export function splitLocalePrefix(pathname) {
   for (const locale of LOCALES) {
@@ -72,6 +81,9 @@ export function shellPathOf(pathname) {
 export function resolveStaticRoute(url, cookieLocale) {
   const { locale: prefix, pathname: raw } = splitLocalePrefix(url.pathname);
   const pathname = trimSlash(raw);
+
+  const target = REDIRECTS[pathname];
+  if (target) return { redirect: { location: target + url.search, status: 307 }, locale: prefix ?? cookieLocale };
 
   if (isUnprefixedRoute(pathname)) {
     // `/en/settings` のような接頭辞つきは接頭辞なしへ寄せる。言語はここで確定するので Cookie に残す
