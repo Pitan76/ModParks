@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Grid from "@mui/material/Grid";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Box from "@mui/material/Box";
@@ -23,7 +22,8 @@ function StatCard({
   gradient: string;
 }) {
   return (
-    <Card sx={{ height: "100%", background: gradient, color: "white", borderRadius: 3, border: "none" }}>
+    // 数値の大きさをカードの幅に合わせるため、カード自身をコンテナにする
+    <Card sx={{ height: "100%", background: gradient, color: "white", borderRadius: 3, border: "none", containerType: "inline-size" }}>
       <CardContent sx={{ position: "relative", overflow: "hidden", p: { xs: 2, sm: 3 }, height: "100%" }}>
         <Box
           sx={{
@@ -55,7 +55,7 @@ function StatCard({
             fontWeight: 800,
             position: "relative",
             zIndex: 1,
-            fontSize: { xs: "1.5rem", sm: "1.75rem", md: "2rem", lg: "2.5rem", xl: "3rem" },
+            fontSize: "clamp(1.5rem, 14cqi, 3rem)",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -70,6 +70,9 @@ function StatCard({
     </Card>
   );
 }
+
+/** 4 枚を横に並べても数値とラベルが詰まらない本文の幅(px) */
+const FOUR_COLUMN_MIN_WIDTH = 880;
 
 type Props = {
   totalProjects: number;
@@ -88,12 +91,19 @@ export default function StatsGrid({ totalProjects, totalDownloads, favorites, co
   ];
 
   return (
-    <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ mb: { xs: 4, md: 6 } }}>
-      {cards.map((c) => (
-        <Grid key={c.title} size={{ xs: 12, sm: 6, md: 3 }}>
-          <StatCard {...c} />
-        </Grid>
-      ))}
-    </Grid>
+    // 左のナビゲーションの開閉で本文の幅が変わるため、画面幅ではなく本文の幅で列数を決める。
+    // 3 列にすると 1 枚だけ次の行に余るので、2 列から 4 列へ一気に切り替える
+    <Box sx={{ containerType: "inline-size", mb: { xs: 4, md: 6 } }}>
+      <Box
+        sx={{
+          display: "grid",
+          gap: { xs: 2, sm: 3 },
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          [`@container (min-width: ${FOUR_COLUMN_MIN_WIDTH}px)`]: { gridTemplateColumns: "repeat(4, minmax(0, 1fr))" },
+        }}
+      >
+        {cards.map((c) => <StatCard key={c.title} {...c} />)}
+      </Box>
+    </Box>
   );
 }

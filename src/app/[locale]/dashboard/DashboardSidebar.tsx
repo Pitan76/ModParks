@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -25,7 +24,7 @@ export default function DashboardSidebar({ locale, latestComments, topFavorites 
   const t = useTranslations("Dashboard");
 
   return (
-    <Grid size={{ xs: 12, lg: 4 }}>
+    <Box sx={{ minWidth: 0 }}>
       <Stack spacing={{ xs: 4, md: 6 }}>
         <Box>
           <Typography variant="h6" sx={{ fontWeight: 800, mb: 2 }}>
@@ -111,6 +110,6 @@ export default function DashboardSidebar({ locale, latestComments, topFavorites 
           </Card>
         </Box>
       </Stack>
-    </Grid>
+    </Box>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -63,7 +62,7 @@ export default function DashboardMain({ locale, recentProjects, myIdeas }: Props
   const tCommon = useTranslations("Common");
 
   return (
-    <Grid size={{ xs: 12, lg: 8 }}>
+    <Box sx={{ minWidth: 0 }}>
       <Stack spacing={{ xs: 4, md: 6 }}>
         <Box>
           <SectionHeader
@@ -166,6 +165,6 @@ export default function DashboardMain({ locale, recentProjects, myIdeas }: Props
           </Card>
         </Box>
       </Stack>
-    </Grid>
+    </Box>
   );
 }
