@@ -1,24 +1,11 @@
-import { getDb, getD1 } from "@/lib/db";
+import type { Database } from "@modparks/core/db/client";
 import { posts, ideas, favorites, comments as commentsTable, users, userProfiles, versions, versionIdeas, projects } from "@modparks/core/db/schema";
 import { eq, and, or, sql, desc, isNull, inArray } from "drizzle-orm";
-import { getProjectsByIds } from "@/lib/actions/projectQuery";
+import { getProjectsByIds } from "@modparks/core/queries/projectQuery";
 import { resolveDisplayContent } from "@modparks/core/translation/display";
-
-export async function getIdeaMeta(id: string) {
-  const d1 = await getD1();
-  const db = getDb(d1);
-  return db
-    .select({
-      authorId: posts.authorId,
-      title: posts.title,
-      content: posts.body,
-      contentFormat: posts.bodyFormat,
-      visibility: posts.visibility,
-    })
-    .from(posts)
-    .where(and(eq(posts.kind, "idea"), or(eq(posts.slug, id), eq(posts.previousSlug, id))))
-    .get();
-}
+import { selectTags, selectPlatforms } from "@modparks/core/queries/masterData";
+import { isAdminUser } from "@modparks/core/auth/roles";
+import { isListedVisibility } from "./projectDetail";
 
 /** アイデアに紐づくバージョンと、そのアイデアを元に作られたプロジェクトを1つのリストへ統合する。 */
 function mergeResolvedProjects(
@@ -53,7 +40,7 @@ function mergeResolvedProjects(
   return Array.from(map.values());
 }
 
-function fetchLinked(db: ReturnType<typeof getDb>, id: string) {
+function fetchLinked(db: Database, id: string) {
   return db
     .select({
       versionId: versions.id,
@@ -71,7 +58,7 @@ function fetchLinked(db: ReturnType<typeof getDb>, id: string) {
     .all();
 }
 
-function fetchSource(db: ReturnType<typeof getDb>, id: string) {
+function fetchSource(db: Database, id: string) {
   return db
     .select({
       projectId: posts.id,
@@ -93,9 +80,7 @@ export interface GetIdeaDetailOptions {
 }
 
 /** 閲覧者によって変わる値（いいね済みか等）は読まない。ページの HTML を誰が見ても同じにするため */
-export async function getIdeaDetail(id: string, options: GetIdeaDetailOptions = {}) {
-  const d1 = await getD1();
-  const db = getDb(d1);
+export async function getIdeaDetail(db: Database, id: string, options: GetIdeaDetailOptions = {}) {
 
   const ideaDataResult = await db
     .select({
@@ -193,7 +178,7 @@ export async function getIdeaDetail(id: string, options: GetIdeaDetailOptions = 
 
   const merged = mergeResolvedProjects(linkedVersions, sourceIdeaProjects);
   const projectIds = merged.map((p) => p.projectId);
-  const projectDetails = await getProjectsByIds(projectIds, options.locale);
+  const projectDetails = await getProjectsByIds(db, projectIds, options.locale);
 
   const resolvedProjects = projectDetails.map((detail) => {
     const m = merged.find((p) => p.projectId === detail.id);
@@ -214,3 +199,26 @@ export async function getIdeaDetail(id: string, options: GetIdeaDetailOptions = 
 }
 
 export type IdeaDetail = NonNullable<Awaited<ReturnType<typeof getIdeaDetail>>>;
+
+/** 詳細ページの本文と、作者用の編集ダイアログが選択肢に使うマスタ */
+export async function loadIdeaDetail(db: Database, id: string, options: GetIdeaDetailOptions) {
+  const [detail, availableTags, availablePlatforms] = await Promise.all([
+    getIdeaDetail(db, id, options), selectTags(db), selectPlatforms(db),
+  ]);
+  return detail ? { ...detail, availableTags, availablePlatforms } : null;
+}
+
+export type IdeaDetailData = NonNullable<Awaited<ReturnType<typeof loadIdeaDetail>>>;
+export type IdeaDetailResult = { status: "ok"; data: IdeaDetailData } | { status: "notFound" };
+
+/**
+ * HTML の無いアイデアのページ（下書き・非公開・ビルド後の新規）をブラウザで出すための詳細データ。
+ * 下書き・非公開は作者と管理者にだけ返し、それ以外には存在を明かさない。
+ */
+export async function ideaDetailPage(db: Database, id: string, userId: string | null, options: GetIdeaDetailOptions): Promise<IdeaDetailResult> {
+  const data = await loadIdeaDetail(db, id, options);
+  if (!data) return { status: "notFound" };
+  if (isListedVisibility(data.ideaData.visibility ?? "public")) return { status: "ok", data };
+  if (userId && (data.ideaData.authorId === userId || await isAdminUser(db, userId))) return { status: "ok", data };
+  return { status: "notFound" };
+}

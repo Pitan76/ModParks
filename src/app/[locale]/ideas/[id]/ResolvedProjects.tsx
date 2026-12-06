@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -9,9 +11,9 @@ type ResolvedProjectItem = ProjectCardProps["project"] & {
   versionNumber: string | null;
 };
 
-export default async function ResolvedProjects({ projects }: { projects: ResolvedProjectItem[] }) {
+export default function ResolvedProjects({ projects }: { projects: ResolvedProjectItem[] }) {
+  const tIdea = useTranslations("Idea");
   if (projects.length === 0) return null;
-  const tIdea = await getTranslations("Idea");
 
   return (
     <Box sx={{ mb: 6 }}>

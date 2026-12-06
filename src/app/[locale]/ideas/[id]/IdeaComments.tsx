@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IdeaCommentForm from "@/components/idea/IdeaCommentForm";
 import IdeaCommentItem from "@/components/idea/IdeaCommentItem";
-import type { IdeaDetail } from "./ideaDetailData";
+import type { IdeaDetail } from "@modparks/core/pages/public/ideaDetail";
 import { useIdeaViewer } from "@/components/idea/viewer/IdeaViewer";
 import LinkButton from "@/components/ui/LinkButton";
 

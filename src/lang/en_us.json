@@ -768,6 +768,7 @@
     "changeAvatar": "Change avatar"
   },
   "Idea": {
+    "notFound": "Idea not found.",
     "postedBy": "Posted by {name}",
     "like": "Favorite",
     "liked": "Favorited",

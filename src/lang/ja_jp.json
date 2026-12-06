@@ -764,6 +764,7 @@
     "changeAvatar": "アイコンを変更"
   },
   "Idea": {
+    "notFound": "アイデアが見つかりません。",
     "postedBy": "投稿者: {name}",
     "like": "お気に入り",
     "liked": "お気に入り済み",
