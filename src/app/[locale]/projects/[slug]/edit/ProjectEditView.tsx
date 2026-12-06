@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Alert from "@mui/material/Alert";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-import { useParams } from "next/navigation";
+import { useLocationSegment } from "@/lib/hooks/useLocationSegment";
 import { useLocale, useTranslations } from "next-intl";
 import type { UserPageData as Data } from "@modparks/core/pages/user";
 import { useRouter } from "@/lib/i18n/routing";
@@ -25,7 +25,9 @@ type Editable = Extract<EditData, { status: "ok" }>;
 
 /** 表示データはブラウザが API から取る（ページは静的に書き出す）。slug は URL のパスから読む */
 export default function ProjectEditView() {
-  const { slug } = useParams<{ slug: string }>();
+  // 未生成の値は空の画面（_）で返るため、ルートの params ではなく実際の URL から読む
+  const slug = useLocationSegment("projects");
+  if (!slug) return <PageLoading />;
   return (
     <Container maxWidth="md" sx={{ pt: 1, pb: 3 }}>
       <UserPageData page="projectEdit" params={{ slug }}>

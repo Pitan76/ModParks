@@ -6,7 +6,8 @@ import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import { useParams } from "next/navigation";
+import { useLocationSegment } from "@/lib/hooks/useLocationSegment";
+import PageLoading from "@/components/ui/PageLoading";
 import { useLocale, useTranslations } from "next-intl";
 import type { TrustDetail } from "@modparks/core/trust/adminQueries";
 import type { TrustTier } from "@modparks/core/db/schema";
@@ -18,7 +19,9 @@ import { TIER_COLORS } from "@/components/admin/trustTierColors";
 /** 表示データはブラウザが API から取る（ページは静的に書き出す）。userId は URL のパスから読む */
 export default function TrustDetailView() {
   const t = useTranslations("Admin");
-  const { userId } = useParams<{ userId: string }>();
+  // 未生成の値は空の画面（_）で返るため、ルートの params ではなく実際の URL から読む
+  const userId = useLocationSegment("trust");
+  if (!userId) return <PageLoading />;
   return (
     <Box>
       <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>{t("trust.detail.title")}</Typography>
