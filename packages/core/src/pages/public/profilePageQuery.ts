@@ -16,3 +16,13 @@ export function parseProfilePageQuery(query: URLSearchParams): ProfilePageQuery 
 
 /** 条件なしの一覧か。ビルド時の HTML はこの条件で作るので、そのまま出してよい */
 export const isDefaultProfileQuery = (q: ProfilePageQuery) => q.page === 1 && q.limit === 20 && q.sort === "updated" && q.ideasPage === 1;
+
+/** 既定値と違う条件だけをクエリにする（URL と API の両方で使う） */
+export function toProfileQueryString(q: ProfilePageQuery): string {
+  const params = new URLSearchParams();
+  if (q.page !== 1) params.set("page", String(q.page));
+  if (q.limit !== 20) params.set("limit", String(q.limit));
+  if (q.sort !== "updated") params.set("sort", q.sort);
+  if (q.ideasPage !== 1) params.set("ideasPage", String(q.ideasPage));
+  return params.toString();
+}

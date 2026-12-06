@@ -5,10 +5,8 @@ import { getProjectViewer, recordProjectView } from "@modparks/core/viewer/proje
 import { getIdeaViewer } from "@modparks/core/viewer/ideaViewer";
 import { getListViewer } from "@modparks/core/viewer/listViewer";
 import { getProfileViewer } from "@modparks/core/viewer/profileViewer";
-import { getProfileOwnerExtras } from "@modparks/core/profile/ownerExtras";
 import { listProjectCards } from "@modparks/core/queries/projectList";
 import { listIdeaCards } from "@modparks/core/queries/ideaList";
-import { requireSession } from "../requireSession";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
 
@@ -51,13 +49,6 @@ async function postView(c: Ctx) {
   return c.body(null, 204);
 }
 
-/** GET /api/app/profile/owner-extras?locale= — 本人のプロフィールに足す未公開分（本人のみ） */
-async function getOwnerExtras(c: Ctx) {
-  const auth = await requireSession(c);
-  if (auth instanceof Response) return auth;
-  return c.json(await getProfileOwnerExtras(auth.db, auth.userId, c.req.query("locale")), 200, { "Cache-Control": "private, no-store" });
-}
-
 /**
  * GET /api/app/lists/projects — プロジェクト一覧（検索・絞り込み・ページ送り）。ページはビルド時に条件なしの一覧を持ち、
  * 条件付きの一覧と最新の一覧はブラウザがここから取る。author=me のためにセッションを読むので共有キャッシュはしない。
@@ -80,13 +71,11 @@ export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/ideas/:id", viewerRoute(getIdeaViewer));
   app.get("/api/app/viewer/lists/:id", viewerRoute(getListViewer));
   app.get("/api/app/viewer/profiles/:id", viewerRoute(getProfileViewer));
-  app.get("/api/app/profile/owner-extras", getOwnerExtras);
   app.get("/api/app/lists/projects", getProjectList);
   app.get("/api/app/lists/ideas", getIdeaList);
   app.all("/api/app/lists/projects", (c: Context) => c.body(null, 405));
   app.all("/api/app/lists/ideas", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/profiles/:id", (c: Context) => c.body(null, 405));
-  app.all("/api/app/profile/owner-extras", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/ideas/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/lists/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/projects/:id", (c: Context) => c.body(null, 405));

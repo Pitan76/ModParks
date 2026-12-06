@@ -35,8 +35,8 @@ const PUBLIC_DETAILS: Record<string, DetailLoader> = {
     locale, commentsLimit: Math.min(Math.max(Number(query.get("commentsLimit")) || 20, 1), MAX_COMMENT_THREADS),
   }),
   lists: (db, id, userId, locale) => listDetailPage(db, id, userId, locale),
-  // 閲覧者で中身が変わらない（本人用の未公開分は owner-extras が返す）
-  profiles: (db, username, _userId, locale, query) => profilePage(db, username, locale, parseProfilePageQuery(query)),
+  // 本人には下書き・非公開も混ぜた一覧を返す
+  profiles: (db, username, userId, locale, query) => profilePage(db, username, locale, parseProfilePageQuery(query), userId),
 };
 
 /** GET /api/app/public/{projects,ideas,lists,profiles}/:id?locale= */
