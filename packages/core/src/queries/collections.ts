@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { collectionItems, collections } from "@modparks/core/db/schema";
+import { isCollectionVisibility } from "@modparks/core/collections/manage";
 
 /**
  * ユーザーのコレクション一覧。本人なら非公開も含める。
@@ -17,7 +18,10 @@ export async function listUserCollections(db: Database, targetUserId: string, vi
   const isOwner = targetUserId === viewerId;
   const rows = await db.select().from(collections).where(eq(collections.userId, targetUserId)).orderBy(desc(collections.createdAt)).all();
 
-  return rows.filter((row) => isOwner || row.visibility === "public");
+  // 列は text なので、カードが受け取る型へ絞る。未知の値は見せすぎない側（非公開）に倒す
+  return rows
+    .map((row) => ({ ...row, visibility: isCollectionVisibility(row.visibility) ? row.visibility : ("private" as const) }))
+    .filter((row) => isOwner || row.visibility === "public");
 }
 
 /**

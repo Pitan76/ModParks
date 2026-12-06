@@ -1,5 +1,5 @@
 import { getDb, getD1 } from "@/lib/db";
-import { users, userProfiles, userSettings, userFollows, developerSubscriptions, profilePins, posts, projects, ideas, favorites, comments } from "@modparks/core/db/schema";
+import { users, userProfiles, userSettings, userFollows, developerSubscriptions, profilePins, posts, projects, ideas } from "@modparks/core/db/schema";
 import { eq, and, sql, inArray, desc, getTableColumns } from "drizzle-orm";
 import { getProjectsWithCount, getUserProjectStats } from "@/lib/actions/projectQuery";
 import { toProjectCardData } from "@/lib/queries/projectCardData";
@@ -8,6 +8,7 @@ import { translatedBodyPreview, translatedTitle } from "@modparks/core/queries/t
 import { listUserCollections } from "@modparks/core/queries/collections";
 import { getDatabase } from "@/lib/db";
 import { mapProjectRow } from "@modparks/core/queries/projectRow";
+import { ideaSelection } from "@modparks/core/profile/ideaSelection";
 
 export async function getProfileMeta(username: string) {
   const d1 = await getD1();
@@ -191,20 +192,6 @@ async function getPinnedItems(userId: string, isOwner: boolean, locale: string):
     }
   }
   return result;
-}
-
-function ideaSelection() {
-  return {
-    id: posts.id,
-    slug: posts.slug,
-    title: posts.title,
-    content: posts.body,
-    status: ideas.status,
-    createdAt: posts.createdAt,
-    authorName: userProfiles.displayName,
-    likesCount: sql<number>`(SELECT count(*) FROM ${favorites} WHERE ${favorites.postId} = ${posts.id})`,
-    commentsCount: sql<number>`(SELECT count(*) FROM ${comments} WHERE ${comments.postId} = ${posts.id})`,
-  };
 }
 
 export type AuthorIdea = Awaited<ReturnType<typeof getAuthorIdeas>>[number];

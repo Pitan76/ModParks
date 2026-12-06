@@ -11,15 +11,15 @@ import CollectionCard from "@/components/list/CollectionCard";
 import PaginationControls from "@/components/ui/PaginationControls";
 import LinkButton from "@/components/ui/LinkButton";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { auth } from "@/lib/auth";
 import { Link as RoutingLink } from "@/lib/i18n/routing";
 import { SITE_URL } from "@modparks/core/config";
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
 import IdeaCardList from "@/components/idea/IdeaCardList";
 import { getProfileMeta, resolveProfileUser, getProfileContent } from "./profileData";
-import ProfileHeader from "./ProfileHeader";
+import { ProfileViewerProvider, ProfileOwnerOnly } from "@/components/profile/viewer/ProfileViewer";
+import { ViewerProfileHeader } from "@/components/profile/viewer/ProfileViewerParts";
+import ProfileOwnerExtras from "@/components/profile/viewer/ProfileOwnerExtras";
 import ProfilePinnedSection from "./ProfilePinnedSection";
-import IdeasVisibilityToggle from "./IdeasVisibilityToggle";
 import { redirect } from "@/lib/i18n/routing";
 
 interface PublicProfileProps {
@@ -108,25 +108,18 @@ export default async function PublicProfilePage({ params, searchParams }: Public
     );
   }
 
-  const session = await auth();
-  const isOwner = session?.user?.id === user.id;
-  const content = await getProfileContent(user, session?.user?.id, isOwner, { limit, offset, sort, ideasLimit: IDEAS_PER_PAGE, ideasOffset, locale });
+  // 公開ページはセッションを読まない（誰が見ても同じ HTML にするため）。本人用の未公開分はブラウザが API から足す
+  const content = await getProfileContent(user, undefined, false, { limit, offset, sort, ideasLimit: IDEAS_PER_PAGE, ideasOffset, locale });
   const { totalCount, visibleProjects, favoritedProjects, userCollections, stats, displayTotalProjects, pinnedItems, authorIdeas, totalIdeaCount, showIdeas } = content;
 
-  const showIdeasSection = isOwner || (showIdeas && totalIdeaCount > 0);
+  const showIdeasSection = showIdeas && totalIdeaCount > 0;
 
   return (
+    <ProfileViewerProvider profileUserId={user.id}>
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 6 }, px: { xs: 2, sm: 3 } }}>
-      <ProfileHeader
-        user={user}
-        isOwner={isOwner}
-        isLoggedIn={!!session?.user}
-        followersCount={content.followersCount}
-        followingCount={content.followingCount}
-        isFollowing={content.isFollowing}
-        isSubscribed={content.isSubscribed}
-        stats={stats}
-      />
+      <ViewerProfileHeader user={user} followersCount={content.followersCount} followingCount={content.followingCount} stats={stats} />
+
+      <ProfileOwnerExtras showIdeas={showIdeas} />
 
       <ProfilePinnedSection items={pinnedItems} />
 
@@ -149,13 +142,13 @@ export default async function PublicProfilePage({ params, searchParams }: Public
         headerRight={
           <>
             <ProfileSortSelect />
-            {isOwner && (
+            <ProfileOwnerOnly>
               <RoutingLink href="/projects?author=me" prefetch={false} style={{ textDecoration: "none" }}>
                 <Button variant="outlined" size="small" sx={{ height: "100%" }}>
                   {t("manage")}
                 </Button>
               </RoutingLink>
-            )}
+            </ProfileOwnerOnly>
           </>
         }
         emptyContent={<Alert severity="info" sx={{ mt: 2 }}>{t("noProjects")}</Alert>}
@@ -194,7 +187,6 @@ export default async function PublicProfilePage({ params, searchParams }: Public
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {t("ideas")}
             </Typography>
-            {isOwner && <IdeasVisibilityToggle initial={showIdeas} />}
           </Box>
           {authorIdeas.length > 0 ? (
             <>
@@ -213,5 +205,6 @@ export default async function PublicProfilePage({ params, searchParams }: Public
         </Box>
       )}
     </Container>
+    </ProfileViewerProvider>
   );
 }

@@ -33,3 +33,8 @@ export const ANONYMOUS_IDEA_VIEWER: IdeaViewer = { userId: null, canManage: fals
 export type ListViewer = { userId: string | null; isOwner: boolean; isFollowing: boolean };
 
 export const ANONYMOUS_LIST_VIEWER: ListViewer = { userId: null, isOwner: false, isFollowing: false };
+
+/** プロフィールのページのうち、閲覧者によって変わる部分 */
+export type ProfileViewer = { userId: string | null; isOwner: boolean; isFollowing: boolean; isSubscribed: boolean };
+
+export const ANONYMOUS_PROFILE_VIEWER: ProfileViewer = { userId: null, isOwner: false, isFollowing: false, isSubscribed: false };

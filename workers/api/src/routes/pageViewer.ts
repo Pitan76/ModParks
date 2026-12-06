@@ -4,6 +4,9 @@ import { readClientIp } from "@modparks/core/rate-limit";
 import { getProjectViewer, recordProjectView } from "@modparks/core/viewer/projectViewer";
 import { getIdeaViewer } from "@modparks/core/viewer/ideaViewer";
 import { getListViewer } from "@modparks/core/viewer/listViewer";
+import { getProfileViewer } from "@modparks/core/viewer/profileViewer";
+import { getProfileOwnerExtras } from "@modparks/core/profile/ownerExtras";
+import { requireSession } from "../requireSession";
 import type { ApiWorkerEnv } from "../env";
 import { readSession } from "../session";
 
@@ -46,11 +49,22 @@ async function postView(c: Ctx) {
   return c.body(null, 204);
 }
 
+/** GET /api/app/profile/owner-extras?locale= — 本人のプロフィールに足す未公開分（本人のみ） */
+async function getOwnerExtras(c: Ctx) {
+  const auth = await requireSession(c);
+  if (auth instanceof Response) return auth;
+  return c.json(await getProfileOwnerExtras(auth.db, auth.userId, c.req.query("locale")), 200, { "Cache-Control": "private, no-store" });
+}
+
 export function registerPageViewerApi(app: Hono<Env>) {
   app.get("/api/app/viewer/projects/:id", getViewer);
   app.post("/api/app/projects/:id/view", postView);
   app.get("/api/app/viewer/ideas/:id", viewerRoute(getIdeaViewer));
   app.get("/api/app/viewer/lists/:id", viewerRoute(getListViewer));
+  app.get("/api/app/viewer/profiles/:id", viewerRoute(getProfileViewer));
+  app.get("/api/app/profile/owner-extras", getOwnerExtras);
+  app.all("/api/app/viewer/profiles/:id", (c: Context) => c.body(null, 405));
+  app.all("/api/app/profile/owner-extras", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/ideas/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/lists/:id", (c: Context) => c.body(null, 405));
   app.all("/api/app/viewer/projects/:id", (c: Context) => c.body(null, 405));

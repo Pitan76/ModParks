@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -24,7 +26,7 @@ type Props = {
   stats: Stats;
 };
 
-export default async function ProfileHeader({
+export default function ProfileHeader({
   user,
   isOwner,
   isLoggedIn,
@@ -34,7 +36,7 @@ export default async function ProfileHeader({
   isSubscribed,
   stats,
 }: Props) {
-  const tCommon = await getTranslations("Common");
+  const tCommon = useTranslations("Common");
 
   return (
     <Box
