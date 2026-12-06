@@ -41,7 +41,7 @@ function concat(...arrs: Bytes[]): Bytes {
   return out;
 }
 
-const utf8 = (s: string) => new TextEncoder().encode(s);
+const utf8 = (s: string): Bytes => new Uint8Array(new TextEncoder().encode(s));
 
 // ---- HKDF (RFC 5869) ----
 
@@ -64,8 +64,7 @@ async function importVapidSigningKey(vapid: VapidKeys): Promise<CryptoKey> {
   const d = vapid.privateKey;
   const x = bytesToB64url(pub.slice(1, 33));
   const y = bytesToB64url(pub.slice(33, 65));
-  // workers-types の importKey は jwk 用オーバーロードが raw と衝突するため any 経由で渡す
-  return (crypto.subtle.importKey as any)(
+  return crypto.subtle.importKey(
     "jwk",
     { kty: "EC", crv: "P-256", x, y, d, ext: true },
     { name: "ECDSA", namedCurve: "P-256" },
@@ -110,7 +109,8 @@ async function encryptPayload(sub: PushSubscriptionJSON, payload: Bytes): Promis
     "raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, [],
   );
   const ecdhSecret = new Uint8Array(await crypto.subtle.deriveBits(
-    { name: "ECDH", public: uaPublicKey } as any, asKeyPair.privateKey, 256,
+    // workers-types は ECDH の相手鍵を $public と定義しているが、実行時が読むのは標準の public
+    { name: "ECDH", public: uaPublicKey } as unknown as SubtleCryptoDeriveKeyAlgorithm, asKeyPair.privateKey, 256,
   ));
 
   // RFC 8291 §3.4: IKM 導出

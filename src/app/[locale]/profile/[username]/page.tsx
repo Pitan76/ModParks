@@ -162,7 +162,7 @@ export default async function PublicProfilePage({ params, searchParams }: Public
       {userCollections.length > 0 ? (
         <CardGrid gap={2}>
           {userCollections.map((c) => (
-            <CollectionCard key={c.id} collection={c as any} />
+            <CollectionCard key={c.id} collection={c} />
           ))}
         </CardGrid>
       ) : (

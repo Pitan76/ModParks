@@ -7,13 +7,17 @@ import type { GetProjectsParams } from "./projectQuery";
  */
 const list = (v: string | null) => (v ? v.split(",") : undefined);
 
+const PROJECT_SORTS = ["downloads", "newest", "updated"] as const;
+
+/** URL などから受け取った並び順を検証する。未知の値は既定の並び順（undefined）とする */
+export const parseProjectSort = (raw: unknown): GetProjectsParams["sort"] => PROJECT_SORTS.find((s) => s === raw);
+
 export function parseProjectListQuery(query: URLSearchParams) {
   const types = list(query.get("types"));
   const author = query.get("author") ?? undefined;
   const page = parseInt(query.get("page") ?? "") || 1;
   const limit = Math.min(Math.max(parseInt(query.get("limit") ?? "") || 20, 10), 80);
-  const sortRaw = query.get("sort");
-  const sort = sortRaw === "downloads" || sortRaw === "newest" || sortRaw === "updated" ? sortRaw : undefined;
+  const sort = parseProjectSort(query.get("sort"));
   const view = {
     q: query.get("q") ?? undefined, author, types: types ?? [], sort,
     loaders: list(query.get("loaders")) ?? [], mcVersions: list(query.get("mcVersions")) ?? [],

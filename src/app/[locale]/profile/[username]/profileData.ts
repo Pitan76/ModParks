@@ -1,4 +1,5 @@
 import { getDb, getD1 } from "@/lib/db";
+import { parseProjectSort } from "@modparks/core/queries/projectListParams";
 import { users, userProfiles, userSettings, userFollows, developerSubscriptions, profilePins, posts, projects, ideas } from "@modparks/core/db/schema";
 import { eq, and, sql, inArray, desc, getTableColumns } from "drizzle-orm";
 import { getProjectsWithCount, getUserProjectStats } from "@/lib/actions/projectQuery";
@@ -244,11 +245,11 @@ export async function getProfileContent(user: ProfileUser, viewerId: string | un
   const followState = await getFollowState(user.id, viewerId, isOwner);
 
   // 投稿アイデア表示は既定 ON。custom.showIdeasOnProfile が false のときのみ非表示。
-  const showIdeas = ((user.custom as Record<string, any>)?.showIdeasOnProfile ?? true) !== false;
+  const showIdeas = ((user.custom as Record<string, unknown> | null)?.showIdeasOnProfile ?? true) !== false;
   const canSeeIdeas = showIdeas || isOwner;
 
   const [{ data: allProjects, totalCount }, favoritedProjects, userCollections, stats, pinnedItems, authorIdeas, totalIdeaCount] = await Promise.all([
-    getProjectsWithCount({ authorId: user.id, limit, offset, sort: sort as any, locale }),
+    getProjectsWithCount({ authorId: user.id, limit, offset, sort: parseProjectSort(sort), locale }),
     getFavoriteProjects(await getDatabase(), user.id, locale),
     // viewerId はページがセッションから取った値。クライアントの入力ではない
     getDatabase().then((db) => listUserCollections(db, user.id, viewerId)),

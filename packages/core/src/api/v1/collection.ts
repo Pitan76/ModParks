@@ -3,6 +3,8 @@ import { collections } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
 import { recordDeletion } from "@modparks/core/backup/tombstone";
 
+const COLLECTION_VISIBILITIES = ["public", "unlisted", "private"] as const;
+
 export async function put(ctx: AuthedApiContext, request: Request, params: { id: string }) {
   try {
     const session = await ctx.readSession();
@@ -16,12 +18,16 @@ export async function put(ctx: AuthedApiContext, request: Request, params: { id:
     const { name, description, visibility, iconUrl } = body as {
       name: string;
       description: string;
-      visibility: string;
+      visibility?: string;
       iconUrl: string;
     };
 
     if (!name) {
       return Response.json({ error: "Name is required" }, { status: 400 });
+    }
+    const nextVisibility = COLLECTION_VISIBILITIES.find((v) => v === visibility);
+    if (visibility !== undefined && !nextVisibility) {
+      return Response.json({ error: "Invalid visibility" }, { status: 400 });
     }
 
     const targetCollection = await db.query.collections.findFirst({
@@ -41,7 +47,7 @@ export async function put(ctx: AuthedApiContext, request: Request, params: { id:
       .set({
         name,
         description,
-        visibility,
+        visibility: nextVisibility,
         iconUrl,
         updatedAt: new Date(),
       })

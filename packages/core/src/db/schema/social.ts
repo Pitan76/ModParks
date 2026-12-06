@@ -18,7 +18,7 @@ export const collections = sqliteTable(
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     description: text("description"),
-    visibility: text("visibility").notNull().default("public"), // public | unlisted | private
+    visibility: text("visibility", { enum: ["public", "unlisted", "private"] }).notNull().default("public"),
     iconUrl: text("icon_url"),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
