@@ -8,7 +8,6 @@ import { getVersionById } from "@/lib/actions/versionQuery";
 import { getVersionDependencies } from "@modparks/core/queries/dependency";
 import { mergeDependencyEntries } from "@/lib/dependencies/merge";
 import VersionDependencies from "@/components/project/VersionDependencies";
-import { getProjectMembers } from "@/lib/actions/member";
 import { auth } from "@/lib/auth";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
@@ -24,15 +23,19 @@ import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import EditIcon from "@mui/icons-material/Edit";
 import { getLoaderInfo } from "@/lib/loaders";
+import { canEditProject } from "@modparks/core/projects/access";
+
+/** 誰でも見られる公開範囲（unlisted は一覧に出ないだけで public と同等） */
+const isListedVisibility = (v: string) => v === "public" || v === "unlisted";
 import ReleaseChannelChip from "@/components/project/ReleaseChannelChip";
 import FileHashChip from "@/components/project/FileHashChip";
-import ScanStatusBanner from "@/components/project/ScanStatusBanner";
+import { ProjectViewerProvider, EditorOnly, DownloadableFor } from "@/components/project/viewer/ProjectViewer";
+import { ViewerScanBanner } from "@/components/project/viewer/ProjectViewerParts";
 import { getLatestScanAppeal } from "@modparks/core/scan/appealQueries";
 import MarkdownRenderer from "@/components/ui/MarkdownRenderer";
 import LinkButton from "@/components/ui/LinkButton";
 import { canonicalUrl, seoAlternates } from "@/lib/seo/canonical";
 import { formatBytes, toStringArray } from "@modparks/core/utils/format";
-import { isAdminSession } from "@/lib/auth/roles";
 
 interface VersionDetailPageProps {
   params: Promise<{ locale: string; slug: string; versionId: string }>;
@@ -40,20 +43,10 @@ interface VersionDetailPageProps {
 
 export async function generateMetadata({ params }: VersionDetailPageProps) {
   const { locale, slug, versionId } = await params;
-  const [project, version, session] = await Promise.all([
-    getProjectBySlug(slug),
-    getVersionById(versionId),
-    auth(),
-  ]);
+  const [project, version] = await Promise.all([getProjectBySlug(slug), getVersionById(versionId)]);
 
-  if (!project || !version) {
-    return { title: "Not Found", robots: { index: false, follow: false } };
-  }
-
-  const isOwner = session?.user?.id === project.authorId;
-  const isViewable = project.visibility === "public" || project.visibility === "unlisted" || isOwner;
-
-  if (!isViewable) {
+  // 下書き・非公開は誰が見てもメタ情報を出さない（本文は作者にだけ出す）
+  if (!project || !version || !isListedVisibility(project.visibility)) {
     return { title: "Not Found", robots: { index: false, follow: false } };
   }
 
@@ -86,10 +79,9 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
   setRequestLocale(locale);
 
   const db = await getDatabase();
-  const [project, version, session, appeal] = await Promise.all([
+  const [project, version, appeal] = await Promise.all([
     getProjectBySlug(slug),
     getVersionById(versionId),
-    auth(),
     getLatestScanAppeal(db, versionId),
   ]);
 
@@ -98,22 +90,11 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
   // このバージョンに効く依存（バージョン限定 + プロジェクト全体）
   const dependencies = mergeDependencyEntries(await getVersionDependencies(db, project.id, version.id));
 
-  let canEdit = false;
-  if (session?.user) {
-    const isOwner = session.user.id === project.authorId;
-    const isAdmin = isAdminSession(session);
-    let isMember = false;
-    if (!isOwner && !isAdmin) {
-      const members = await getProjectMembers(project.id);
-      isMember = members.some(m => m.id === session.user.id);
-    }
-    canEdit = isOwner || isAdmin || isMember;
-  }
-
-  // 未公開（draft/private）は作者・メンバー・管理者のみ閲覧可。
-  // public / unlisted は誰でも閲覧できる（unlisted は public と同等扱い）。
-  if ((project.visibility === "draft" || project.visibility === "private") && !canEdit) {
-    notFound();
+  // 未公開（draft/private）は作者・メンバー・管理者のみ閲覧可。public / unlisted は誰でも閲覧できる。
+  // 公開側はセッションを読まない（誰が見ても同じ HTML にするため。閲覧者ごとの表示はブラウザが API から取る）
+  if (!isListedVisibility(project.visibility)) {
+    const session = await auth();
+    if (!session?.user?.id || !(await canEditProject(db, project, session.user.id))) notFound();
   }
 
   const t = await getTranslations("Project");
@@ -124,6 +105,7 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
   const dateStr = new Date(typeof version.createdAt === "number" ? version.createdAt * 1000 : version.createdAt).toLocaleDateString(locale);
 
   return (
+    <ProjectViewerProvider projectId={project.id} versionId={version.id} recordView={false}>
     <Container maxWidth="md" sx={{ pt: 1, pb: 3 }}>
       <Breadcrumb
         items={[
@@ -143,7 +125,7 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
           {tCommon("back")}
         </LinkButton>
 
-        {canEdit && (
+        <EditorOnly>
           <LinkButton
             href={`/projects/${project.slug}/edit?tab=files&editVersionId=${version.id}`}
             startIcon={<EditIcon />}
@@ -152,14 +134,12 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
           >
             {t("editVersion")}
           </LinkButton>
-        )}
+        </EditorOnly>
       </Box>
 
-      <ScanStatusBanner
+      <ViewerScanBanner
         versionId={version.id}
         scanStatus={version.scanStatus}
-        scanFindings={canEdit ? version.scanFindings : null}
-        canAppeal={canEdit}
         appealStatus={appeal?.status || null}
         reviewNote={appeal?.reviewNote || null}
       />
@@ -192,7 +172,7 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
               </Box>
             </Box>
 
-            {!(version.scanStatus === "malicious" && !canEdit) && (
+            <DownloadableFor malicious={version.scanStatus === "malicious"}>
               <Button
                 variant="contained"
                 size="large"
@@ -202,7 +182,7 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
               >
                 {t("download")}
               </Button>
-            )}
+            </DownloadableFor>
           </Box>
 
           <Box sx={{ mb: 3 }}>
@@ -237,5 +217,6 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
         </CardContent>
       </Card>
     </Container>
+    </ProjectViewerProvider>
   );
 }

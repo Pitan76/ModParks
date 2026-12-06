@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
-import { favorites, projectMembers, projectSubscriptions, userSettings } from "@modparks/core/db/schema";
+import { favorites, projectMembers, projectSubscriptions, userSettings, versions } from "@modparks/core/db/schema";
 import { isAdminUser } from "@modparks/core/auth/roles";
 import { findProjectPostById } from "@modparks/core/queries/post";
 import { checkRateLimit } from "@modparks/core/rate-limit";
@@ -9,8 +9,19 @@ import { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer } from "./types";
 
 export { ANONYMOUS_PROJECT_VIEWER, type ProjectViewer };
 
-/** 未ログインのお気に入りはブラウザの Cookie にあるため、ここでは見ない。プロジェクトが無ければ null */
-export async function getProjectViewer(db: Database, projectId: string, userId: string | null): Promise<ProjectViewer | null> {
+/** 検出内容は攻撃の手がかりにもなるため、編集できる閲覧者にだけ返す。他のプロジェクトのバージョンは返さない */
+async function scanFindingsOf(db: Database, projectId: string, versionId: string | undefined) {
+  if (!versionId) return null;
+  const row = await db.select({ findings: versions.scanFindings }).from(versions)
+    .where(and(eq(versions.id, versionId), eq(versions.projectId, projectId))).get();
+  return row?.findings ?? null;
+}
+
+/**
+ * 未ログインのお気に入りはブラウザの Cookie にあるため、ここでは見ない。プロジェクトが無ければ null
+ * @param versionId バージョンのページから呼ぶときに渡す（スキャンの検出内容を添える）
+ */
+export async function getProjectViewer(db: Database, projectId: string, userId: string | null, versionId?: string): Promise<ProjectViewer | null> {
   const project = await findProjectPostById(db, projectId);
   if (!project) return null;
   if (!userId) return ANONYMOUS_PROJECT_VIEWER;
@@ -24,9 +35,11 @@ export async function getProjectViewer(db: Database, projectId: string, userId: 
     isAdminUser(db, userId),
   ]);
   const isOwner = project.authorId === userId;
+  const canEdit = isOwner || !!member || isAdmin;
   return {
-    userId, isOwner, canEdit: isOwner || !!member || isAdmin,
+    userId, isOwner, canEdit,
     isFavorited: !!favorite, isSubscribed: !!subscription, defaultCommentBodyFormat: settings?.format ?? "markdown",
+    scanFindings: canEdit ? await scanFindingsOf(db, projectId, versionId) : null,
   };
 }
 

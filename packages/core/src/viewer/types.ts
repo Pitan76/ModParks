@@ -10,8 +10,10 @@ export type ProjectViewer = {
   isFavorited: boolean;
   isSubscribed: boolean;
   defaultCommentBodyFormat: "markdown" | "plaintext" | "pukiwiki";
+  /** バージョンのページで、編集できる閲覧者にだけ返すスキャンの検出内容（他の閲覧者には null） */
+  scanFindings: string | null;
 };
 
 export const ANONYMOUS_PROJECT_VIEWER: ProjectViewer = {
-  userId: null, isOwner: false, canEdit: false, isFavorited: false, isSubscribed: false, defaultCommentBodyFormat: "markdown",
+  userId: null, isOwner: false, canEdit: false, isFavorited: false, isSubscribed: false, defaultCommentBodyFormat: "markdown", scanFindings: null,
 };

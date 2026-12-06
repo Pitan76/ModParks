@@ -15,10 +15,10 @@ async function viewerOf(c: Ctx) {
   return { db, userId: session?.userId ?? null };
 }
 
-/** GET /api/app/viewer/projects/:id — プロジェクトのページのうち、閲覧者によって変わる値 */
+/** GET /api/app/viewer/projects/:id[?versionId=] — プロジェクトのページのうち、閲覧者によって変わる値 */
 async function getViewer(c: Ctx) {
   const { db, userId } = await viewerOf(c);
-  const viewer = await getProjectViewer(db, c.req.param("id")!, userId);
+  const viewer = await getProjectViewer(db, c.req.param("id")!, userId, c.req.query("versionId"));
   if (!viewer) return c.json({ error: "Not Found" }, 404);
   return c.json(viewer, 200, { "Cache-Control": "private, no-store" });
 }

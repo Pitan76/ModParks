@@ -6,6 +6,7 @@ import ProjectTabsManager from "@/components/project/ProjectTabsManager";
 import ProjectComments from "@/components/project/ProjectComments";
 import ProjectInfoBox from "@/components/project/ProjectInfoBox";
 import TranslatedDescription from "@/components/project/TranslatedDescription";
+import ScanStatusBanner from "@/components/project/ScanStatusBanner";
 import { useProjectViewer } from "./ProjectViewer";
 
 /**
@@ -43,4 +44,10 @@ export function ViewerProjectInfoBox(props: Omit<ComponentProps<typeof ProjectIn
 
 export function ViewerTranslatedDescription(props: Omit<ComponentProps<typeof TranslatedDescription>, "isLoggedIn">) {
   return <TranslatedDescription {...props} isLoggedIn={!!useProjectViewer().userId} />;
+}
+
+/** 検出内容と異議申請は編集できる閲覧者にだけ出す */
+export function ViewerScanBanner(props: Omit<ComponentProps<typeof ScanStatusBanner>, "scanFindings" | "canAppeal">) {
+  const v = useProjectViewer();
+  return <ScanStatusBanner {...props} scanFindings={v.scanFindings} canAppeal={v.canEdit} />;
 }
