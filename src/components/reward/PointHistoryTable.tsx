@@ -1,3 +1,5 @@
+"use client";
+
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -5,17 +7,20 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import { getTranslations, getFormatter } from "next-intl/server";
+import { useFormatter, useTranslations } from "next-intl";
 import type { PointTransaction } from "@modparks/core/db/schema";
 
-/** ポイント取引の履歴。台帳は追記専用なので、行の編集・削除は用意しない */
-export default async function PointHistoryTable({
+/**
+ * ポイント取引の履歴。台帳は追記専用なので、行の編集・削除は用意しない。
+ * 設定画面の API から受け取るので、日時は JSON の文字列で届く
+ */
+export default function PointHistoryTable({
   transactions,
 }: {
   transactions: PointTransaction[];
 }) {
-  const t = await getTranslations("CreatorReward");
-  const format = await getFormatter();
+  const t = useTranslations("CreatorReward");
+  const format = useFormatter();
 
   if (transactions.length === 0) {
     return (
@@ -40,7 +45,7 @@ export default async function PointHistoryTable({
           {transactions.map((tx) => (
             <TableRow key={tx.id}>
               <TableCell>
-                {format.dateTime(tx.createdAt, { dateStyle: "medium", timeStyle: "short" })}
+                {format.dateTime(new Date(tx.createdAt), { dateStyle: "medium", timeStyle: "short" })}
               </TableCell>
               <TableCell>{t(`txTypes.${tx.type}`)}</TableCell>
               <TableCell align="right" sx={{ color: tx.amount < 0 ? "error.main" : "success.main" }}>

@@ -46,7 +46,8 @@ export default function IdeaCommentItem(props: IdeaCommentItemProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isEdited = updatedAt && createdAt && updatedAt.getTime() - createdAt.getTime() > 1000;
+  // API から取り直したときは JSON の文字列で届くので Date に直してから比べる
+  const isEdited = updatedAt && createdAt && new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 1000;
 
   const handleEditSubmit = async (newContent: string, newFormat: string) => {
     setError(null);

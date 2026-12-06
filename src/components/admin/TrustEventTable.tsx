@@ -1,3 +1,5 @@
+"use client";
+
 import Chip from "@mui/material/Chip";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -5,7 +7,7 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { TrustEventRow } from "@modparks/core/trust/adminQueries";
 import TrustEventReverseButton from "./TrustEventReverseButton";
 
@@ -28,9 +30,10 @@ function deltaColor(value: number): "success.main" | "error.main" | "text.second
 /**
  * 台帳。生の値と減衰後の寄与を併記することで、
  * 「なぜ今このスコアなのか」を画面だけで追えるようにする。
+ * 管理画面の API から受け取るので、日時は JSON の文字列で届く。
  */
-export default async function TrustEventTable({ events, locale, userId }: TrustEventTableProps) {
-  const t = await getTranslations("Admin");
+export default function TrustEventTable({ events, locale, userId }: TrustEventTableProps) {
+  const t = useTranslations("Admin");
 
   if (events.length === 0) {
     return (
@@ -59,7 +62,7 @@ export default async function TrustEventTable({ events, locale, userId }: TrustE
           <TableRow key={event.id} hover sx={{ opacity: event.reversed ? 0.5 : 1 }}>
             <TableCell>
               <Typography variant="caption" color="text.secondary">
-                {event.occurredAt.toLocaleString(locale)}
+                {new Date(event.occurredAt).toLocaleString(locale)}
               </Typography>
             </TableCell>
             <TableCell>
