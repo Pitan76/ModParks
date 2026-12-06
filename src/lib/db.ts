@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getDb, type Database, type Env } from "@modparks/core/db/client";
 import dns from "node:dns";
+import { getBuildD1, isBuildPhase } from "./db-build";
 
 // Windows環境などの localhost 名前解決遅延 (IPv6 優先によるタイムアウト) 対策
 if (process.env.NODE_ENV === "development") {
@@ -31,6 +32,8 @@ const globalForD1 = globalThis as unknown as {
  * 本番環境では getCloudflareContext() から取得します。
  */
 export const getD1 = async (): Promise<D1Database> => {
+  if (isBuildPhase()) return getBuildD1();
+
   // 開発環境かつ Node.js ランタイムの場合のみ Wrangler の Proxy を利用
   if (
     process.env.NODE_ENV === "development" &&

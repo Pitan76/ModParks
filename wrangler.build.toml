@@ -1,0 +1,11 @@
+# 静的書き出しのビルド（next build）が、公開ページの HTML を作るために本番の D1 を読むための設定。
+# src/lib/db-build.ts だけが使う。wrangler.toml に remote = true を書くと wrangler dev まで本番に繋がるため分けている。
+# 実行には D1 を読める Cloudflare API トークン（CLOUDFLARE_API_TOKEN）が要る。
+name = "modparks-build"
+compatibility_date = "2024-09-23"
+
+[[d1_databases]]
+binding       = "DB"
+database_name = "modparks-db"
+database_id   = "7a0b941a-b8f4-47b7-97fb-428a126c96a2"
+remote        = true
