@@ -1,6 +1,8 @@
 import * as forms from "./forms";
 import { dashboardPage } from "./dashboard";
 import * as manage from "./manage";
+import { projectEditPage } from "./projectEdit";
+import { oauthConsentPage } from "./oauthConsent";
 
 /** ページ名と表示データの対応。/api/app/pages/:page の :page になる */
 export const USER_PAGES = {
@@ -12,6 +14,8 @@ export const USER_PAGES = {
   dashboard: dashboardPage,
   manageProjects: manage.manageProjectsPage,
   manageIdeas: manage.manageIdeasPage,
+  projectEdit: projectEditPage,
+  oauthConsent: oauthConsentPage,
 };
 
 export type UserPageName = keyof typeof USER_PAGES;

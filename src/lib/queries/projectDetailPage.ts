@@ -3,7 +3,7 @@ import { favorites, projectSubscriptions, projectMembers, userSettings } from "@
 import { eq, and, sql } from "drizzle-orm";
 import { getProjectDependencies, getProjectDependents } from "@modparks/core/queries/dependency";
 import { mergeDependencyEntries, mergeDependentEntries } from "@/lib/dependencies/merge";
-import { getPublicProjectMedia } from "@/lib/queries/projectMedia";
+import { getPublicProjectMedia } from "@modparks/core/queries/projectMedia";
 import { getProjectBySlug } from "@/lib/actions/projectQuery";
 import type { Database } from "@/lib/db";
 import type { Session } from "next-auth";

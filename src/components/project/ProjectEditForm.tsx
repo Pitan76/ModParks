@@ -8,6 +8,7 @@ import InputLabel from "@mui/material/InputLabel";
 import FormControl from "@mui/material/FormControl";
 import { useRef, useState } from "react";
 import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useLocale, useTranslations } from "next-intl";
 import { syncExternalProjectData } from "@/lib/http/projectApi";
 import ActionRow from "@/components/ui/ActionRow";
@@ -68,6 +69,7 @@ export default function ProjectEditForm({ project, availableTags = [] }: Project
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const router = useRouter();
+  const refresh = useRefreshData();
   const t = useTranslations("Project");
   const tManage = useTranslations("Project.managePage");
   const tError = useTranslations("ServerErrors");
@@ -85,7 +87,7 @@ export default function ProjectEditForm({ project, availableTags = [] }: Project
       await syncExternalProjectData(project.id);
       setToast({ message: tManage("syncSuccess"), severity: "success" });
       // Server Action のときは暗黙に画面が取り直されていた。ダウンロード数の表示を更新するため
-      router.refresh();
+      refresh();
     } catch (e: any) {
       if (e.message?.includes("Failed to find Server Action") || e.message?.includes("UnrecognizedActionError")) {
         setToast({ message: tError("common.reloading"), severity: "info" });
@@ -111,7 +113,7 @@ export default function ProjectEditForm({ project, availableTags = [] }: Project
     // 現在の URL (/projects/[slug]/edit) が古くなるので置き換える
     const nextSlug = String(formData.get("slug") ?? project.slug);
     if (nextSlug !== project.slug) router.replace(`/projects/${nextSlug}/edit`);
-    else router.refresh();
+    else refresh();
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {

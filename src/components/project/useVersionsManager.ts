@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import { deleteVersion, setVersionArchived, batchAddMcVersion, importGithubRelease, extractRecipesFromVersion } from "@/lib/http/versionApi";
 import { isActionError } from "@modparks/core/actionResult";
@@ -33,6 +34,7 @@ type ImportMsg = { text: string; severity: "success" | "error" } | null;
 export function useVersionsManager(projectSlug: string, initialVersions: ProjectVersion[]) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const refresh = useRefreshData();
   const pathname = usePathname();
   const t = useTranslations("Version");
   const tError = useTranslations("ServerErrors");
@@ -98,7 +100,7 @@ export function useVersionsManager(projectSlug: string, initialVersions: Project
         setImportMsg({ text: res.error, severity: "error" });
       } else {
         setImportMsg({ text: t("manager.importSuccess", { version: res.versionNumber }), severity: "success" });
-        router.refresh();
+        refresh();
       }
     } catch (err: unknown) {
       setImportMsg({ text: err instanceof Error ? err.message : t("manager.importError"), severity: "error" });

@@ -15,7 +15,8 @@ export default function RequireLogin({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace("/login");
+    // ログイン後に同じ画面へ戻れるよう、今の URL を戻り先として渡す
+    if (status === "unauthenticated") router.replace(`/login?callbackUrl=${encodeURIComponent(location.pathname + location.search)}`);
   }, [status, router]);
 
   if (status !== "authenticated") return <PageLoading />;
