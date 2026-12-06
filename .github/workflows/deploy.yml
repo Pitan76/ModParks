@@ -105,19 +105,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .next/cache
-          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'db/**') }}
+          key: next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'packages/core/src/**') }}
           restore-keys: |
             next-${{ hashFiles('package-lock.json') }}-
             next-
 
-      - name: Build OpenNext
+      # 静的書き出しは本番 D1 の写しを読んで公開ページを生成する。トークンには D1 の読み取り権限が必要
+      - name: Snapshot D1
         if: steps.changes.outputs.main == 'true' || github.event_name == 'workflow_dispatch'
-        run: npx opennextjs-cloudflare build
+        run: node scripts/snapshot-d1.mjs
         env:
-          # デプロイ間で Server Action の暗号鍵を固定する（ビルド時に焼き込まれる）
-          NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
-          # Turbopack だと Server バンドルが 3 MiB を超えるため CI では webpack ビルドを使う
-          CF_WEBPACK_BUILD: "1"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Build static export
+        if: steps.changes.outputs.main == 'true' || github.event_name == 'workflow_dispatch'
+        run: npx next build
 
       # メイン Worker が Service Binding するため、先にサイドカーを配置する
       # サイドカー自体に変更があったときだけ再デプロイする（それ以外は既存のものを再利用）
