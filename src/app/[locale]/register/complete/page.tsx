@@ -10,6 +10,7 @@ import Alert from "@mui/material/Alert";
 import { registerUser } from "@/lib/http/accountApi";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/lib/i18n/routing";
+import PageLoading from "@/components/ui/PageLoading";
 import { useTranslations } from "next-intl";
 
 const RegisterCompleteForm = () => {
@@ -44,7 +45,7 @@ const RegisterCompleteForm = () => {
       } else {
         router.push("/login?registered=true");
       }
-    } catch (err) {
+    } catch {
       setError(tAuth("register.error.registrationFailed"));
       setLoading(false);
     }
@@ -129,7 +130,7 @@ const RegisterCompleteForm = () => {
 const RegisterCompletePage = () => {
   return (
     <Container maxWidth="xs" sx={{ py: 8 }}>
-      <Suspense fallback={<Typography>Loading...</Typography>}>
+      <Suspense fallback={<PageLoading />}>
         <RegisterCompleteForm />
       </Suspense>
     </Container>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import Container from "@mui/material/Container";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -9,6 +9,7 @@ import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import { Link } from "@/lib/i18n/routing";
 import { useSearchParams } from "next/navigation";
+import PageLoading from "@/components/ui/PageLoading";
 import { useTranslations, useLocale } from "next-intl";
 import { resetPasswordWithToken } from "@/lib/http/accountApi";
 
@@ -25,11 +26,8 @@ function ResetPasswordForm() {
   const tAuth = useTranslations("Auth");
   const locale = useLocale();
 
-  useEffect(() => {
-    if (!token) {
-      setError(tAuth("login.errors.invalidToken"));
-    }
-  }, [token, tAuth]);
+  // トークンなしで開かれたときは、送信前から無効と分かるのでその旨を出す
+  const shownError = error || (token ? "" : tAuth("login.errors.invalidToken"));
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,7 +61,7 @@ function ResetPasswordForm() {
       } else {
         setSuccess(true);
       }
-    } catch (err) {
+    } catch {
       setError(tAuth("login.errors.unexpected"));
     } finally {
       setLoading(false);
@@ -87,7 +85,7 @@ function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} style={{ width: "100%" }}>
-      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+      {shownError && <Alert severity="error" sx={{ mb: 3 }}>{shownError}</Alert>}
       
       <TextField
         name="password"
@@ -145,7 +143,7 @@ export default function ResetPasswordPage() {
           {tAuth("login.resetPasswordTitle")}
         </Typography>
         
-        <Suspense fallback={<Typography>Loading...</Typography>}>
+        <Suspense fallback={<PageLoading />}>
           <ResetPasswordForm />
         </Suspense>
       </Box>

@@ -24,7 +24,7 @@ import LastUsedBadge from "@/components/auth/LastUsedBadge";
 import { useLastLoginMethod, rememberLoginMethod } from "@/lib/hooks/useLastLoginMethod";
 import { Link, useRouter } from "@/lib/i18n/routing";
 import { getProviders, signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations, useLocale } from "next-intl";
 
 export default function LoginPage() {
@@ -34,7 +34,8 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
+  // 書き出した HTML では空として扱い、表示後に実際の値へ切り替わる（Suspense なしで静的に出すため）
+  const searchParams = useLocationSearch();
   const tAuth = useTranslations("Auth");
   const locale = useLocale();
   const lastLoginMethod = useLastLoginMethod();
@@ -52,11 +53,11 @@ export default function LoginPage() {
   }, []);
   const [rememberBrowser, setRememberBrowser] = useState(false);
 
-  const registered = searchParams?.get("registered") === "true";
+  const registered = searchParams.get("registered") === "true";
 
   // OAuth 同意画面などから来た場合に元の場所へ戻す。
   // 外部URLを渡されると誘導に使われるため、自サイト内の相対パスだけを受け付ける。
-  const requestedCallback = searchParams?.get("callbackUrl") ?? "";
+  const requestedCallback = searchParams.get("callbackUrl") ?? "";
   const callbackUrl = requestedCallback.startsWith("/") && !requestedCallback.startsWith("//")
     ? requestedCallback
     : `/${locale}/projects`;
