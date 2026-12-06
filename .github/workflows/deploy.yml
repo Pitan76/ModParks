@@ -54,8 +54,21 @@ jobs:
     runs-on: ubuntu-latest
     name: Build & Deploy
     steps:
+      # 最後にデプロイが成功したコミットとの差を見るため、履歴をすべて取る
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 比べる相手は直前の push ではなく、最後にデプロイが成功したコミットにする。
+      # 直前の push と比べると、デプロイに失敗した回の変更が、同じファイルを再び変えるまで反映されないため
+      - name: Find last successful deploy
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh run list --repo "${{ github.repository }}" --workflow deploy.yml --branch main --status success             --limit 20 --json headSha,databaseId --jq '[.[] | select(.databaseId != ${{ github.run_id }})][0].headSha // ""')
+          if [ -n "$sha" ] && git cat-file -e "$sha^{commit}" 2>/dev/null; then echo "sha=$sha" >> "$GITHUB_OUTPUT"; fi
 
       # 各ターゲットに変更があるかを判定する
       # main は workers/* 以外に変更があった場合のみ（バインドは名前参照のため）
@@ -67,6 +80,8 @@ jobs:
         id: changes
         uses: dorny/paths-filter@v3
         with:
+          # 見つからなければ（初回など）既定どおり直前の push と比べる
+          base: ${{ steps.last.outputs.sha }}
           filters: |
             jar:
               - "workers/jar/**"
