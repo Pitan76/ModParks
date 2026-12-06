@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessageOf } from "@/lib/errors/staleAction";
 import { useState } from "react";
 import { useRefreshData } from "@/lib/http/refreshData";
 import Table from "@mui/material/Table";
@@ -47,8 +48,8 @@ export default function ProjectsClient({ projects }: { projects: AdminProject[] 
       refresh();
       setMsg({ type: "success", text: "Project successfully deleted" });
       setDeleteTarget(null);
-    } catch (err: any) {
-      setMsg({ type: "error", text: err.message });
+    } catch (err) {
+      setMsg({ type: "error", text: errorMessageOf(err) });
     } finally {
       setPending(false);
       setTimeout(() => setMsg(null), 3000);

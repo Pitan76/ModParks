@@ -1,3 +1,4 @@
+import { errorMessageOf } from "@/lib/errors/staleAction";
 import { useState } from "react";
 import { useRefreshData } from "@/lib/http/refreshData";
 import type { User } from "../UsersClient";
@@ -41,8 +42,8 @@ export function useUsersState() {
     try {
       await updateUserRole(userId, newRole);
       showMessage("success", tAdmin("successUpdate", { role: newRole === "admin" ? tAdmin("roleAdmin") : tAdmin("roleUser") }));
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     }
   };
 
@@ -53,8 +54,8 @@ export function useUsersState() {
       await deleteUser(deleteUserTarget.id);
       showMessage("success", tAdmin("successDeleteUser"));
       setDeleteUserTarget(null);
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     } finally {
       setIsDeleting(false);
     }
@@ -65,8 +66,8 @@ export function useUsersState() {
     try {
       const res = await toggleUserSuspension(userId);
       showMessage("success", res.suspended ? tAdmin("successSuspend") : tAdmin("successUnsuspend"));
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     } finally {
       setIsSuspending(false);
     }
@@ -78,8 +79,8 @@ export function useUsersState() {
     try {
       await hardDeleteUser(userId);
       showMessage("success", tAdmin("successDeleteGhost"));
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     }
   };
 
@@ -90,8 +91,8 @@ export function useUsersState() {
     try {
       await purgeDeletedUsers();
       showMessage("success", tAdmin("successPurge"));
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     } finally {
       setIsPurging(false);
     }
@@ -109,8 +110,8 @@ export function useUsersState() {
       await grantPremium(premiumTarget.id, premiumDuration ? Number(premiumDuration) : null);
       showMessage("success", tAdmin("successPremiumGrant"));
       setPremiumTarget(null);
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     } finally {
       setIsPremiumSaving(false);
     }
@@ -123,8 +124,8 @@ export function useUsersState() {
       await revokePremium(premiumTarget.id);
       showMessage("success", tAdmin("successPremiumRevoke"));
       setPremiumTarget(null);
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     } finally {
       setIsPremiumSaving(false);
     }
@@ -143,8 +144,8 @@ export function useUsersState() {
       await updateUsernameByAdmin(editUserId, editUsername);
       showMessage("success", tAdmin("successUpdateUsername"));
       setEditDialogOpen(false);
-    } catch (err: any) {
-      showMessage("error", err.message);
+    } catch (err) {
+      showMessage("error", errorMessageOf(err));
     } finally {
       setIsEditing(false);
     }

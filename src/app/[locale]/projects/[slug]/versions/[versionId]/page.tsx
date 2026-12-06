@@ -190,7 +190,7 @@ export default async function VersionDetailPage({ params }: VersionDetailPagePro
             <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
               {parsedLoaders.map((l) => {
                 const info = getLoaderInfo(l);
-                return <Chip key={l} label={info.name} size="small" color={info.color as any} icon={info.icon} />;
+                return <Chip key={l} label={info.name} size="small" color={info.color} icon={info.icon} />;
               })}
               {parsedMcVersions.map((mc) => (
                 <Chip key={mc} label={mc} size="small" variant="outlined" sx={{ borderColor: "divider" }} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessageOf } from "@/lib/errors/staleAction";
 import { useState } from "react";
 import { useRefreshData } from "@/lib/http/refreshData";
 import Table from "@mui/material/Table";
@@ -41,8 +42,8 @@ export default function IdeasClient({ ideas }: { ideas: AdminIdea[] }) {
       await adminDeleteIdea(ideaId);
       refresh();
       setMsg({ type: "success", text: tAdmin("successDelete") });
-    } catch (err: any) {
-      setMsg({ type: "error", text: err.message });
+    } catch (err) {
+      setMsg({ type: "error", text: errorMessageOf(err) });
     }
     setTimeout(() => setMsg(null), 3000);
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorMessageOf } from "@/lib/errors/staleAction";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -50,8 +51,8 @@ export function useRecipeAdmin() {
       const res = await actionPromise;
       if (res.error) addLog("error", `${actionName} ${t("error")}: ${res.error}`);
       else addLog("success", `${actionName} ${t("success")}`, res.data);
-    } catch (err: any) {
-      addLog("error", `${actionName} ${t("error")}: ${err.message}`);
+    } catch (err) {
+      addLog("error", `${actionName} ${t("error")}: ${errorMessageOf(err)}`);
     } finally {
       setLoading(false);
     }
@@ -97,8 +98,8 @@ export function useRecipeAdmin() {
         addLog("success", `${actionName} ${t("success")}`);
         setPreviewImage({ format: res.format as "png" | "svg", data: res.data ?? "" });
       }
-    } catch (err: any) {
-      addLog("error", `${actionName} ${t("error")}: ${err.message}`);
+    } catch (err) {
+      addLog("error", `${actionName} ${t("error")}: ${errorMessageOf(err)}`);
       setPreviewImage(null);
     } finally {
       setLoading(false);

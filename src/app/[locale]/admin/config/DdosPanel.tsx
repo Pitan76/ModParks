@@ -101,14 +101,14 @@ export default function DdosPanel({
   const getStatusDisplay = () => {
     switch (state.currentState) {
       case "UNDER_ATTACK":
-        return { color: "error", label: t("ddosStateUnderAttack") };
+        return { color: "error" as const, label: t("ddosStateUnderAttack") };
       case "COOLDOWN":
-        return { color: "warning", label: t("ddosStateCooldown") };
+        return { color: "warning" as const, label: t("ddosStateCooldown") };
       case "ACTIVATING":
       case "DEACTIVATING":
-        return { color: "info", label: t("ddosStateTransition") };
+        return { color: "info" as const, label: t("ddosStateTransition") };
       default:
-        return { color: "success", label: t("ddosStateNormal") };
+        return { color: "success" as const, label: t("ddosStateNormal") };
     }
   };
 
@@ -128,7 +128,7 @@ export default function DdosPanel({
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
             <Box>
               <Typography variant="h6" sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <ShieldAlertIcon color={statusDisplay.color as any} />
+                <ShieldAlertIcon color={statusDisplay.color} />
                 {t("ddosStatus")}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -138,7 +138,7 @@ export default function DdosPanel({
             <Chip
               icon={<RadioButtonCheckedIcon />}
               label={statusDisplay.label}
-              color={statusDisplay.color as any}
+              color={statusDisplay.color}
               sx={{ fontWeight: "bold", px: 1, py: 2 }}
             />
           </Box>
