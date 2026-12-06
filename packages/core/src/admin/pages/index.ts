@@ -3,6 +3,8 @@ import { users } from "@modparks/core/db/schema";
 import type { AdminContext } from "@modparks/core/admin/context";
 import * as content from "./content";
 import * as operations from "./operations";
+import * as moderation from "./moderation";
+import { configPage } from "./config";
 
 /** ページ名と表示データの対応。/api/app/admin/pages/:page の :page になる */
 export const ADMIN_PAGES = {
@@ -16,6 +18,12 @@ export const ADMIN_PAGES = {
   usage: operations.usagePage,
   appeals: operations.appealsPage,
   users: operations.usersPage,
+  dashboard: moderation.dashboardPage,
+  reports: moderation.reportsPage,
+  scans: moderation.scansPage,
+  trust: moderation.trustPage,
+  trustDetail: moderation.trustDetailPage,
+  config: configPage,
 };
 
 export type AdminPageName = keyof typeof ADMIN_PAGES;

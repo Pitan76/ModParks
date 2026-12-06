@@ -27,16 +27,19 @@ async function load<T>(path: string): Promise<AppData<T>> {
 export function useAppData<T>(path: string | null, version = 0): AppData<T> {
   const key = path ? `${version}:${path}` : null;
   // どの要求に対する結果かを一緒に持ち、要求が変わったら結果が届くまで loading として扱う
-  const [loaded, setLoaded] = useState<{ key: string; result: AppData<T> } | null>(null);
+  const [loaded, setLoaded] = useState<{ key: string; path: string; result: AppData<T> } | null>(null);
 
   useEffect(() => {
     if (!path || !key) return;
     let active = true;
     load<T>(path)
       .catch((): AppData<T> => ({ status: "error", httpStatus: 0 }))
-      .then((result) => { if (active) setLoaded({ key, result }); });
+      .then((result) => { if (active) setLoaded({ key, path, result }); });
     return () => { active = false; };
   }, [path, key]);
 
-  return loaded && loaded.key === key ? loaded.result : { status: "loading" };
+  if (!loaded) return { status: "loading" };
+  if (loaded.key === key) return loaded.result;
+  // 読み直し（version だけの変更）の間は前の値を出し続け、入力中の状態や画面の位置を失わせない
+  return loaded.path === path ? loaded.result : { status: "loading" };
 }

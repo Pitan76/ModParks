@@ -16,8 +16,8 @@ import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Alert from "@mui/material/Alert";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import type { TrustListRow } from "@/lib/queries/adminTrust";
+import { useRefreshData } from "@/lib/http/refreshData";
+import type { TrustListRow } from "@modparks/core/trust/adminQueries";
 import { adjustTrustScores, recomputeTrustAction } from "@/lib/http/adminTrustApi";
 import { TIER_COLORS } from "./trustTierColors";
 import { Link } from "@/lib/i18n/routing";
@@ -39,8 +39,8 @@ export default function TrustListTable({ rows, locale }: TrustListTableProps) {
   const [reason, setReason] = useState("");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  // 表示はサーバーで描いた値なので、操作のあとに読み直す（Server Action の頃は revalidatePath が担っていた）
-  const router = useRouter();
+  // 表示は API から取った値なので、操作のあとに読み直す
+  const refresh = useRefreshData();
 
   if (rows.length === 0) {
     return (
@@ -90,7 +90,7 @@ export default function TrustListTable({ rows, locale }: TrustListTableProps) {
         setSelectedIds([]);
         setDelta("");
         setReason("");
-        router.refresh();
+        refresh();
       }
     });
   };
@@ -100,7 +100,7 @@ export default function TrustListTable({ rows, locale }: TrustListTableProps) {
     startTransition(async () => {
       const result = await recomputeTrustAction(userId);
       if ("error" in result) setError(t(`trust.actions.${result.error}`));
-      else router.refresh();
+      else refresh();
     });
   };
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -74,6 +75,7 @@ interface UsersClientProps {
 export default function UsersClient({ users, tabIndex, activeCount, deletedCount }: UsersClientProps) {
   const tAdmin = useTranslations("Admin.users");
   const router = useRouter();
+  const refresh = useRefreshData();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [mergeSource, setMergeSource] = useState<User | null>(null);
@@ -276,7 +278,7 @@ export default function UsersClient({ users, tabIndex, activeCount, deletedCount
         pending={isPremiumSaving}
       />
 
-      <UserMergeDialog source={mergeSource} onClose={() => setMergeSource(null)} onMerged={() => { setMergeSource(null); router.refresh(); }} />
+      <UserMergeDialog source={mergeSource} onClose={() => setMergeSource(null)} onMerged={() => { setMergeSource(null); refresh(); }} />
 
       <UserDetailsDialog
         open={detailsDialogOpen}

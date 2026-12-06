@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -32,7 +32,7 @@ type OAuthAppsTabProps = {
  */
 export default function OAuthAppsTab({ ownedApps, connectedApps }: OAuthAppsTabProps) {
   const t = useTranslations("Settings");
-  const router = useRouter();
+  const refresh = useRefreshData();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<OwnedOAuthApp | null>(null);
@@ -66,7 +66,7 @@ export default function OAuthAppsTab({ ownedApps, connectedApps }: OAuthAppsTabP
   function finishSubmit() {
     setError("");
     setDialogOpen(false);
-    router.refresh();
+    refresh();
   }
 
   async function handleRegenerate(clientId: string) {
@@ -76,17 +76,17 @@ export default function OAuthAppsTab({ ownedApps, connectedApps }: OAuthAppsTabP
       return;
     }
     setIssuedSecret(res.clientSecret);
-    router.refresh();
+    refresh();
   }
 
   async function handleDelete(clientId: string) {
     await deleteOAuthApp(clientId);
-    router.refresh();
+    refresh();
   }
 
   async function handleRevoke(clientId: string) {
     await revokeOAuthConnection(clientId);
-    router.refresh();
+    refresh();
   }
 
   return (

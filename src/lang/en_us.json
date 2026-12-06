@@ -1683,6 +1683,7 @@
       "overridden": "Overridden",
       "detail": {
         "title": "Trust credit detail",
+        "notFound": "No matching user was found.",
         "score": "Current score",
         "tier": "Tier",
         "toNextTier": "{points} to next tier",

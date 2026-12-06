@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import {
   createBackup,
   deleteBackup,
@@ -17,7 +17,7 @@ import { useBackupState, type Backup } from "./useBackupState";
  * ビジネスロジックを状態層(useBackupState)の上に組み立てるフック。
  */
 export const useBackupActions = (initialBackups: Backup[]) => {
-  const router = useRouter();
+  const refresh = useRefreshData();
   const s = useBackupState(initialBackups);
   const { tAdmin, startTransition, showSnackbar, resetSnapshotState, refreshBackupList, actionErrorMessage } = s;
 
@@ -107,7 +107,7 @@ export const useBackupActions = (initialBackups: Backup[]) => {
           s.setRestoreDialogOpen(false);
           s.setRestoreTarget(null);
           resetSnapshotState();
-          router.refresh();
+          refresh();
         } else {
           showSnackbar(actionErrorMessage(res), "error");
         }
@@ -157,7 +157,7 @@ export const useBackupActions = (initialBackups: Backup[]) => {
           s.setLocalRestoreDialogOpen(false);
           s.setLocalRestoreContent(null);
           resetSnapshotState();
-          router.refresh();
+          refresh();
         } else {
           showSnackbar(actionErrorMessage(res), "error");
         }
@@ -193,7 +193,7 @@ export const useBackupActions = (initialBackups: Backup[]) => {
           s.setMergeTarget(null);
           s.setMergePlan(null);
           resetSnapshotState();
-          router.refresh();
+          refresh();
         } else {
           showSnackbar(actionErrorMessage(res), "error");
         }

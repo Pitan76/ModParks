@@ -1684,6 +1684,7 @@
       "overridden": "上書き中",
       "detail": {
         "title": "信頼ポイントの詳細",
+        "notFound": "該当するユーザーが見つかりません。",
         "score": "現在のスコア",
         "tier": "段階",
         "toNextTier": "次の段階まであと {points}",

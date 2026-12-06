@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import type { User } from "../UsersClient";
 import { updateUserRole, deleteUser, updateUsernameByAdmin, purgeDeletedUsers, hardDeleteUser, toggleUserSuspension, grantPremium, revokePremium } from "@/lib/http/adminUsersApi";
 import { useTranslations } from "next-intl";
@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
  */
 export function useUsersState() {
   const tAdmin = useTranslations("Admin.users");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -32,7 +32,7 @@ export function useUsersState() {
 
   const showMessage = (type: "success" | "error", text: string) => {
     // 一覧はサーバーで描いた値なので、成功したら読み直す（Server Action の頃は revalidatePath が担っていた）
-    if (type === "success") router.refresh();
+    if (type === "success") refresh();
     setMsg({ type, text });
     setTimeout(() => setMsg(null), 3000);
   };

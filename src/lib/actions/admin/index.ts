@@ -5,4 +5,3 @@
  */
 export { getSettingsAudits, getBackupAudits, getDdosAudits } from "./audits";
 
-export { getDdosStateAction } from "./ddos";

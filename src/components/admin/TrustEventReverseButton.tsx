@@ -9,7 +9,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { reverseTrustEventAction } from "@/lib/http/adminTrustApi";
 
 export type TrustEventReverseButtonProps = {
@@ -28,14 +28,14 @@ export default function TrustEventReverseButton({ userId, eventId }: TrustEventR
   const [reason, setReason] = useState("");
   const [pending, startTransition] = useTransition();
 
-  // 表示はサーバーで描いた値なので、操作のあとに読み直す（Server Action の頃は revalidatePath が担っていた）
-  const router = useRouter();
+  // 表示は API から取った値なので、操作のあとに読み直す
+  const refresh = useRefreshData();
   const submit = () => {
     startTransition(async () => {
       await reverseTrustEventAction(userId, eventId, reason);
       setOpen(false);
       setReason("");
-      router.refresh();
+      refresh();
     });
   };
 

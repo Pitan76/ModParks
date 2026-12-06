@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -24,7 +24,7 @@ export default function ConfigClient({ initialTags, initialPlatforms }: { initia
 
   // Tag Dialog State
   // 一覧はサーバーで描いた値なので、変更後に読み直す（Server Action の頃は revalidatePath が担っていた）
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [tagDialogOpen, setTagDialogOpen] = useState(false);
   const [editingTag, setEditingTag] = useState<Tag | null>(null);
   const [tagForm, setTagForm] = useState({ name: "", slug: "", description: "" });
@@ -54,7 +54,7 @@ export default function ConfigClient({ initialTags, initialPlatforms }: { initia
         await createTag(tagForm.name, tagForm.slug, tagForm.description);
       }
       setTagDialogOpen(false);
-      router.refresh();
+      refresh();
     } catch (error) {
       console.error(error);
       alert("Failed to save tag.");
@@ -65,7 +65,7 @@ export default function ConfigClient({ initialTags, initialPlatforms }: { initia
     if (!confirm("Are you sure you want to delete this tag?")) return;
     try {
       await deleteTag(id);
-      router.refresh();
+      refresh();
     } catch (error) {
       console.error(error);
       alert("Failed to delete tag.");
@@ -92,7 +92,7 @@ export default function ConfigClient({ initialTags, initialPlatforms }: { initia
         await createPlatform(platformForm.name, platformForm.slug, platformForm.iconUrl);
       }
       setPlatformDialogOpen(false);
-      router.refresh();
+      refresh();
     } catch (error) {
       console.error(error);
       alert("Failed to save platform.");
@@ -103,7 +103,7 @@ export default function ConfigClient({ initialTags, initialPlatforms }: { initia
     if (!confirm("Are you sure you want to delete this platform?")) return;
     try {
       await deletePlatform(id);
-      router.refresh();
+      refresh();
     } catch (error) {
       console.error(error);
       alert("Failed to delete platform.");

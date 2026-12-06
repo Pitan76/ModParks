@@ -11,7 +11,7 @@ import Typography from "@mui/material/Typography";
 import { Link } from "@/lib/i18n/routing";
 import { tableContainerSx, tableHeadSx, tableRootSx, TABLE_MIN_WIDTH } from "@/components/ui/tableStyles";
 import ScanOverrideDialog from "@/components/admin/ScanOverrideDialog";
-import type { ScanLogRow } from "@/lib/queries/adminScans";
+import type { ScanLogRow } from "@modparks/core/scan/logQueries";
 
 type ScanLogTableProps = {
   rows: ScanLogRow[];

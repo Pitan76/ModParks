@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -28,14 +28,14 @@ function runTargetAction(target: NonNullable<ReportTarget>) {
  */
 export default function ReportActions({ reportId, target }: { reportId: string; target: ReportTarget }) {
   const tAdmin = useTranslations("Admin");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [pending, setPending] = useState(false);
 
   const run = async (action: () => Promise<unknown>) => {
     setPending(true);
     try {
       await action();
-      router.refresh();
+      refresh();
     } finally {
       setPending(false);
     }

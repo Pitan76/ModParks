@@ -10,7 +10,7 @@ import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { overrideScanStatus, type ScanOverrideStatus } from "@/lib/http/adminScansApi";
 
 const OVERRIDE_STATUSES: ScanOverrideStatus[] = ["clean", "suspicious", "malicious"];
@@ -30,7 +30,7 @@ type ScanOverrideDialogProps = {
  */
 export default function ScanOverrideDialog({ versionId, currentStatus, hasPendingAppeal }: ScanOverrideDialogProps) {
   const t = useTranslations("Admin");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<ScanOverrideStatus>("clean");
   const [note, setNote] = useState("");
@@ -48,7 +48,7 @@ export default function ScanOverrideDialog({ versionId, currentStatus, hasPendin
       return;
     }
     setOpen(false);
-    router.refresh();
+    refresh();
   }
 
   return (

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations, useFormatter } from "next-intl";
 import { generateApiKey, deleteApiKey } from "@/lib/http/settingsApi";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
@@ -33,7 +33,7 @@ export default function ApiKeysTab({ apiKeys }: ApiKeysTabProps) {
   const t = useTranslations("Settings");
   const format = useFormatter();
   // 一覧はサーバーから渡されるので、変更後は取り直す（Server Action の頃は自動で取り直されていた）
-  const router = useRouter();
+  const refresh = useRefreshData();
 
   const [newKeyName, setNewKeyName] = useState("");
   const [generatedKey, setGeneratedKey] = useState("");
@@ -52,13 +52,13 @@ export default function ApiKeysTab({ apiKeys }: ApiKeysTabProps) {
       setGeneratedKey(res.key);
       setNewKeyName("");
       setApiKeyMsg(t("apiKeys.successGenerate"));
-      router.refresh();
+      refresh();
     }
   };
 
   const handleDeleteKey = async (id: string) => {
     await deleteApiKey(id);
-    router.refresh();
+    refresh();
     setApiKeyMsg(t("apiKeys.successDelete"));
     setGeneratedKey("");
     setTimeout(() => setApiKeyMsg(""), 3000);

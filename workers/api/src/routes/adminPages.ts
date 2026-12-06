@@ -27,7 +27,7 @@ async function getPage(c: Ctx) {
 
   const data = await ADMIN_PAGES[name]({
     admin, query: new URL(c.req.url).searchParams,
-    storage: c.env.modparks_storage, settingsKv: c.env.SETTINGS_KV, chreeIdEnabled: chreeIdConfigFrom(c.env) !== null,
+    storage: c.env.modparks_storage, settingsKv: c.env.SETTINGS_KV, chreeIdEnabled: chreeIdConfigFrom(c.env) !== null, env: c.env,
   });
   return c.json(data, 200, noStore);
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Alert from "@mui/material/Alert";
 import { useTranslations } from "next-intl";
 import type { SettingsSectionData, SettingsSectionName } from "@modparks/core/settings/sections";
 import { useAppData } from "@/lib/http/useAppData";
+import { RefreshDataProvider } from "@/lib/http/refreshData";
 import PageLoading from "@/components/ui/PageLoading";
 import SettingsSection from "@/components/settings/SettingsSection";
 
@@ -18,13 +19,16 @@ export default function SectionData<S extends SettingsSectionName>({ section, ti
   children: (data: SettingsSectionData<S>) => ReactNode;
 }) {
   const t = useTranslations("Common");
-  const state = useAppData<SettingsSectionData<S>>(`/api/app/settings/sections/${section}`);
+  const [version, setVersion] = useState(0);
+  const state = useAppData<SettingsSectionData<S>>(`/api/app/settings/sections/${section}`, version);
 
   return (
     <SettingsSection title={title}>
       {state.status === "loading" && <PageLoading />}
       {state.status === "error" && <Alert severity="error">{t("errorOccurred")}</Alert>}
-      {state.status === "ready" && children(state.data)}
+      {state.status === "ready" && (
+        <RefreshDataProvider value={() => setVersion((v) => v + 1)}>{children(state.data)}</RefreshDataProvider>
+      )}
     </SettingsSection>
   );
 }

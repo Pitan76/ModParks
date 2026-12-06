@@ -6,7 +6,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { getTranslations } from "next-intl/server";
-import type { TrustEventRow } from "@/lib/queries/adminTrust";
+import type { TrustEventRow } from "@modparks/core/trust/adminQueries";
 import TrustEventReverseButton from "./TrustEventReverseButton";
 
 export type TrustEventTableProps = {

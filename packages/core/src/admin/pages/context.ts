@@ -11,6 +11,8 @@ export type AdminPageContext = {
   storage: R2Bucket;
   settingsKv: KVNamespace;
   chreeIdEnabled: boolean;
+  /** Worker の env。設定ページが Cloudflare API と GitHub の設定値を読む */
+  env: object;
 };
 
 /** ?page と ?limit を、範囲を丸めて offset まで求める */

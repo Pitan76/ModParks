@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
@@ -25,7 +25,7 @@ const sectionSx = { border: "1px solid", borderColor: "divider", borderRadius: 2
  */
 export default function ChreeIdMigrationClient({ enabled, total, pending, batchSize }: Props) {
   const t = useTranslations("Admin.chreeid");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [busy, setBusy] = useState(false);
   const [runResult, setRunResult] = useState<ChreeIdRunResult | null>(null);
   const [resyncResult, setResyncResult] = useState<ChreeIdResyncResult | null>(null);
@@ -36,7 +36,7 @@ export default function ChreeIdMigrationClient({ enabled, total, pending, batchS
     setBusy(true);
     const res = await runChreeIdMigrationAction().finally(() => setBusy(false));
     if (res.success) setRunResult(res.result);
-    router.refresh();
+    refresh();
   };
 
   const handleResync = async () => {

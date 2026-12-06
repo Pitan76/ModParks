@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -31,7 +31,7 @@ interface AdminIdea {
 }
 
 export default function IdeasClient({ ideas }: { ideas: AdminIdea[] }) {
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const tAdmin = useTranslations("Admin.ideas");
 
@@ -39,7 +39,7 @@ export default function IdeasClient({ ideas }: { ideas: AdminIdea[] }) {
     if (!confirm(tAdmin("deleteConfirm"))) return;
     try {
       await adminDeleteIdea(ideaId);
-      router.refresh();
+      refresh();
       setMsg({ type: "success", text: tAdmin("successDelete") });
     } catch (err: any) {
       setMsg({ type: "error", text: err.message });

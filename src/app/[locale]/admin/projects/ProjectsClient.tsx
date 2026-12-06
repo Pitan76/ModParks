@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -34,7 +34,7 @@ interface AdminProject {
 }
 
 export default function ProjectsClient({ projects }: { projects: AdminProject[] }) {
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<AdminProject | null>(null);
   const [pending, setPending] = useState(false);
@@ -44,7 +44,7 @@ export default function ProjectsClient({ projects }: { projects: AdminProject[] 
     setPending(true);
     try {
       await adminDeleteProject(deleteTarget.id);
-      router.refresh();
+      refresh();
       setMsg({ type: "success", text: "Project successfully deleted" });
       setDeleteTarget(null);
     } catch (err: any) {
