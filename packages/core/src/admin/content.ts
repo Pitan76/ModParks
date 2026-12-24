@@ -1,19 +1,24 @@
 import { desc, eq, sql } from "drizzle-orm";
-import { projects, ideas, oauthClients, settingsAudit, backupAudit, ddosAudit } from "@modparks/core/db/schema";
+import { posts, oauthClients, settingsAudit, backupAudit, ddosAudit } from "@modparks/core/db/schema";
 import { recordDeletion } from "@modparks/core/backup/tombstone";
+import type { Database } from "@modparks/core/db/client";
 import type { AdminContext } from "@modparks/core/admin/context";
 
 /** 管理画面のコンテンツ削除・OAuth クライアントの切り替え・監査ログの閲覧。戻り値は移設前の Server Action と同じ */
 
+/** projects / ideas は posts の削除に連動して消える。逆に子だけを消すと、公開中の posts が残ってページとサイトマップに出続ける */
+async function deletePost(db: Database, postId: string) {
+  await db.delete(posts).where(eq(posts.id, postId));
+  await recordDeletion(db, "posts", postId);
+}
+
 export async function adminDeleteProject({ db }: AdminContext, projectId: string) {
-  await db.delete(projects).where(eq(projects.id, projectId));
-  await recordDeletion(db, "projects", projectId);
+  await deletePost(db, projectId);
   return { success: true };
 }
 
 export async function adminDeleteIdea({ db }: AdminContext, ideaId: string) {
-  await db.delete(ideas).where(eq(ideas.id, ideaId));
-  await recordDeletion(db, "ideas", ideaId);
+  await deletePost(db, ideaId);
   return { success: true };
 }
 
