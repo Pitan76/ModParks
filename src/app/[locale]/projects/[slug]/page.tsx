@@ -5,7 +5,6 @@ import { getDatabase } from "@/lib/db";
 import { getProjectBySlug } from "@modparks/core/queries/projectQuery";
 import { isListedVisibility, loadProjectDetail } from "@modparks/core/pages/public/projectDetail";
 import { buildProjectDetailMetadata } from "@/lib/seo/projectDetailMetadata";
-import ProjectRecipes from "@/components/project/ProjectRecipes";
 import { toPlainDescription } from "@modparks/core/utils/plainText";
 import AdSlot from "@/components/ads/AdSlot";
 import { SITE_URL } from "@modparks/core/config";
@@ -77,7 +76,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       <ProjectDetailLive
         data={data}
         locale={locale}
-        recipesContent={<ProjectRecipes projectId={p.id} projectSlug={p.slug} namespaces={p.recipeNamespaces} settings={p.recipeSettings} />}
         sidebarAd={<AdSlot slot="project-sidebar" minHeight={250} />}
       />
     </>

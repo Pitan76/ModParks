@@ -9,10 +9,9 @@ import { useLiveDetail } from "@/components/viewer/useLiveDetail";
 import ProjectDetailView from "./ProjectDetailView";
 
 /** 書き出した HTML のプロジェクト詳細。ビルド後の更新・削除・非公開化に追従する（useLiveDetail） */
-export default function ProjectDetailLive({ data: initial, locale, recipesContent, sidebarAd }: {
+export default function ProjectDetailLive({ data: initial, locale, sidebarAd }: {
   data: ProjectDetailData;
   locale: string;
-  recipesContent?: ReactNode;
   sidebarAd?: ReactNode;
 }) {
   const t = useTranslations("Project");
@@ -21,5 +20,5 @@ export default function ProjectDetailLive({ data: initial, locale, recipesConten
     `/api/app/public/projects/${encodeURIComponent(slug)}?locale=${locale}`);
 
   if (gone) return <Container maxWidth="lg" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
-  return <ProjectDetailView data={data} locale={locale} recipesContent={recipesContent} sidebarAd={sidebarAd} freshness={freshness} />;
+  return <ProjectDetailView data={data} locale={locale} sidebarAd={sidebarAd} freshness={freshness} />;
 }

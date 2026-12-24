@@ -11,6 +11,7 @@ import { ProjectViewerProvider, EditorOnly, HiddenFromOwner, type ViewerFreshnes
 import { ViewerProjectHeader, ViewerProjectTabs, ViewerProjectComments, ViewerProjectInfoBox, ViewerTranslatedDescription } from "@/components/project/viewer/ProjectViewerParts";
 import ProjectMediaCarousel from "@/components/project/ProjectMediaCarousel";
 import ProjectVersionsTable from "@/components/project/ProjectVersionsTable";
+import ProjectRecipes from "@/components/project/ProjectRecipes";
 import ProjectMediaTab from "@/components/project/ProjectMediaTab";
 import ProjectDependencies from "@/components/project/ProjectDependencies";
 import LinkButton from "@/components/ui/LinkButton";
@@ -20,14 +21,13 @@ const TWO_COLUMN_MIN_WIDTH = 700;
 
 /**
  * プロジェクト詳細ページの本文。ビルド時のデータでも、HTML の無いページで API から取ったデータでも同じ見た目で描く。
- * レシピと広告はサーバーでしか組めないため、ビルド時のページだけが差し込む。
+ * 広告はサーバーでしか組めないため、ビルド時のページだけが差し込む。
  */
-export default function ProjectDetailView({ data, locale, recipesContent, sidebarAd, freshness }: {
+export default function ProjectDetailView({ data, locale, sidebarAd, freshness }: {
   data: ProjectDetailData;
   locale: string;
   /** 書き出した HTML から描くときだけ渡す（ProjectDetailLive） */
   freshness?: ViewerFreshness;
-  recipesContent?: ReactNode;
   sidebarAd?: ReactNode;
 }) {
   const t = useTranslations("Project");
@@ -67,7 +67,7 @@ export default function ProjectDetailView({ data, locale, recipesContent, sideba
             ) : undefined
           }
           recipesContent={
-            <Box>{recipesContent}</Box>
+            <ProjectRecipes projectSlug={p.slug} locale={locale} />
           }
           descriptionContent={
             <Box>

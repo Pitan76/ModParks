@@ -61,6 +61,8 @@ const ProjectTabsManager = ({
   const tabParam = searchParams.get("tab");
   // 押されたタブを優先し、未操作なら URL の ?tab に従う（HTML 生成時は説明タブ）
   const [picked, setPicked] = useState<number | null>(null);
+  // レシピは開くまで API から取らない。一度開いたら検索の入力などを保つため残す
+  const [recipesOpened, setRecipesOpened] = useState(false);
   const tab = picked ?? getTabFromParam(tabParam, recipesEnabled, hasMedia);
 
   const handleTabChange = (_event: SyntheticEvent, newValue: number) => {
@@ -76,6 +78,7 @@ const ProjectTabsManager = ({
       return;
     }
     
+    if (tab === TAB_RECIPES || newValue === TAB_RECIPES) setRecipesOpened(true);
     setPicked(newValue);
 
     const params = new URLSearchParams(window.location.search);
@@ -133,11 +136,11 @@ const ProjectTabsManager = ({
         </Tabs>
       </Box>
 
-      {/* 全タブを常時マウントし表示だけ切替 */}
+      {/* レシピ以外の全タブを常時マウントし表示だけ切替 */}
       <Box sx={{ display: tab === TAB_DESCRIPTION ? "block" : "none" }}>{descriptionContent}</Box>
       <Box sx={{ display: tab === TAB_FILES ? "block" : "none" }}>{filesContent}</Box>
       <Box sx={{ display: tab === TAB_DEPENDENCIES ? "block" : "none" }}>{dependenciesContent}</Box>
-      {recipesEnabled && <Box sx={{ display: tab === TAB_RECIPES ? "block" : "none" }}>{recipesContent}</Box>}
+      {recipesEnabled && (recipesOpened || tab === TAB_RECIPES) && <Box sx={{ display: tab === TAB_RECIPES ? "block" : "none" }}>{recipesContent}</Box>}
       {hasMedia && <Box sx={{ display: tab === TAB_MEDIA ? "block" : "none" }}>{mediaContent}</Box>}
     </Box>
   );

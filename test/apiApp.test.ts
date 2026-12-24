@@ -103,6 +103,16 @@ describe("GET /api/app/public/projects/:slug", () => {
   });
 });
 
+describe("GET /api/app/public/recipes/:slug", () => {
+  it("対応していない言語は 400（DB を読む前に弾く）", async () => {
+    expect((await call("GET", "/api/app/public/recipes/sample-mod?locale=xx")).status).toBe(400);
+  });
+
+  it("許可外メソッドは 405", async () => {
+    expect((await call("POST", "/api/app/public/recipes/sample-mod?locale=ja", { origin: ORIGIN })).status).toBe(405);
+  });
+});
+
 describe("GET /api/app/public/ideas/:id", () => {
   it("対応外のロケールは DB に触れる前に 400", async () => {
     const res = await call("GET", "/api/app/public/ideas/sample-idea?locale=xx");

@@ -2,6 +2,7 @@ import type { Context, Hono } from "hono";
 import type { Database } from "@modparks/core/db/client";
 import { localeToFileMap } from "@modparks/core/i18n/locales";
 import { projectDetailPage } from "@modparks/core/pages/public/projectDetail";
+import { projectRecipesPage } from "@modparks/core/pages/public/projectRecipes";
 import { ideaDetailPage } from "@modparks/core/pages/public/ideaDetail";
 import { COMMENTS_PAGE_SIZE } from "@modparks/core/pages/public/ideaDetailParams";
 import { versionDetailPage } from "@modparks/core/pages/public/versionDetail";
@@ -13,7 +14,7 @@ import { viewerOf } from "./pageViewer";
 
 type Env = { Bindings: ApiWorkerEnv };
 type Ctx = Context<Env>;
-type DetailLoader = (db: Database, id: string, userId: string | null, locale: string, query: URLSearchParams) => Promise<{ status: string }>;
+type DetailLoader = (db: Database, id: string, userId: string | null, locale: string, query: URLSearchParams, env: ApiWorkerEnv) => Promise<{ status: string }>;
 
 /** 一度に読むコメントのスレッド数の上限（ページの「もっと見る」で増える） */
 const MAX_COMMENT_THREADS = 500;
@@ -26,13 +27,14 @@ const detailRoute = (load: DetailLoader) => async (c: Ctx) => {
   const locale = c.req.query("locale") ?? "";
   if (!Object.hasOwn(localeToFileMap, locale)) return c.json({ error: "Bad Request" }, 400);
   const { db, userId } = await viewerOf(c);
-  const result = await load(db, c.req.param("id") ?? "", userId, locale, new URL(c.req.url).searchParams);
+  const result = await load(db, c.req.param("id") ?? "", userId, locale, new URL(c.req.url).searchParams, c.env);
   if (result.status === "notFound") return c.json({ error: "Not Found" }, 404, { "Cache-Control": "private, no-store" });
   return c.json(result, 200, { "Cache-Control": "private, no-store" });
 };
 
 const PUBLIC_DETAILS: Record<string, DetailLoader> = {
   projects: (db, slug, userId, locale) => projectDetailPage(db, slug, locale, userId),
+  recipes: (db, slug, userId, locale, _query, env) => projectRecipesPage(db, env.NEXT_PUBLIC_RECIPE_CDN_URL, slug, locale, userId),
   ideas: (db, id, userId, locale, query) => ideaDetailPage(db, id, userId, {
     locale, commentsLimit: Math.min(Math.max(Number(query.get("commentsLimit")) || COMMENTS_PAGE_SIZE, 1), MAX_COMMENT_THREADS),
   }),
@@ -42,7 +44,7 @@ const PUBLIC_DETAILS: Record<string, DetailLoader> = {
   profiles: (db, username, userId, locale, query) => profilePage(db, username, locale, parseProfilePageQuery(query), userId),
 };
 
-/** GET /api/app/public/{projects,versions,ideas,lists,profiles}/:id?locale= */
+/** GET /api/app/public/{projects,recipes,versions,ideas,lists,profiles}/:id?locale= */
 export function registerPublicPagesApi(app: Hono<Env>) {
   for (const [kind, load] of Object.entries(PUBLIC_DETAILS)) {
     app.get(`/api/app/public/${kind}/:id`, detailRoute(load));
