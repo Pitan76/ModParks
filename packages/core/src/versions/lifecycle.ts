@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { versions, projectDependencies } from "@modparks/core/db/schema";
@@ -73,6 +74,7 @@ export async function deleteVersion(deps: VersionLifecycleDeps, userId: string, 
 
   await db.delete(versions).where(eq(versions.id, versionId)).run();
   await recordDeletion(db, "versions", versionId);
+  await touchProjects(db, [loaded.version.projectId]);
 
   return { success: true };
 }
@@ -93,6 +95,7 @@ export async function setVersionArchived(
     .set({ archivedAt: archived ? new Date() : null })
     .where(eq(versions.id, versionId))
     .run();
+  await touchProjects(deps.db, [loaded.version.projectId]);
 
   return { success: true };
 }

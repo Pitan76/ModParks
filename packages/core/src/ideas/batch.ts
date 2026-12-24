@@ -114,6 +114,7 @@ async function modifyOne(db: Database, id: string, change: MetadataChange) {
   }
   if (Object.keys(setClause).length > 0) await db.update(ideas).set(setClause).where(eq(ideas.id, id)).run();
   if (change.targets.tags) await applyIdeaTags(db, id, change.operation, change.tags);
+  await db.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, id)).run();
 }
 
 /** MC バージョン・ローダー・タグを一括で追加・削除・設定する */

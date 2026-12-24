@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { and, eq, inArray, type SQL } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { posts, projects } from "@modparks/core/db/schema";
@@ -82,5 +83,6 @@ export async function batchUpdateProjectSettings(
 
   const targetIds = targets.map((p: { id: string }) => p.id);
   await db.update(projects).set(set).where(inArray(projects.id, targetIds)).run();
+  await touchProjects(db, targetIds);
   return { success: true, data: { successCount: targetIds.length } };
 }

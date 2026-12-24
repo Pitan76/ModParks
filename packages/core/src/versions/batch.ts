@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { versions, versionMcVersions, userSettings } from "@modparks/core/db/schema";
 import { findProjectPostBySlug } from "@modparks/core/queries/post";
 import { canEditProject } from "@modparks/core/projects/access";
@@ -172,6 +173,7 @@ export async function batchAddMcVersion(
     await db.insert(versionMcVersions).values(toAdd.map((mc) => ({ versionId: v.id, mcVersion: mc }))).run();
     updatedCount++;
   }
+  if (updatedCount > 0) await touchProjects(db, [project.id]);
 
   const settings = (syncModrinth || syncCurseforge)
     ? await db.select().from(userSettings).where(eq(userSettings.userId, userId)).get()

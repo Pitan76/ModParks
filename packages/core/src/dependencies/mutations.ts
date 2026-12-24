@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { eq, and, isNull } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { projectDependencies, versions } from "@modparks/core/db/schema";
@@ -141,6 +142,7 @@ export async function addProjectDependencyBySlug(
       versionId: scopedVersionId,
       loaders,
     }).run();
+    await touchProjects(db, [projectId]);
 
     return project.slug;
   });
@@ -169,6 +171,7 @@ export async function addExternalProjectDependency(
       versionId: scopedVersionId,
       loaders: normalizeScopeLoaders(scope.loaders),
     }).run();
+    await touchProjects(db, [projectId]);
 
     return project.slug;
   });
@@ -183,6 +186,7 @@ export async function removeProjectDependency({ db, t }: DependencyDeps, userId:
     const project = await assertDependencyEditable(db, userId, dep.projectId);
     await db.delete(projectDependencies).where(eq(projectDependencies.id, dependencyId)).run();
     await recordDeletion(db, "project_dependencies", dependencyId);
+    await touchProjects(db, [dep.projectId]);
 
     return project.slug;
   });

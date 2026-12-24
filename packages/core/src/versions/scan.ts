@@ -1,3 +1,4 @@
+import { touchProjectOfVersion } from "@modparks/core/projects/touch";
 import { eq } from "drizzle-orm";
 import { versions, projects, posts } from "@modparks/core/db/schema";
 import { r2KeyFromUrl } from "@modparks/core/r2";
@@ -49,6 +50,7 @@ export async function scanVersionFile(ctx: VersionScanContext, versionId: string
       .set({ scanStatus: "skipped", scanAt: new Date() })
       .where(eq(versions.id, versionId))
       .run();
+    await touchProjectOfVersion(db, versionId);
     return;
   }
 
@@ -84,6 +86,8 @@ export async function scanVersionFile(ctx: VersionScanContext, versionId: string
 
     await notifyScanIssue(ctx.notify, versionId, "failed");
   }
+  // try の中で失敗すると検査結果を failed で上書きしてしまうため、外で進める
+  await touchProjectOfVersion(db, versionId);
 }
 
 async function notifyScanIssue(

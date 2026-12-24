@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { and, eq } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 import type { Database } from "@modparks/core/db/client";
@@ -33,5 +34,6 @@ export async function createScanAppeal(db: Database, userId: string, versionId: 
   if (existing) return { error: "alreadyPending" };
 
   await db.insert(scanAppeals).values({ id: createId(), reason: reason.slice(0, REASON_MAX_LENGTH), versionId, appellantId: userId }).run();
+  await touchProjects(db, [project.id]);
   return { success: true, projectSlug: project.slug };
 }

@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { posts, projects, versions, versionMcVersions, userSettings } from "@modparks/core/db/schema";
 import { eq } from "drizzle-orm";
 import type { ActionResult } from "@modparks/core/actionResult";
@@ -69,6 +70,8 @@ async function modifyModParksVersions(
     }
     updatedVersionNumbers.push(v.versionNumber);
   }
+
+  await touchProjects(db, [projectId]);
 
   return updatedVersionNumbers;
 }

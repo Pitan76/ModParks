@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { posts, projects } from "@modparks/core/db/schema";
@@ -58,6 +59,7 @@ export async function updateProject(
   await saveProject(db, project, fields, links, form, slugChange.previousSlug);
 
   if (tags !== undefined) await syncProjectTags(db, project.id, tags);
+  await touchProjects(db, [project.id]);
 
   const slug = fields.slug ?? project.slug;
   await maybeNotifyPublish(deps.notify, project, slug, fields.status);

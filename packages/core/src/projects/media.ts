@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { eq, and, sql } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 import type { Database } from "@modparks/core/db/client";
@@ -58,6 +59,7 @@ export async function addProjectMedia(db: Database, userId: string, projectId: s
     caption: caption?.trim() || null,
     sortOrder: count,
   }).run();
+  await touchProjects(db, [projectId]);
 
   return { success: true as const, slug: project.slug };
 }
@@ -79,6 +81,7 @@ export async function deleteProjectMedia(db: Database, storage: MediaStorage, us
 
   await db.delete(projectMedia).where(eq(projectMedia.id, mediaId)).run();
   await recordDeletion(db, "project_media", mediaId);
+  await touchProjects(db, [loaded.project.id]);
 
   return { success: true as const, slug: loaded.project.slug };
 }
@@ -89,6 +92,7 @@ export async function toggleMediaFeatured(db: Database, userId: string, mediaId:
   if (!loaded) return { error: "notFound" };
 
   await db.update(projectMedia).set({ featured }).where(eq(projectMedia.id, mediaId)).run();
+  await touchProjects(db, [loaded.project.id]);
 
   return { success: true as const, slug: loaded.project.slug };
 }
@@ -105,6 +109,7 @@ export async function reorderProjectMedia(db: Database, userId: string, projectI
         .run()
     )
   );
+  await touchProjects(db, [projectId]);
 
   return { success: true as const, slug: project.slug };
 }

@@ -1,3 +1,4 @@
+import { touchProjectOfVersion } from "@modparks/core/projects/touch";
 import { and, eq } from "drizzle-orm";
 import { scanAppeals, versions } from "@modparks/core/db/schema";
 import { REASON_MAX_LENGTH } from "@modparks/core/scan/appeal";
@@ -45,6 +46,7 @@ export async function reviewScanAppeal(
     reviewedById: userId,
     reviewedAt: new Date(),
   }).where(eq(scanAppeals.id, appealId)).run();
+  await touchProjectOfVersion(db, appeal.versionId);
 
   if (decision === "approved") {
     await db.update(versions)
@@ -130,6 +132,7 @@ export async function overrideScanStatus(
   const reviewNote = note?.trim().slice(0, REASON_MAX_LENGTH) || null;
 
   await db.update(versions).set({ scanStatus: status }).where(eq(versions.id, versionId)).run();
+  await touchProjectOfVersion(db, versionId);
 
   if (status === "malicious") {
     await applyScanMalicious(db, versionId, reviewNote ?? "manual override", ctx.adminWebhookUrl);

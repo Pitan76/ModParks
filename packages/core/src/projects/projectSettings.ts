@@ -1,3 +1,4 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { eq, and } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { posts, projects, projectMembers, users } from "@modparks/core/db/schema";
@@ -43,6 +44,7 @@ export async function updateProjectDescription(db: Database, userId: string, pro
     .update(posts)
     .set({
       body:         description,
+      updatedAt:    new Date(),
       bodyFormat:   descriptionFormat,
       sourceLocale: sourceLocale === "auto" ? detectSourceLocale(`${project.title}\n${description}`) : sourceLocale,
       // 未チェックのスイッチは送られてこないため、値の有無で判定する
@@ -57,6 +59,7 @@ export async function updateProjectDescription(db: Database, userId: string, pro
 export async function updateProjectIcon(db: Database, userId: string, projectId: string, iconUrl: string) {
   const project = await loadEditableProject(db, projectId, userId);
   await db.update(projects).set({ iconUrl }).where(eq(projects.id, projectId));
+  await touchProjects(db, [projectId]);
 
   return { success: true as const, slug: project.slug };
 }
@@ -76,7 +79,7 @@ export async function transferOwnership(db: Database, userId: string, projectId:
   const targetUser = await db.select({ id: users.id }).from(users).where(eq(users.id, newOwnerId)).get();
   if (!targetUser) throw new Error("User not found");
 
-  await db.update(posts).set({ authorId: newOwnerId }).where(eq(posts.id, projectId));
+  await db.update(posts).set({ authorId: newOwnerId, updatedAt: new Date() }).where(eq(posts.id, projectId));
 
   // 新しい所有者がメンバーにもいると二重になるので外す
   await db.delete(projectMembers).where(and(eq(projectMembers.projectId, projectId), eq(projectMembers.userId, newOwnerId)));

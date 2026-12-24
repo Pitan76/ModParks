@@ -1,7 +1,8 @@
+import { touchProjects } from "@modparks/core/projects/touch";
 import { eq, and, sql } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 import type { Database } from "@modparks/core/db/client";
-import { posts, versions, versionIdeas, ideas, versionLoaders, versionMcVersions, projectDependencies } from "@modparks/core/db/schema";
+import { versions, versionIdeas, ideas, versionLoaders, versionMcVersions, projectDependencies } from "@modparks/core/db/schema";
 import { insertVersionRecord } from "@modparks/core/utils/versionRecord";
 import { notifyNewVersion } from "@modparks/core/notifications/dispatch";
 import { createSystemCommentForResolvedIdea, type SystemCommentMessage } from "@modparks/core/versions/ideaLink";
@@ -107,7 +108,7 @@ export async function createVersion(deps: VersionDeps, userId: string, projectSl
   });
 
   if (resolvedDeps.rows.length > 0) await db.insert(projectDependencies).values(resolvedDeps.rows).run();
-  await db.update(posts).set({ updatedAt: new Date() }).where(eq(posts.id, project.id)).run();
+  await touchProjects(db, [project.id]);
 
   deps.defer(async () => {
     await scanVersionFile(scan, id, fileUrl, fileName);
@@ -201,6 +202,7 @@ export async function updateVersion(deps: VersionDeps, userId: string, versionId
 
   await db.update(versions).set(updateData).where(eq(versions.id, versionId)).run();
   await replaceVersionTags(db, versionId, parsed.data.loaders, parsed.data.mcVersions);
+  await touchProjects(db, [project.id]);
 
   const ideaId = formData.get("ideaId") as string | null;
   const existingIdea = await db
