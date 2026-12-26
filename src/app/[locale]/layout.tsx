@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { routing, AppLocale } from "@/lib/i18n/routing";
 import { pickRootMessages } from "@/lib/i18n/clientMessages";
 import ThemeRegistry from "@/components/ThemeRegistry";
+import ActionErrorNotice from "@/components/layout/ActionErrorNotice";
 import SessionBootstrap from "@/components/auth/SessionBootstrap";
 import AppLayout from "@/components/layout/AppLayout";
 import PinProvider from "@/components/pin/PinProvider";
@@ -172,6 +173,7 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
             <NextIntlClientProvider messages={pickRootMessages(messages)}>
               <AdSenseLoader />
               <LocaleSyncer />
+              <ActionErrorNotice />
               <PinProvider>
                 <AppLayout>
                   {children}

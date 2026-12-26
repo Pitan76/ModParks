@@ -61,7 +61,7 @@ export default function NewIdeaForm({
     const formData = new FormData(e.currentTarget);
     
     // Server Action呼び出し
-    const result = await createIdea(formData);
+    const result = await createIdea(formData).catch((err) => { setPending(false); throw err; });
     
     if (result && result.error) {
       setError(result.error as { [key: string]: string[] });

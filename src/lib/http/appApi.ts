@@ -14,6 +14,11 @@ export async function getAppJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** 変更系の失敗。画面で受けなかったものは ActionErrorNotice が共通の文言で知らせる */
+export class AppActionError extends Error {
+  readonly name = "AppActionError";
+}
+
 /**
  * /api/app/*（modparks-api）の変更系を呼ぶ。
  *
@@ -35,8 +40,10 @@ export async function sendAppAction<T>(path: string, method: "POST" | "PATCH" | 
     payload = JSON.stringify(body);
   }
 
-  const res = await fetch(path, { method, headers, body: payload });
-  if (!res.ok && res.status !== 422) throw new Error(`${method} ${path} returned ${res.status}`);
+  const res = await fetch(path, { method, headers, body: payload }).catch((cause: unknown) => {
+    throw new AppActionError(`${method} ${path} failed`, { cause });
+  });
+  if (!res.ok && res.status !== 422) throw new AppActionError(`${method} ${path} returned ${res.status}`);
 
   return (await res.json()) as T;
 }
