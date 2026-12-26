@@ -36,7 +36,7 @@ export default function ProjectVersionsMobileList({ versions, projectSlug, build
   const openMenu = useContextMenuHandler();
 
   return (
-    <Stack spacing={1.5} sx={{ display: { xs: "flex", md: "none" } }}>
+    <Stack spacing={1.5}>
       {versions.length === 0 ? (
         <Box sx={{ py: 3, textAlign: "center", color: "text.secondary" }}>
           {t("table.noVersionsInChannel")}

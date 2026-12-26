@@ -32,6 +32,12 @@ export type ProjectVersionsTableProps = {
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
+/**
+ * 表が横スクロールなしで収まる本文の幅。これより狭ければカードで表示する。
+ * ナビゲーションとサイドバーの分だけ本文は画面より狭くなるため、画面幅では判定しない。
+ */
+const TABLE_CONTAINER_QUERY = "@container (min-width: 700px)";
+
 /** URL の数値パラメータを読む。壊れた値でも一覧が出せるよう既定値へ倒す */
 const readNumberParam = (value: string | null | undefined, fallback: number, max: number): number => {
   const parsed = Number(value);
@@ -42,7 +48,7 @@ const readNumberParam = (value: string | null | undefined, fallback: number, max
 /**
  * プロジェクト詳細ページの「バージョン」タブで、リリースバージョン一覧を
  * 絞り込み(チャンネル/ローダー/MC)・並び替え・ページ送り付きで表示するコンポーネント。
- * デスクトップはテーブル、モバイルはカードで表示する。
+ * 本文の幅が足りればテーブル、狭ければカードで表示する。
  *
  * 全バージョンを受け取り、絞り込み・並び替えを適用したうえでページに切り出す。
  * 読み込み済みの分だけを対象にすると、絞り込みの選択肢も件数も実態とずれるため。
@@ -95,7 +101,7 @@ const ProjectVersionsTable = ({ versions, projectSlug }: ProjectVersionsTablePro
   }
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2, containerType: "inline-size" }}>
       <ProjectVersionsFilters
         filterChannel={state.filterChannel}
         onChannelChange={state.setFilterChannel}
@@ -109,20 +115,24 @@ const ProjectVersionsTable = ({ versions, projectSlug }: ProjectVersionsTablePro
 
       {pager}
 
-      <ProjectVersionsDesktopTable
-        versions={pageRows}
-        projectSlug={projectSlug}
-        order={state.order}
-        orderBy={state.orderBy}
-        onSort={state.handleSort}
-        buildMenu={buildMenu}
-      />
+      <Box sx={{ display: "none", [TABLE_CONTAINER_QUERY]: { display: "block" } }}>
+        <ProjectVersionsDesktopTable
+          versions={pageRows}
+          projectSlug={projectSlug}
+          order={state.order}
+          orderBy={state.orderBy}
+          onSort={state.handleSort}
+          buildMenu={buildMenu}
+        />
+      </Box>
 
-      <ProjectVersionsMobileList
-        versions={pageRows}
-        projectSlug={projectSlug}
-        buildMenu={buildMenu}
-      />
+      <Box sx={{ [TABLE_CONTAINER_QUERY]: { display: "none" } }}>
+        <ProjectVersionsMobileList
+          versions={pageRows}
+          projectSlug={projectSlug}
+          buildMenu={buildMenu}
+        />
+      </Box>
 
       {pager}
     </Box>

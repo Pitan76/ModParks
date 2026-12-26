@@ -52,8 +52,8 @@ export default function ProjectVersionsDesktopTable({ versions, projectSlug, ord
   const openMenu = useContextMenuHandler();
 
   return (
-    <TableContainer component={Paper} sx={[tableContainerSx, { display: { xs: "none", md: "block" } }]}>
-      <Table size="small" sx={[tableRootSx, { minWidth: 720 }]}>
+    <TableContainer component={Paper} sx={tableContainerSx}>
+      <Table size="small" sx={[tableRootSx, { "& .MuiTableCell-root": { px: 1.25 } }]}>
         <TableHead sx={tableHeadSx}>
           <TableRow>
             <SortableTableCell columnKey="version" activeKey={orderBy} order={order} onSort={onSort}>
@@ -100,7 +100,7 @@ export default function ProjectVersionsDesktopTable({ versions, projectSlug, ord
                       variant="caption"
                       color="text.secondary"
                       title={version.changelog}
-                      sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 260 }}
+                      sx={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 200 }}
                     >
                       {version.changelog}
                     </Typography>

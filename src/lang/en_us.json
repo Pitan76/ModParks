@@ -284,7 +284,7 @@
       "downloads": "Downloads",
       "updated": "Updated",
       "version": "Version",
-      "platformMcVersion": "Platform / MC Version",
+      "platformMcVersion": "Compatibility",
       "sizeDownloadDate": "Size / DLs / Date",
       "filters": {
         "channel": "Channel",
