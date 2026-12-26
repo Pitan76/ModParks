@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveStaticRoute, shellPathOf } from "../worker/static-route.js";
+import { resolveDataRoute, resolveStaticRoute, shellPathOf } from "../worker/static-route.js";
 
 const resolve = (path: string, cookieLocale = "ja") => resolveStaticRoute(new URL(`https://example.test${path}`), cookieLocale);
 
@@ -50,5 +50,27 @@ describe("shellPathOf", () => {
 
   it.each(["/", "/projects", "/settings/account", "/projects/a/b/c"])("%s は空の画面を持たない", (path) => {
     expect(shellPathOf(path)).toBeNull();
+  });
+});
+
+describe("resolveDataRoute", () => {
+  const resolveData = (path: string, cookieLocale = "ja") => resolveDataRoute(new URL(`https://example.test${path}`), cookieLocale);
+
+  it.each([
+    ["/login.txt?_rsc=a", "/ja/login.txt", "/ja/login"],
+    ["/index.txt", "/ja.txt", "/ja"],
+    ["/login/__next.$d$locale.txt", "/ja/login/__next.%24d%24locale.txt", "/ja/login"],
+    ["/__next._tree.txt", "/ja/__next._tree.txt", "/ja"],
+    ["/projects/sample-mod/__next._tree.txt", "/ja/projects/sample-mod/__next._tree.txt", "/ja/projects/sample-mod"],
+  ])("%s は %s を返す", (path, asset, renderedPath) => {
+    expect(resolveData(path)).toEqual({ asset, renderedPath });
+  });
+
+  it("非公開の画面は Cookie の言語のファイルを返す", () => {
+    expect(resolveData("/dashboard.txt", "en")).toEqual({ asset: "/en/dashboard.txt", renderedPath: "/en/dashboard" });
+  });
+
+  it.each(["/settings.txt", "/favicon.ico", "/sitemap.xml"])("%s は対象にしない", (path) => {
+    expect(resolveData(path)).toBeNull();
   });
 });

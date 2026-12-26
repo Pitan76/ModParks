@@ -16,6 +16,8 @@ const CHECKS = [
   ["/en/projects", 200, "text/html"],
   ["/ideas", 200, "text/html"],
   ["/login", 200, "text/html"],
+  ["/login.txt", 200, "text/plain"],
+  ["/projects/__next._tree.txt", 200, "text/plain"],
   ["/sitemap.xml", 200, "xml"],
   ["/feed.xml?smoke=1", 200, "xml"],
   ["/api/health?smoke=1", 200, "application/json"],

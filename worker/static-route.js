@@ -98,6 +98,34 @@ export function resolveStaticRoute(url, cookieLocale) {
   return { asset: withLocale(locale, pathname), shell: shellOrNull(locale, pathname), locale };
 }
 
+/**
+ * 画面遷移用のデータ（.txt）の URL を、ページのパスとファイル名の残りに分ける。該当しなければ null。
+ * `/login.txt`・`/index.txt`（トップ）・`/login/__next._tree.txt` の 3 通りがある
+ */
+function splitDataPath(pathname) {
+  if (pathname === "/index.txt") return { page: "/", suffix: ".txt" };
+
+  const match = /^(.*)(\/__next\.[^/]+\.txt)$/.exec(pathname) ?? /^(.+)(\.txt)$/.exec(pathname);
+  return match && { page: match[1] || "/", suffix: match[2] };
+}
+
+/**
+ * 接頭辞なしの URL に対する画面遷移用のデータを、言語ごとのファイルに対応づける。
+ * 転送するページは null にする（ブラウザが通常の読み込みに切り替え、転送に従う）。
+ * @param {URL} url
+ * @param {string} cookieLocale
+ * @returns {{ asset: string, renderedPath: string } | null}
+ */
+export function resolveDataRoute(url, cookieLocale) {
+  const data = splitDataPath(url.pathname);
+  if (!data) return null;
+
+  const route = resolveStaticRoute(new URL(data.page, url), cookieLocale);
+  if (route.redirect) return null;
+  // ASSETS は $ を %24 に直す転送（307）を返すため、先に直しておく
+  return { asset: (route.asset + data.suffix).replaceAll("$", "%24"), renderedPath: route.asset };
+}
+
 function shellOrNull(locale, pathname) {
   const shell = shellPathOf(pathname);
   return shell ? withLocale(locale, shell) : null;
