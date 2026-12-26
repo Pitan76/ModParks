@@ -1,5 +1,6 @@
 /**
  * デプロイ後の本番に GET し、各 URL が正しい Worker に届いているかを確かめる。
+ * GitHub Actions からのアクセスは Cloudflare に 403 で拒否されるため、手元で実行する。
  * 存在しない ID を使うため、ダウンロード数などのデータは変わらない。
  *
  * 使い方: node scripts/smoke-test.mjs [オリジン]

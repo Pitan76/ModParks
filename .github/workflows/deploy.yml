@@ -202,15 +202,3 @@ jobs:
           # 撤廃された（現在は非圧縮 64 MiB）が、isolate 起動時に解析するコード量が
           # 減るぶん CPU に効くため続けている。
           command: deploy --minify
-
-  # Worker 間の振り分けは単体テストでは確かめきれないため、デプロイ後の本番に GET して確かめる
-  smoke:
-    needs: deploy
-    runs-on: ubuntu-latest
-    name: Smoke test
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check production URLs
-        run: node scripts/smoke-test.mjs
