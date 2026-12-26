@@ -25,7 +25,7 @@ jobs:
   # 「型エラーはデプロイ後に赤で気付く」ことを許容する代わりにデプロイを待たせない。
   typecheck:
     runs-on: ubuntu-latest
-    name: Typecheck
+    name: Typecheck & Test
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -49,6 +49,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Test
+        run: npm test
 
   deploy:
     runs-on: ubuntu-latest
@@ -199,3 +202,15 @@ jobs:
           # 撤廃された（現在は非圧縮 64 MiB）が、isolate 起動時に解析するコード量が
           # 減るぶん CPU に効くため続けている。
           command: deploy --minify
+
+  # Worker 間の振り分けは単体テストでは確かめきれないため、デプロイ後の本番に GET して確かめる
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    name: Smoke test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check production URLs
+        run: node scripts/smoke-test.mjs
