@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import CircularProgress from "@mui/material/CircularProgress";
 import Snackbar from "@mui/material/Snackbar";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useAvatarUpload } from "@/lib/hooks/useAvatarUpload";
@@ -26,7 +26,7 @@ interface ProfileAvatarProps {
  */
 export default function ProfileAvatar({ initialSrc, alt, isOwner, size = 100 }: ProfileAvatarProps) {
   const t = useTranslations("Profile");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const { update } = useSession();
   const [src, setSrc] = useState(initialSrc);
   const [toast, setToast] = useState<string | null>(null);
@@ -37,7 +37,7 @@ export default function ProfileAvatar({ initialSrc, alt, isOwner, size = 100 }: 
       await updateAvatar(url);
       await update();
       setToast(t("updateSuccess"));
-      router.refresh();
+      refresh();
     },
     onError: (msg) => setToast(msg),
     errorMessages: { presign: t("uploadError"), upload: t("uploadFailed") },

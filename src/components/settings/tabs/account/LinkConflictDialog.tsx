@@ -17,6 +17,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import MergePreviewList from "@/components/account/MergePreviewList";
 import { mergeLinkConflict, previewLinkConflictMerge, type KeepSide, type MergeError } from "@/lib/http/accountMergeApi";
 import { usePathname, useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import type { MergePreview } from "@modparks/core/account/merge/execute";
 
 /** core の LINK_CONFLICT_PARAM と揃える（core の Auth.js 部品を画面に読み込まないため値を写している） */
@@ -28,6 +29,7 @@ type Choice = "separate" | KeepSide;
 function useLinkConflictMerge(token: string | null) {
   const tMerge = useTranslations("Settings.accountMerge");
   const router = useRouter();
+  const refresh = useRefreshData();
   const pathname = usePathname();
   const [choice, setChoice] = useState<Choice>("separate");
   const [preview, setPreview] = useState<MergePreview | null>(null);
@@ -64,7 +66,7 @@ function useLinkConflictMerge(token: string | null) {
     // 今のアカウントを畳んだので、そのセッションはもう使えない。残した側で入り直してもらう
     if (keep === "other") return void signOut({ callbackUrl: "/login" });
     close();
-    router.refresh();
+    refresh();
   });
 
   return { choice, preview, error, pending, close, handleChoice, handleMerge };

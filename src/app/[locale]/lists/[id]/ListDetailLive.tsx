@@ -4,6 +4,7 @@ import Container from "@mui/material/Container";
 import Alert from "@mui/material/Alert";
 import { useTranslations } from "next-intl";
 import type { ListDetailData } from "@modparks/core/pages/public/listDetail";
+import { RefreshDataProvider } from "@/lib/http/refreshData";
 import { useLiveDetail } from "@/components/viewer/useLiveDetail";
 import ListDetailView from "./ListDetailView";
 
@@ -11,9 +12,9 @@ import ListDetailView from "./ListDetailView";
 export default function ListDetailLive({ data: initial, locale }: { data: ListDetailData; locale: string }) {
   const t = useTranslations("List");
   const { collection } = initial;
-  const { data, freshness, gone } = useLiveDetail(initial, collection.updatedAt,
+  const { data, freshness, refresh, gone } = useLiveDetail(initial, collection.updatedAt,
     `/api/app/public/lists/${encodeURIComponent(collection.id)}?locale=${locale}`);
 
   if (gone) return <Container maxWidth="lg" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
-  return <ListDetailView data={data} freshness={freshness} />;
+  return <RefreshDataProvider value={refresh}><ListDetailView data={data} freshness={freshness} /></RefreshDataProvider>;
 }

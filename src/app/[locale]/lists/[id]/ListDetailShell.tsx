@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Container from "@mui/material/Container";
 import Alert from "@mui/material/Alert";
 import { useLocale, useTranslations } from "next-intl";
 import type { ListDetailResult } from "@modparks/core/pages/public/listDetail";
+import { RefreshDataProvider } from "@/lib/http/refreshData";
 import { useAppData } from "@/lib/http/useAppData";
 import { useLocationSegment } from "@/lib/hooks/useLocationSegment";
 import PageLoading from "@/components/ui/PageLoading";
@@ -18,11 +20,12 @@ export default function ListDetailShell() {
   const locale = useLocale();
   const id = useLocationSegment("lists");
   const path = id ? `/api/app/public/lists/${encodeURIComponent(id)}?locale=${locale}` : null;
-  const state = useAppData<ListDetailResult>(path);
+  const [version, setVersion] = useState(0);
+  const state = useAppData<ListDetailResult>(path, version);
 
   if (state.status === "loading") return <PageLoading />;
   if (state.status === "error" || state.data.status !== "ok") {
     return <Container maxWidth="lg" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
   }
-  return <ListDetailView data={state.data.data} />;
+  return <RefreshDataProvider value={() => setVersion((v) => v + 1)}><ListDetailView data={state.data.data} /></RefreshDataProvider>;
 }

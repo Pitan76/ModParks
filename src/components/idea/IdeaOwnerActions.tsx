@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -58,6 +59,7 @@ export default function IdeaOwnerActions({
   availablePlatforms = [],
 }: IdeaOwnerActionsProps) {
   const router = useRouter();
+  const refresh = useRefreshData();
   const tCommon = useTranslations("Common");
   const tIdea = useTranslations("Idea");
   const [editOpen, setEditOpen] = useState(false);
@@ -69,11 +71,17 @@ export default function IdeaOwnerActions({
   const [mcVersions, setMcVersions] = useState<string[]>(initialMcVersions);
   const [loaders, setLoaders] = useState<string[]>(initialLoaders);
 
+  /** 失敗の知らせは ActionErrorNotice に任せ、ここでは操作できる状態へ戻すだけにする */
+  const releasePending = (err: unknown): never => {
+    setPending(false);
+    throw err;
+  };
+
   const handleEdit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setPending(true);
     setError(null);
-    const result = await updateIdea(ideaId, new FormData(e.currentTarget));
+    const result = await updateIdea(ideaId, new FormData(e.currentTarget)).catch(releasePending);
     if (result?.error) {
       setError(result.error as Record<string, string[]>);
       setPending(false);
@@ -81,12 +89,12 @@ export default function IdeaOwnerActions({
     }
     setEditOpen(false);
     setPending(false);
-    router.refresh();
+    refresh();
   };
 
   const handleDelete = async () => {
     setPending(true);
-    const result = await deleteIdea(ideaId);
+    const result = await deleteIdea(ideaId).catch(releasePending);
     if (result?.error) {
       setPending(false);
       return;

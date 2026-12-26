@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import AvatarUploadBadge from "@/components/common/AvatarUploadBadge";
 import { updateProfileFromForm as updateProfile } from "@/lib/http/settingsApi";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useSession } from "next-auth/react";
 import { useAvatarUpload } from "@/lib/hooks/useAvatarUpload";
 import { useFlashMessage } from "@/lib/hooks/useFlashMessage";
@@ -33,7 +33,7 @@ export default function ProfileForm({ initialData, labels }: ProfileFormProps) {
   const [pending, setPending] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(initialData.avatarUrl);
   const { message, flash, setMessage } = useFlashMessage();
-  const router = useRouter();
+  const refresh = useRefreshData();
   const t = useTranslations("Profile");
   const { update } = useSession();
 
@@ -55,14 +55,14 @@ export default function ProfileForm({ initialData, labels }: ProfileFormProps) {
     const formData = new FormData(e.currentTarget);
     formData.set("avatarUrl", avatarUrl);
 
-    const result = await updateProfile(formData);
+    const result = await updateProfile(formData).catch((err) => { setPending(false); throw err; });
 
     if (result && result.error) {
       flash("error", t("error." + result.error) || result.error);
     } else {
       await update();
       flash("success", t("updateSuccess"));
-      router.refresh();
+      refresh();
     }
     setPending(false);
   };

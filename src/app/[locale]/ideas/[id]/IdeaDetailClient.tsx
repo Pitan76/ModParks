@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Container from "@mui/material/Container";
 import Alert from "@mui/material/Alert";
 import { useLocale, useTranslations } from "next-intl";
 import type { IdeaDetailData, IdeaDetailResult } from "@modparks/core/pages/public/ideaDetail";
 import { COMMENTS_PAGE_SIZE } from "@modparks/core/pages/public/ideaDetailParams";
 import { useAppData } from "@/lib/http/useAppData";
+import { RefreshDataProvider } from "@/lib/http/refreshData";
 import { useLiveDetail } from "@/components/viewer/useLiveDetail";
 import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useLocationSegment } from "@/lib/hooks/useLocationSegment";
@@ -27,7 +29,8 @@ export default function IdeaDetailClient({ initial }: { initial: IdeaDetailData 
   const commentsLimit = readCommentsLimit(useLocationSearch().get("commentsLimit"));
   const needFetch = !initial || commentsLimit > COMMENTS_PAGE_SIZE;
   const path = needFetch && id ? `/api/app/public/ideas/${encodeURIComponent(id)}?locale=${locale}&commentsLimit=${commentsLimit}` : null;
-  const state = useAppData<IdeaDetailResult>(path);
+  const [version, setVersion] = useState(0);
+  const state = useAppData<IdeaDetailResult>(path, version);
   const live = useLiveDetail(initial, initial?.ideaData.updatedAt,
     `/api/app/public/ideas/${encodeURIComponent(id ?? "")}?locale=${locale}&commentsLimit=${COMMENTS_PAGE_SIZE}`);
   const notFound = <Container maxWidth="md" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
@@ -36,9 +39,17 @@ export default function IdeaDetailClient({ initial }: { initial: IdeaDetailData 
   if (live.data && (!needFetch || state.status === "loading")) {
     // 追加分の読み込み中は、ビルド時の内容を出したままにして画面が空になるのを避ける
     const idea = live.data.ideaData;
-    return <IdeaDetailView data={live.data} id={idea.slug ?? idea.id} locale={locale} commentsLimit={COMMENTS_PAGE_SIZE} freshness={live.freshness} />;
+    return (
+      <RefreshDataProvider value={live.refresh}>
+        <IdeaDetailView data={live.data} id={idea.slug ?? idea.id} locale={locale} commentsLimit={COMMENTS_PAGE_SIZE} freshness={live.freshness} />
+      </RefreshDataProvider>
+    );
   }
   if (state.status === "loading") return <PageLoading />;
   if (state.status === "error" || state.data.status !== "ok" || !id) return notFound;
-  return <IdeaDetailView data={state.data.data} id={id} locale={locale} commentsLimit={commentsLimit} />;
+  return (
+    <RefreshDataProvider value={() => setVersion((v) => v + 1)}>
+      <IdeaDetailView data={state.data.data} id={id} locale={locale} commentsLimit={commentsLimit} />
+    </RefreshDataProvider>
+  );
 }

@@ -10,7 +10,7 @@ import FormTextField from "@/components/ui/form/FormTextField";
 import MergePreviewList from "@/components/account/MergePreviewList";
 import LinkConflictDialog from "./LinkConflictDialog";
 import { issueMergeCode, mergeAccount, previewAccountMerge, type MergeError } from "@/lib/http/accountMergeApi";
-import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import type { MergePreview } from "@modparks/core/account/merge/execute";
 
 /** 統合される側で使う。ログイン中のアカウントを統合される側とするコードを発行する */
@@ -48,7 +48,7 @@ function MergeCodeIssuer() {
 /** 統合先で使う。コードを入力し、件数を確かめてから統合する */
 function MergeCodeRedeemer() {
   const t = useTranslations("Settings.accountMerge");
-  const router = useRouter();
+  const refresh = useRefreshData();
   const [code, setCode] = useState("");
   const [preview, setPreview] = useState<MergePreview | null>(null);
   const [message, setMessage] = useState<{ severity: "error" | "success"; text: string } | null>(null);
@@ -78,7 +78,7 @@ function MergeCodeRedeemer() {
     setMessage({ severity: "success", text: t("success") });
     setPreview(null);
     setCode("");
-    router.refresh();
+    refresh();
   });
 
   return (

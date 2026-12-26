@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { useLocale, useTranslations } from "next-intl";
 import type { ProfilePageResult } from "@modparks/core/pages/public/profilePage";
 import { isDefaultProfileQuery, parseProfilePageQuery } from "@modparks/core/pages/public/profilePageQuery";
+import { RefreshDataProvider } from "@/lib/http/refreshData";
 import { useAppData } from "@/lib/http/useAppData";
 import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useLocationSegment } from "@/lib/hooks/useLocationSegment";
@@ -16,17 +17,26 @@ import type { ViewerFreshness } from "@/components/viewer/useViewerValue";
 
 /**
  * プロフィールを出す。条件なしならビルド時の結果（initial）をそのまま出し、
- * 条件付き（ページ送り・並び替え）とビルド後の新規ユーザー（initial なし）は API から取る。
+ * 条件付き（ページ送り・並び替え）・ビルド後の新規ユーザー（initial なし）・本人の操作のあとは API から取る。
  * プロフィールは更新日時を持たないので、ビルド後の変化は退会（閲覧者の値の API が 404）だけを見る。
  */
 export default function ProfileDetailClient({ initial }: { initial: ProfilePageResult | null }) {
+  const [version, setVersion] = useState(0);
+  return (
+    <RefreshDataProvider value={() => setVersion((v) => v + 1)}>
+      <ProfileDetail initial={initial} version={version} />
+    </RefreshDataProvider>
+  );
+}
+
+function ProfileDetail({ initial, version }: { initial: ProfilePageResult | null; version: number }) {
   const locale = useLocale();
   const username = useLocationSegment("profile");
   const search = useLocationSearch();
-  const needFetch = !initial || !isDefaultProfileQuery(parseProfilePageQuery(search));
+  const needFetch = !initial || version > 0 || !isDefaultProfileQuery(parseProfilePageQuery(search));
   search.set("locale", locale);
   const path = needFetch && username ? `/api/app/public/profiles/${encodeURIComponent(username)}?${search.toString()}` : null;
-  const state = useAppData<ProfilePageResult>(path);
+  const state = useAppData<ProfilePageResult>(path, version);
   const [gone, setGone] = useState(false);
 
   if (gone) return <ProfileResult result={{ status: "notFound" }} />;

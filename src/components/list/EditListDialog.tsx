@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/i18n/routing";
+import { useRefreshData } from "@/lib/http/refreshData";
 import { useTranslations } from "next-intl";
 import AbstractDialog from "@/components/ui/AbstractDialog";
 import Button from "@mui/material/Button";
@@ -35,6 +36,7 @@ interface EditListDialogProps {
 
 export default function EditListDialog({ open, onClose, collection, ownerUsername }: EditListDialogProps) {
   const router = useRouter();
+  const refresh = useRefreshData();
   const tList = useTranslations("List");
   const tProject = useTranslations("Project");
   const tCommon = useTranslations("Common");
@@ -58,7 +60,7 @@ export default function EditListDialog({ open, onClose, collection, ownerUsernam
         throw new Error("Failed to update collection");
       }
 
-      router.refresh();
+      refresh();
       onClose();
     } catch (error) {
       console.error(error);
