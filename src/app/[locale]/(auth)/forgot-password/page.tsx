@@ -64,7 +64,7 @@ export default function ForgotPasswordPage() {
             <Alert severity="success" sx={{ mb: 3 }}>
               {tAuth("login.forgotPasswordSuccess")}
             </Alert>
-            <Link href={`/${locale}/login`} style={{ textDecoration: "none" }}>
+            <Link href="/login" style={{ textDecoration: "none" }}>
               <Button variant="outlined" fullWidth>
                 {tAuth("login.title")}
               </Button>
@@ -102,7 +102,7 @@ export default function ForgotPasswordPage() {
             </Button>
             
             <Box sx={{ textAlign: "center" }}>
-              <Link href={`/${locale}/login`} style={{ textDecoration: "none" }}>
+              <Link href="/login" style={{ textDecoration: "none" }}>
                 <Typography variant="body2" color="primary">
                   {tAuth("login.backToLogin")}
                 </Typography>

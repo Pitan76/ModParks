@@ -72,7 +72,7 @@ export default function MagicLinkPage() {
           </Button>
 
           <Box sx={{ textAlign: "center" }}>
-            <Link href={`/${locale}/login`} style={{ textDecoration: "none" }}>
+            <Link href="/login" style={{ textDecoration: "none" }}>
               <Typography variant="body2" color="primary">
                 {tAuth("login.backToLogin")}
               </Typography>

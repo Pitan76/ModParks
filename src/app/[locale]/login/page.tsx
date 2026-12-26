@@ -23,6 +23,7 @@ import PasskeyLoginButton from "@/components/auth/PasskeyLoginButton";
 import LastUsedBadge from "@/components/auth/LastUsedBadge";
 import { useLastLoginMethod, rememberLoginMethod } from "@/lib/hooks/useLastLoginMethod";
 import { Link, useRouter } from "@/lib/i18n/routing";
+import { stripLocalePrefix } from "@/lib/i18n/localePath";
 import { getProviders, signIn } from "next-auth/react";
 import { useLocationSearch } from "@/lib/hooks/useLocationSearch";
 import { useTranslations, useLocale } from "next-intl";
@@ -115,7 +116,7 @@ export default function LoginPage() {
         const { rememberCurrentBrowser } = await import("@/lib/http/accountToolsApi");
         await rememberCurrentBrowser();
       }
-      router.push(callbackUrl);
+      router.push(stripLocalePrefix(callbackUrl));
       router.refresh();
     }
   }
@@ -177,7 +178,7 @@ export default function LoginPage() {
             disabled={loading}
           />
           <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 0.5 }}>
-            <Link href={`/${locale}/forgot-password`} style={{ textDecoration: "none" }}>
+            <Link href="/forgot-password" style={{ textDecoration: "none" }}>
               <Typography variant="body2" color="primary">
                 {tAuth("login.forgotPassword")}
               </Typography>
@@ -253,7 +254,7 @@ export default function LoginPage() {
         </Box>
 
         <Box sx={{ mt: 2, textAlign: "center" }}>
-          <Link href={`/${locale}/magic-link`} style={{ textDecoration: "none" }}>
+          <Link href="/magic-link" style={{ textDecoration: "none" }}>
             <Typography variant="body2" color="primary">
               {tAuth("login.loginWithEmail")}
               {lastLoginMethod === "resend" && ` (${tAuth("login.lastUsed")})`}

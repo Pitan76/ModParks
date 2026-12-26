@@ -10,14 +10,14 @@ import Avatar from "@mui/material/Avatar";
 import ProjectCard from "@/components/project/ProjectCard";
 import { ListViewerControls } from "@/components/list/viewer/ListViewerParts";
 import AddListToCartButton from "@/components/list/AddListToCartButton";
+import { Link } from "@/lib/i18n/routing";
 import { useTranslations } from "next-intl";
 import type { ListDetailData } from "@modparks/core/pages/public/listDetail";
 import type { ViewerFreshness } from "@/components/viewer/useViewerValue";
 
 /** リスト詳細ページの本文。ビルド時のデータでも、HTML の無いページで API から取ったデータでも同じ見た目で描く */
-export default function ListDetailView({ data, locale, freshness }: {
+export default function ListDetailView({ data, freshness }: {
   data: ListDetailData;
-  locale: string;
   /** 書き出した HTML から描くときだけ渡す（ListDetailLive） */
   freshness?: ViewerFreshness;
 }) {
@@ -48,16 +48,14 @@ export default function ListDetailView({ data, locale, freshness }: {
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
           <Typography variant="body2" color="text.secondary">Created by</Typography>
-          <Box 
-            component="a" 
-            href={`/${locale}/profile/${collection.author?.username}`}
-            sx={{ display: 'flex', alignItems: 'center', gap: 1, textDecoration: 'none', color: 'inherit', '&:hover': { textDecoration: 'underline' } }}
-          >
-            <Avatar src={collection.author?.avatarUrl || ""} sx={{ width: 24, height: 24 }} />
-            <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-              {collection.author?.displayName || collection.author?.username}
-            </Typography>
-          </Box>
+          <Link href={`/profile/${collection.author?.username}`} prefetch={false} style={{ textDecoration: "none", color: "inherit" }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, "&:hover": { textDecoration: "underline" } }}>
+              <Avatar src={collection.author?.avatarUrl || ""} sx={{ width: 24, height: 24 }} />
+              <Typography variant="body2" sx={{ fontWeight: "bold" }}>
+                {collection.author?.displayName || collection.author?.username}
+              </Typography>
+            </Box>
+          </Link>
         </Box>
         {collection.description && (
           <Typography variant="body1" sx={{ whiteSpace: "pre-wrap", color: "text.secondary" }}>

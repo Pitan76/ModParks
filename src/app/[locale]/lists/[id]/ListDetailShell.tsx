@@ -24,5 +24,5 @@ export default function ListDetailShell() {
   if (state.status === "error" || state.data.status !== "ok") {
     return <Container maxWidth="lg" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
   }
-  return <ListDetailView data={state.data.data} locale={locale} />;
+  return <ListDetailView data={state.data.data} />;
 }

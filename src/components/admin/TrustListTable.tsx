@@ -191,7 +191,7 @@ export default function TrustListTable({ rows, locale }: TrustListTableProps) {
                   />
                 </TableCell>
                 <TableCell>
-                  <Link href={`/${locale}/admin/trust/${row.userId}`} style={{ textDecoration: "none" }}>
+                  <Link href={`/admin/trust/${row.userId}`} style={{ textDecoration: "none" }}>
                     <Typography variant="body2" color="primary" sx={{ fontWeight: 600 }}>
                       {row.displayName ?? row.username ?? row.email ?? row.userId}
                     </Typography>

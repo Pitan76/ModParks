@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/i18n/routing";
 import { signIn } from "next-auth/react";
 import { startAuthentication } from "@simplewebauthn/browser";
@@ -25,7 +25,6 @@ interface Props {
  */
 export default function PasskeyLoginButton({ onError, lastUsed = false }: Props) {
   const tAuth = useTranslations("Auth");
-  const locale = useLocale();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -44,7 +43,7 @@ export default function PasskeyLoginButton({ onError, lastUsed = false }: Props)
         return;
       }
       rememberLoginMethod("passkey");
-      router.push(`/${locale}/projects`);
+      router.push("/projects");
       router.refresh();
     } catch {
       onError(tAuth("login.error.passkeyFailed"));

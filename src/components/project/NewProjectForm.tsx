@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Button from "@mui/material/Button";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import ProjectFormFields, { type ProjectFormFieldsProps } from "@/components/project/ProjectFormFields";
 import ActionRow from "@/components/ui/ActionRow";
 import SettingsLink from "@/components/ui/SettingsLink";
@@ -55,7 +55,6 @@ const NewProjectForm = ({
   const tCommon = useTranslations("Common");
   const tSettings = useTranslations("Settings");
   const tError = useTranslations("ServerErrors");
-  const locale = useLocale();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<{ [key: string]: string[] } | null>(null);
 
@@ -147,7 +146,7 @@ const NewProjectForm = ({
         }
         setPending(false);
       } else {
-        router.push(`/${locale}/projects/${result.slug}`);
+        router.push(`/projects/${result.slug}`);
         router.refresh();
       }
     } catch (err) {

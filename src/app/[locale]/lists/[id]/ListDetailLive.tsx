@@ -15,5 +15,5 @@ export default function ListDetailLive({ data: initial, locale }: { data: ListDe
     `/api/app/public/lists/${encodeURIComponent(collection.id)}?locale=${locale}`);
 
   if (gone) return <Container maxWidth="lg" sx={{ py: 3 }}><Alert severity="warning">{t("notFound")}</Alert></Container>;
-  return <ListDetailView data={data} locale={locale} freshness={freshness} />;
+  return <ListDetailView data={data} freshness={freshness} />;
 }

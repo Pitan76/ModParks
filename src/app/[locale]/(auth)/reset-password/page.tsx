@@ -10,7 +10,7 @@ import Alert from "@mui/material/Alert";
 import { Link } from "@/lib/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import PageLoading from "@/components/ui/PageLoading";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { resetPasswordWithToken } from "@/lib/http/accountApi";
 
 function ResetPasswordForm() {
@@ -24,7 +24,6 @@ function ResetPasswordForm() {
   const token = searchParams?.get("token");
   
   const tAuth = useTranslations("Auth");
-  const locale = useLocale();
 
   // トークンなしで開かれたときは、送信前から無効と分かるのでその旨を出す
   const shownError = error || (token ? "" : tAuth("login.errors.invalidToken"));
@@ -74,7 +73,7 @@ function ResetPasswordForm() {
         <Alert severity="success" sx={{ mb: 3 }}>
           {tAuth("login.resetSuccess")}
         </Alert>
-        <Link href={`/${locale}/login`} style={{ textDecoration: "none" }}>
+        <Link href="/login" style={{ textDecoration: "none" }}>
           <Button variant="contained" fullWidth size="large">
             {tAuth("login.goToLogin")}
           </Button>
