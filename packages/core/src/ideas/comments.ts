@@ -5,6 +5,7 @@ import { createIdeaCommentSchema } from "@modparks/core/validations";
 import { recordDeletion } from "@modparks/core/backup/tombstone";
 import type { ServerErrorTranslator } from "@modparks/core/i18n/serverErrors";
 import { notifyToUser, resolveActor, type UserNotifyContext } from "@modparks/core/notifications/dispatch";
+import { touchIdea } from "@modparks/core/ideas/touch";
 import { canManageIdea, getIdeaTarget, resolveCommentParent } from "@modparks/core/ideas/shared";
 
 /**
@@ -32,6 +33,7 @@ export async function createIdeaComment({ notify, t }: CommentDeps, userId: stri
   try {
     const { parentId, parentAuthorId } = await resolveCommentParent(db, ideaId, formData.get("parentId") as string | null);
     await db.insert(comments).values({ id: createId(), postId: ideaId, content, contentFormat, authorId: userId, parentId });
+    await touchIdea(db, ideaId);
 
     const idea = await getIdeaTarget(db, ideaId);
     if (idea) {
@@ -61,6 +63,7 @@ export async function updateIdeaComment({ notify, t }: CommentDeps, userId: stri
     .set({ content: parsed.data.content, contentFormat: parsed.data.contentFormat, updatedAt: new Date() })
     .where(eq(comments.id, commentId))
     .run();
+  await touchIdea(db, comment.postId);
 
   return { success: true as const, postId: comment.postId };
 }
@@ -83,6 +86,7 @@ export async function deleteIdeaComment({ notify, t }: CommentDeps, userId: stri
 
   await db.delete(comments).where(eq(comments.id, commentId)).run();
   await recordDeletion(db, "comments", commentId);
+  await touchIdea(db, comment.postId);
 
   return { success: true as const, postId: comment.postId };
 }

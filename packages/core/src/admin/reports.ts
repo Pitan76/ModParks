@@ -1,3 +1,4 @@
+import { touchIdea } from "@modparks/core/ideas/touch";
 import { eq } from "drizzle-orm";
 import type { Database } from "@modparks/core/db/client";
 import { reports, posts, users, comments } from "@modparks/core/db/schema";
@@ -42,7 +43,8 @@ export async function unpublishPost({ db, adminId }: AdminContext, postId: strin
 }
 
 export async function deleteReportedComment({ db, adminId }: AdminContext, commentId: string) {
-  await db.delete(comments).where(eq(comments.id, commentId)).run();
+  const deleted = await db.delete(comments).where(eq(comments.id, commentId)).returning({ postId: comments.postId }).get();
+  if (deleted) await touchIdea(db, deleted.postId);
   await recordModerationAudit(db, "report_resolve", commentId, adminId);
   return { success: true };
 }

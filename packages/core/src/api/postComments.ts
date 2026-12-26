@@ -6,6 +6,7 @@
  * 実装はここに1本化する。ProjectとIdeaで別々のコメント処理を持たない。
  * 詳細は docs-md/DESIGN.md の「URLはpostsに寄せない」を参照。
  */
+import { touchIdea } from "@modparks/core/ideas/touch";
 import { comments, users, userProfiles } from "@modparks/core/db/schema";
 import { eq, desc, and, isNull, inArray, sql } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
@@ -142,6 +143,7 @@ export async function createPostComment(
     content,
     contentFormat: format,
   }).run();
+  await touchIdea(db, postId);
 
   return { id, parentAuthorId };
 }

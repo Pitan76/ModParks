@@ -1,3 +1,4 @@
+import { touchIdea } from "@modparks/core/ideas/touch";
 import { posts, ideas, comments, userSettings } from "@modparks/core/db/schema";
 import { notifyToUser, resolveActor, type UserNotifyContext } from "@modparks/core/notifications/dispatch";
 import { createId } from "@paralleldrive/cuid2";
@@ -53,6 +54,7 @@ export async function createSystemCommentForResolvedIdea(
     contentFormat: "markdown",
     authorId: userId,
   }).run();
+  await touchIdea(db, ideaId);
 
   const actor = await resolveActor(db, userId);
   await notifyToUser(ctx, idea.authorId, userId, "comment", {
