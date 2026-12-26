@@ -1,6 +1,7 @@
 "use client";
 
 import Box from "@mui/material/Box";
+import { useTranslations } from "next-intl";
 import Typography from "@mui/material/Typography";
 import { ANONYMOUS_LIST_VIEWER, type ListViewer } from "@modparks/core/viewer/types";
 import ListActions from "@/components/list/ListActions";
@@ -20,6 +21,7 @@ export function ListViewerControls({ collection, ownerUsername, followersCount, 
   followersCount: number;
   freshness?: ViewerFreshness;
 }) {
+  const t = useTranslations("Common");
   const v = useListViewer(collection.id, freshness);
   return (
     <>
@@ -29,7 +31,7 @@ export function ListViewerControls({ collection, ownerUsername, followersCount, 
       <Box sx={{ mt: 2 }}>
         {v.isOwner ? (
           <Typography variant="body2" color="text.secondary">
-            <Box component="span" sx={{ fontWeight: 800, color: "text.primary" }}>{followersCount}</Box> Followers
+            <Box component="span" sx={{ fontWeight: 800, color: "text.primary" }}>{followersCount}</Box> {t("followers")}
           </Typography>
         ) : (
           // フォロー状態は初期値だけを受け取るため、閲覧者の値が届いたら作り直す

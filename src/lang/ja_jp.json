@@ -1482,6 +1482,7 @@
       "scope": "スコープ",
       "key": "キー",
       "oldValue": "変更前",
+      "secretNotRecorded": "シークレットの値はセキュリティ上、記録されません。",
       "newValue": "変更後",
       "operator": "操作者",
       "date": "日時",
@@ -2026,6 +2027,7 @@
       "title": "外部連携",
       "modrinth": "Modrinth連携",
       "modrinthDesc": "ModrinthのAPIキーを設定することで、プロジェクトのインポートや同期が可能になります。",
+      "modrinthKeyHelp": "APIキー（PAT）は<link>Modrinth Settings</link>から作成できます。「Read projects」と「Read user data」の権限が必要です。",
       "curseforge": "CurseForge連携",
       "curseforgeDesc": "所有確認を行うと、その作者のプロジェクトをまとめてインポートできるようになります。",
       "curseforgeUploadTokenLabel": "CurseForge Upload APIトークン",
@@ -2281,6 +2283,7 @@
   "List": {
     "notFound": "リストが見つかりません。",
     "editList": "リストを編集",
+    "createdBy": "作成者",
     "deleteConfirm": "本当にこのリストを削除しますか？この操作は元に戻せません。",
     "saveToList": "リストに保存",
     "createNewList": "新しくリストを作成",

@@ -98,7 +98,9 @@ export default function IntegrationTab({ modrinthApiKey, curseforgeProjectId, cu
         <Typography variant="h6" sx={{ mb: 1 }}>{t("integration.modrinth")}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t("integration.modrinthDesc")}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          APIキー（PAT）は <a href="https://modrinth.com/settings/pats" target="_blank" rel="noopener noreferrer" style={{ color: "#1976d2", textDecoration: "underline" }}>Modrinth Settings</a> から作成できます。「Read projects」と「Read user data」の権限が必要です。
+          {t.rich("integration.modrinthKeyHelp", {
+            link: (chunks) => <a href="https://modrinth.com/settings/pats" target="_blank" rel="noopener noreferrer" style={{ color: "#1976d2", textDecoration: "underline" }}>{chunks}</a>,
+          })}
         </Typography>
         <TextField fullWidth label="Modrinth API Key" size="small" type="password" value={modrinthKey} onChange={(e) => form.setField("modrinthKey", e.target.value)} sx={{ mb: 3, maxWidth: 400 }} />
       </Box>

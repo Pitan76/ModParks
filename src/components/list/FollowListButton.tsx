@@ -4,6 +4,7 @@ import { useState } from "react";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
+import { useTranslations } from "next-intl";
 import BookmarkAddIcon from "@mui/icons-material/BookmarkAdd";
 import BookmarkRemoveIcon from "@mui/icons-material/BookmarkRemove";
 import { useRouter } from "@/lib/i18n/routing";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function FollowListButton({ collectionId, initialIsFollowing, initialFollowersCount, isLoggedIn }: Props) {
+  const t = useTranslations("Common");
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [followersCount, setFollowersCount] = useState(initialFollowersCount);
   const [loading, setLoading] = useState(false);
@@ -44,7 +46,7 @@ export default function FollowListButton({ collectionId, initialIsFollowing, ini
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
       <Typography variant="body2" color="text.secondary">
-        <Box component="span" sx={{ fontWeight: 800, color: "text.primary" }}>{followersCount}</Box> Followers
+        <Box component="span" sx={{ fontWeight: 800, color: "text.primary" }}>{followersCount}</Box> {t("followers")}
       </Typography>
       <Button 
         variant={isFollowing ? "outlined" : "contained"} 
@@ -54,7 +56,7 @@ export default function FollowListButton({ collectionId, initialIsFollowing, ini
         disabled={loading}
         size="small"
       >
-        {isFollowing ? "Unfollow" : "Follow"}
+        {t(isFollowing ? "unfollow" : "follow")}
       </Button>
     </Box>
   );

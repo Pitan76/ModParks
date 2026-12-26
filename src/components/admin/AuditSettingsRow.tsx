@@ -76,7 +76,7 @@ const AuditSettingsRow = ({ log, t }: AuditSettingsRowProps) => {
                   </>
                 ) : (
                   <Typography variant="body2" color="text.secondary">
-                    シークレットの値はセキュリティ上、記録されません。
+                    {t("secretNotRecorded")}
                   </Typography>
                 )}
               </Box>

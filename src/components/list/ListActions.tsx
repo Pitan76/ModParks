@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Button from "@mui/material/Button";
 import EditIcon from "@mui/icons-material/Edit";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import type { CollectionData } from "./EditListDialog";
 
@@ -10,6 +11,7 @@ import type { CollectionData } from "./EditListDialog";
 const EditListDialog = dynamic(() => import("./EditListDialog"), { ssr: false });
 
 export default function ListActions({ isOwner, collection, ownerUsername }: { isOwner: boolean; collection: CollectionData; ownerUsername?: string }) {
+  const t = useTranslations("List");
   const [open, setOpen] = useState(false);
 
   if (!isOwner) return null;
@@ -22,7 +24,7 @@ export default function ListActions({ isOwner, collection, ownerUsername }: { is
         onClick={() => setOpen(true)}
         size="small"
       >
-        リストを編集
+        {t("editList")}
       </Button>
       {open && (
         <EditListDialog 

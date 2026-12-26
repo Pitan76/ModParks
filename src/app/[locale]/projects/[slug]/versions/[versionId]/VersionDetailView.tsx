@@ -35,6 +35,7 @@ export default function VersionDetailView({ data, locale, freshness }: {
 }) {
   const t = useTranslations("Project");
   const tCommon = useTranslations("Common");
+  const tVersion = useTranslations("Version");
   const { project, version, appeal, dependencies } = data;
   const parsedLoaders = toStringArray(version.loaders);
   const parsedMcVersions = toStringArray(version.mcVersions);
@@ -142,7 +143,7 @@ export default function VersionDetailView({ data, locale, freshness }: {
 
           {version.changelog ? (
             <Box sx={{ mt: 3, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>Changelog</Typography>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>{tVersion("fields.changelog")}</Typography>
               <MarkdownRenderer content={version.changelog} />
             </Box>
           ) : (

@@ -47,7 +47,7 @@ export default function ListDetailView({ data, freshness }: {
           </Box>
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
-          <Typography variant="body2" color="text.secondary">Created by</Typography>
+          <Typography variant="body2" color="text.secondary">{tList("createdBy")}</Typography>
           <Link href={`/profile/${collection.author?.username}`} prefetch={false} style={{ textDecoration: "none", color: "inherit" }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, "&:hover": { textDecoration: "underline" } }}>
               <Avatar src={collection.author?.avatarUrl || ""} sx={{ width: 24, height: 24 }} />
