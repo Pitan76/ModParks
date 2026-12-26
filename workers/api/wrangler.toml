@@ -10,8 +10,9 @@ compatibility_flags = ["nodejs_compat"]
 # メイン Worker(modparks) を経由せずこちらへ届く。
 workers_dev = false
 
-# /api/v1・/api/v2 以外は、実装のあるパスだけを完全一致で挙げること。
-# ワイルドカードにすると、本体にあるエンドポイントまで奪ってしまう。
+# /api/v1・/api/v2 以外は、実装のあるパスだけを末尾に * を付けて挙げること。
+# route の照合はクエリ文字列も含むため、* が無いと ?versionId=... 付きの URL が本体へ落ちて 404 になる。
+# /api/* のように広く取ると、本体にあるエンドポイントまで奪ってしまう。
 # 公開 API はワイルドカードで受ける。未移行のパスは Service Binding(MAIN) で本体へ回すため、
 # 本体のエンドポイントを奪うことはない（src/routes/publicApi.ts の forwardToMain）
 [[routes]]
@@ -36,20 +37,20 @@ zone_name = "pitan76.net"
 
 # RSS と R2 のファイル配信。本体（Next）は静的に書き出すため、こちらで返す
 [[routes]]
-pattern = "modparks.pitan76.net/feed.xml"
+pattern = "modparks.pitan76.net/feed.xml*"
 zone_name = "pitan76.net"
 
 [[routes]]
 pattern = "modparks.pitan76.net/api/r2/*"
 zone_name = "pitan76.net"
 
-# ディスカバリは仕様上 /.well-known/ 直下に置く必要があるため、完全一致で挙げる
+# ディスカバリは仕様上 /.well-known/ 直下に置く必要があるため、個別に挙げる
 [[routes]]
-pattern = "modparks.pitan76.net/.well-known/openid-configuration"
+pattern = "modparks.pitan76.net/.well-known/openid-configuration*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/.well-known/oauth-authorization-server"
+pattern = "modparks.pitan76.net/.well-known/oauth-authorization-server*"
 zone_name = "pitan76.net"
 
 # Auth.js（next-auth/react が叩く REST）とログイン画面の補助。/api/auth/* の下には本体のルートが無い
@@ -57,59 +58,58 @@ zone_name = "pitan76.net"
 pattern = "modparks.pitan76.net/api/auth/*"
 zone_name = "pitan76.net"
 
-# 定期実行の手動入口。完全一致で挙げる
+# 定期実行の手動入口。個別に挙げる
 [[routes]]
-pattern = "modparks.pitan76.net/api/cron/sync-external"
+pattern = "modparks.pitan76.net/api/cron/sync-external*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/api/cron/trust"
+pattern = "modparks.pitan76.net/api/cron/trust*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/api/cron/cleanup"
+pattern = "modparks.pitan76.net/api/cron/cleanup*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/api/cron/backup"
+pattern = "modparks.pitan76.net/api/cron/backup*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/api/cron/usage"
+pattern = "modparks.pitan76.net/api/cron/usage*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/api/cron/rebuild"
+pattern = "modparks.pitan76.net/api/cron/rebuild*"
 zone_name = "pitan76.net"
 
 # GitHub の release Webhook。URL は GitHub 側に登録済みなので変えない
 [[routes]]
-pattern = "modparks.pitan76.net/api/webhooks/github"
+pattern = "modparks.pitan76.net/api/webhooks/github*"
 zone_name = "pitan76.net"
 
 # ChreeID の削除依頼 URL。ChreeID のクライアント設定に登録する
 [[routes]]
-pattern = "modparks.pitan76.net/api/chreeid/withdrawal"
+pattern = "modparks.pitan76.net/api/chreeid/withdrawal*"
 zone_name = "pitan76.net"
 
 # GitHub App のインストール後の戻り先（Setup URL）。URL は App に登録済みなので変えない
 [[routes]]
-pattern = "modparks.pitan76.net/api/github/app/setup"
+pattern = "modparks.pitan76.net/api/github/app/setup*"
 zone_name = "pitan76.net"
 
 # 外部画像のプロキシ（描画済みの HTML に URL が埋め込まれている）と死活監視
 [[routes]]
-pattern = "modparks.pitan76.net/api/image-proxy"
+pattern = "modparks.pitan76.net/api/image-proxy*"
 zone_name = "pitan76.net"
 
 [[routes]]
-pattern = "modparks.pitan76.net/api/health"
+pattern = "modparks.pitan76.net/api/health*"
 zone_name = "pitan76.net"
 
 # 最もアクセスの多い経路。本体の worker-wrapper.js と同じ前処理を src/routes/download.ts で行う。
-# 完全一致なので /api/download/... の下位パスは本体に残る
 [[routes]]
-pattern = "modparks.pitan76.net/api/download"
+pattern = "modparks.pitan76.net/api/download*"
 zone_name = "pitan76.net"
 
 # Free の Cron Triggers はアカウント全体（他の Worker を含む）で 5 本まで。
