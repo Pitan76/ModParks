@@ -2,15 +2,20 @@
 
 import { createTheme, type ThemeOptions } from "@mui/material/styles";
 import { deepmerge } from "@mui/utils";
-import { Roboto } from "next/font/google";
+import localFont from "next/font/local";
 import type { ThemeType } from "@/lib/themeType";
 import { getPlainThemeOverrides, PLAIN_FONT_FAMILY } from "@/lib/plainTheme";
 import { getPalette } from "@/lib/themePalette";
 import { getThemeComponents } from "@/lib/themeComponents";
 
-export const roboto = Roboto({
-  weight: ["300", "400", "500", "700"],
-  subsets: ["latin"],
+/** next/font/google はビルド時に Google の応答を読み、その変化でビルドが失敗するため、パッケージのファイルを利用する */
+export const roboto = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/roboto/files/roboto-latin-300-normal.woff2", weight: "300" },
+    { path: "../../node_modules/@fontsource/roboto/files/roboto-latin-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/roboto/files/roboto-latin-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/roboto/files/roboto-latin-700-normal.woff2", weight: "700" },
+  ],
   display: "swap",
 });
 
